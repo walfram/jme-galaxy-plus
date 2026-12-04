@@ -20,6 +20,10 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 		this(name, engines, new Weapons(), shields, cargoBay);
 	}
 
+	public ShipType(String name, Engines engines, Weapons weapons, Shields shields) {
+  	this(name, engines, weapons, shields, new CargoBay());
+	}
+
 	public ShipType(String name, JsonNode src) {
 		this(
 				name,
