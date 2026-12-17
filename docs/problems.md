@@ -1,6 +1,6 @@
 # Problem list
 
-Started as a review of the active modules at commit `b0c9de1` (2026-12-15). For what the project contains, see the [README](../README.md).
+Started as a review of the active modules at commit `b0c9de1` (2026-12-04). Last checked against the code at `9ca3309` (2026-12-17). For what the project contains, see the [README](../README.md).
 
 Tick items off as they are fixed. Each problem is marked with how it was found:
 
@@ -20,19 +20,26 @@ Tick items off as they are fixed. Each problem is marked with how it was found:
 
 ### Map generator
 
-- [ ] **Planets aren't spread out** (confirmed). [HexCell.randomPoint()](../hex-grid/src/main/java/hex/grid/HexCell.java) never adds the cell's centre, so every point lands near the origin. With 10 races, the closest homeworlds were 0.18 to 2.28 apart across three seeds. Also check the rhombus maths in that method: some points appear to fall outside the cell.
-- [ ] **The map is regenerated on every call** (from reading). [Deferred](../map-generator/src/main/java/generator/Deferred.java) doesn't cache, so `allPlanets()` and `homeworlds()` return different planet objects with different IDs.
+- [ ] **Planets aren't spread out** (confirmed). [HexCell.randomPoint()](../hex-grid/src/main/java/hex/grid/HexCell.java) never adds the cell's centre, so every point lands near the origin. With 10 races, the closest homeworlds were 0.18 to 2.28 apart across five seeds. The rhombus maths in that method is also wrong: about 59% of points fall outside the cell, even for the cell at the origin.
+- [ ] **The map is regenerated on every call** (confirmed). [Deferred](../map-generator/src/main/java/generator/Deferred.java) doesn't cache, so `allPlanets()` and `homeworlds()` return different planet objects with different IDs.
 
 ### Ships, tech and cargo
 
 - [ ] **Tech levels are shared** (confirmed). The [TechLevels](../galaxy-core/src/main/java/galaxy/ship/TechLevels.java) copy constructor reuses the same mutable `TechLevel` objects. Researching engines doubled an existing ship's speed for free.
 - [ ] **New ships ignore the race's tech** (from reading). [ShipGroupBuildProduction](../galaxy-core/src/main/java/galaxy/production/ShipGroupBuildProduction.java) always builds at level 1. This hides the bug above, so fix the shared tech levels first.
-- [x] **Loading cargo into an empty ship group loses it** (confirmed). [EmptyCargo.add()](../galaxy-core/src/main/java/galaxy/cargo/EmptyCargo.java) returns an empty cargo. This probably explains all 11 failures in the saved `galaxy-core` test report.
+- [x] **Loading cargo into an empty ship group loses it** (confirmed). [EmptyCargo.add()](../galaxy-core/src/main/java/galaxy/cargo/EmptyCargo.java) returned an empty cargo. This caused all 11 `galaxy-core` test failures at `b0c9de1`.
+- [ ] **Ship groups can be overloaded** (confirmed). [ShipGroup.load()](../galaxy-core/src/main/java/galaxy/ship/ShipGroup.java) compares only the new cargo with the capacity, not what is already loaded. A group with capacity 15 accepted two loads of 15.
+
+### Planets and production
+
+- [ ] **Population grows too fast above the planet's size** (from reading). [CappedPopulation.grow()](../galaxy-core/src/main/java/galaxy/planet/CappedPopulation.java) adds 8% of the total, including colonists. OpenGS adds a percentage of the population capped at the planet's size (`StandardProduction.production6`).
+- [ ] **Replacing a science or upgrade production crashes** (confirmed for science). `cancel()` returns `null` in [ResearchScienceProduction](../galaxy-core/src/main/java/galaxy/production/ResearchScienceProduction.java) and [ShipGroupUpgradeProduction](../galaxy-core/src/main/java/galaxy/production/ShipGroupUpgradeProduction.java), so `Productions.start()` throws a `NullPointerException`.
 
 ### Orders and turns
 
 - [ ] **`StartProduction` doesn't check who owns the planet** (from reading). See [StartProduction](../galaxy-core/src/main/java/galaxy/order/StartProduction.java).
 - [ ] **A failed cargo load loses the cargo** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) takes it from the planet before the ship group checks capacity.
+- [ ] **`SendShipGroup` ignores a wrong origin** (from reading). [SendShipGroup](../galaxy-core/src/main/java/galaxy/order/SendShipGroup.java) checks that the group is in orbit, but not that it orbits the given origin.
 - [ ] **`StandardTurn` drops phase results** (from reading). [StandardTurn](../galaxy-core/src/main/java/galaxy/phase/StandardTurn.java) passes the original `context` to every phase. Harmless while phases change the context in place.
 
 ### Battles
@@ -47,7 +54,8 @@ All in [galaxy-battle](../galaxy-battle/src/main/java/galaxy/battle/BattleGenera
 - [x] **Shots are limited to the number of targets** (from reading). A ship with 9 guns facing one target fires only once.
 - [ ] **Diplomacy is ignored** (from reading). Every race attacks every other.
 - [ ] **The random seed is always 1337** (from reading). It should be passed in.
-- [x] **`BattleMathTest` fails** (confirmed by the saved report). It expects a defence value of 3.21 and gets 10.0. Either the test or the formula is wrong.
+- [x] **`BattleMathTest` fails** (confirmed by the saved report). It expected a defence value of 3.21 and got 10.0. The test was wrong: 10.0 matches the OpenGS formula.
+- [ ] **Survivors keep the whole group's cargo** (from reading). `BattleGroup.asShipGroup()` copies the total cargo to the smaller group, so each surviving ship carries more than before and the group can exceed its capacity.
 
 ## Missing pieces
 
