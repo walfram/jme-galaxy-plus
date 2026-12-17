@@ -8,6 +8,6 @@ public final class EmptyCargo implements Cargo{
 
 	@Override
 	public Cargo add(Cargo other) {
-		return new EmptyCargo();
+		return other;
 	}
 }
