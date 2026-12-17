@@ -7,8 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import random.Distribution;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
@@ -41,17 +42,19 @@ public final class RandomSystemFleet {
 			new ShipType("heavy-perf-mk2", new Engines(50.0), new Weapons(70, 2.5), new Shields(10.0), new CargoBay(1.0))
 	);
 
-	private final RandomGenerator random = RandomGenerator.getDefault();
+	private final RandomGenerator random;
 
 	private final Race race;
 
 	public RandomSystemFleet(Race race) {
 		this.race = race;
+		// seeded per race, so that test battles are repeatable
+		this.random = new Random(race.raceId().value().hashCode());
 	}
 
 
 	public Set<ShipGroup> generateFleet() {
-		Set<ShipGroup> fleet = new HashSet<>(fleetSize);
+		Set<ShipGroup> fleet = new LinkedHashSet<>(fleetSize);
 
 		// 35-45 percent - cover ships
 		// 55-65 percent - main ships

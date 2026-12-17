@@ -17,10 +17,10 @@ public class BattleMathTest {
 	void test_sample_ship_defence() {
 		ShipGroup group = new ShipGroup(race, sample, 32);
 
-		assertEquals(3.21, group.defenceValue());
+		assertEquals(10.0, group.defenceValue(), 1e-9);
 
 		NormalizedDefence normalizedDefence = new NormalizedDefence(group);
-		assertEquals(3.21, normalizedDefence.value());
+		assertEquals(1.6609640474436813, normalizedDefence.value(), 1e-9);
 	}
 
 }

@@ -56,40 +56,31 @@ public final class BattleGenerator {
 		}
 
 		while (true) {
-			BattleGroup attacker = new RandomAttacker(attackers, generator).pick();
-			logger.info("Attacker: {}", attacker);
+			List<BattleGroup> active = attackersWithTargets(battleGroups);
+			if (active.isEmpty()) {
+				logger.info("No ship can hurt an enemy, battle finished");
+				break;
+			}
 
-			Collection<BattleGroup> targets = new Targets(battleGroups, attacker).pick();
+			BattleGroup attacker = new RandomAttacker(active, generator).pick();
+			logger.debug("Attacker: {}", attacker);
 
-			int shots = Math.min(attacker.guns(), targets.size());
+			List<BattleGroup> targets = new ArrayList<>(new Targets(battleGroups, attacker).pick());
 
-			for (int shot = 0; shot < shots; shot++) {
-				long skip = generator.nextLong(targets.size());
-				BattleGroup target = targets.stream().skip(skip).findFirst().orElseThrow();
-				boolean attack = attacker.attack(target, generator);
+			for (int shot = 0; shot < attacker.guns() && !targets.isEmpty(); shot++) {
+				int index = generator.nextInt(targets.size());
+				BattleGroup target = targets.get(index);
 
-				if (attack) {
-					logger.info("DESTROY: {} attacked {}", attacker, target);
-					battleGroups.get(target.owner()).remove(target);
-
+				if (attacker.attack(target, generator)) {
+					logger.debug("DESTROY: {} attacked {}", attacker, target);
+					targets.remove(index);
 					battleGroups.computeIfPresent(target.owner(), (owner, group) -> {
 						group.remove(target);
 						return group.isEmpty() ? null : group;
 					});
 				} else {
-					logger.info("MISS: {} attacked {}", attacker, target);
+					logger.debug("MISS: {} attacked {}", attacker, target);
 				}
-			}
-
-			Attackers check = new Attackers(battleGroups);
-			if (check.asList().isEmpty()) {
-				logger.info("No attackers left, battle finished");
-				break;
-			}
-
-			if (battleGroups.size() == 1) {
-				logger.info("Only one group left, battle finished");
-				break;
 			}
 		}
 
@@ -115,5 +106,22 @@ public final class BattleGenerator {
 		}
 
 		return Map.copyOf(survivors);
+	}
+
+	/**
+	 * Surviving armed ships that can still destroy at least one enemy ship. Empty when the battle is won or stalemated.
+	 */
+	private static List<BattleGroup> attackersWithTargets(Map<Race, Collection<BattleGroup>> battleGroups) {
+		Map<Race, Double> minDefences = new HashMap<>();
+		battleGroups.forEach((race, groups) -> minDefences.put(
+				race,
+				groups.stream().mapToDouble(BattleGroup::defenceValue).min().orElse(Double.POSITIVE_INFINITY)
+		));
+
+		return new Attackers(battleGroups).asList().stream()
+				.filter(attacker -> minDefences.entrySet().stream()
+						.filter(e -> !e.getKey().equals(attacker.owner()))
+						.anyMatch(e -> attacker.attackValue() + 1.0 > e.getValue()))
+				.toList();
 	}
 }

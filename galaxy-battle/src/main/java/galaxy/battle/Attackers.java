@@ -28,7 +28,7 @@ public final class Attackers {
 
 	public List<BattleGroup> asList() {
 		return groups.stream()
-				.filter(group -> group.attackValue() > 0)
+				.filter(group -> group.guns() > 0)
 				.toList();
 	}
 }
