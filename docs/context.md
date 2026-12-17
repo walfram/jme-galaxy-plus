@@ -22,6 +22,7 @@
 - CombatPhase - ships shoot each other where possible, ship group must be in state "in_orbit"
 - BombingPhase - ships shoot at planet
 - LoadCargo - ship groups with load card order do load cargo
+- SendShipGroupsPhase - launched ship groups enter hyperspace
 - MovePhase - moves ships in hyperspace
 - UpgradePhase - if ships were set to upgrade (deprecated, upgrade will be performed in production phase)
 - ProductionPhase - executes production (maybe upgrade phase not needed?)
@@ -30,7 +31,7 @@
 
 #### Phase order:
 
-QuitBySleep, QuitByNoPlanets, ShipTransfer, JoinShipGroups, CombatPhase, LoadCargo, MovePhase, JoinShipGroups, 
+QuitBySleep, QuitByNoPlanets, ShipTransfer, JoinShipGroups, CombatPhase, LoadCargo, SendShipGroupsPhase, MovePhase, JoinShipGroups, 
 CombatPhase, BombingPhase, ProductionPhase, UnloadPhase, JoinShipGroups, VictoryCheck 
 
 ### Production

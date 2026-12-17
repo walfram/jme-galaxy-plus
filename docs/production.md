@@ -12,7 +12,7 @@ creates ship group with state "orbiting" and planet with current race's tech lev
 ### ship group upgrade
 
 updates ship group's tech levels up to selected levels
-- reduces planet's materials
+- uses planet's effort, not materials (as in OpenGS)
 
 ### tech research
 

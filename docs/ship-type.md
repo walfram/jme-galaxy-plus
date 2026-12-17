@@ -56,5 +56,5 @@ evenly between ships. One group - one cargo type.
 
 speed = 20.0 * tech.engines * type.engines / ship.mass
 
-ship.mass = type.mass + cargo.mass
+ship.mass = type.mass + cargo.mass / tech.cargo (cargo.mass is per ship)
 
