@@ -20,8 +20,16 @@ Tick items off as they are fixed. Each problem is marked with how it was found:
 
 ### Map generator
 
-- [ ] **Planets aren't spread out** (confirmed). [HexCell.randomPoint()](../hex-grid/src/main/java/hex/grid/HexCell.java) never adds the cell's centre, so every point lands near the origin. With 10 races, the closest homeworlds were 0.18 to 2.28 apart across five seeds. The rhombus maths in that method is also wrong: about 59% of points fall outside the cell, even for the cell at the origin.
-- [ ] **The map is regenerated on every call** (confirmed). [Deferred](../map-generator/src/main/java/generator/Deferred.java) doesn't cache, so `allPlanets()` and `homeworlds()` return different planet objects with different IDs.
+Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at least 30 apart, daughter worlds 5 to 10 from their homeworld, and the distances per planet type in [ClassicPlanetDistribution](../map-generator/src/main/java/generator/classic/ClassicPlanetDistribution.java). OpenGS reads these from settings, and its copy has no values for them. Its `mapgen.properties` only sets `Planets.Distance.Min=20`, which would rule out such daughter worlds. As in OpenGS, a new planet keeps its own type's distance from every planet already placed.
+
+- [x] **Planets aren't spread out** (confirmed). [HexCell.randomPoint()](../hex-grid/src/main/java/hex/grid/HexCell.java) never added the cell's centre, so every point landed near the origin. The rhombus maths was also wrong: about 59% of points fell outside the cell, even for the cell at the origin.
+- [x] **The map is regenerated on every call** (confirmed). [Deferred](../map-generator/src/main/java/generator/Deferred.java) didn't cache, so `allPlanets()` and `homeworlds()` returned different planet objects with different IDs.
+- [x] **Homeworlds can be closer than 30** (confirmed). [HexGridOrigins](../map-generator/src/main/java/generator/classic/HexGridOrigins.java) used cells of radius 15, which only guarantees 15.
+- [x] **Planet types don't keep their minimum distance** (confirmed). `HexGridPoint`, now replaced by [HexRegion](../map-generator/src/main/java/generator/classic/HexRegion.java), used cells of half the needed radius.
+- [x] **New planets ignore most existing ones** (confirmed). Only homeworlds and planets of the same type were checked, and daughter worlds weren't checked at all.
+- [x] **Free planets drift away from the homeworlds** (confirmed). They were only added at the edge of existing planets. They are now placed in the homeworlds' cells and the cells around them.
+- [ ] **Planet IDs differ for the same seed** (from reading). `PlanetId` is a random UUID, so the same seed gives the same map with different IDs.
+- [ ] **Fewer than 3 planets per race still creates 3** (from reading). [ClassicGeneratedPlanets](../map-generator/src/main/java/generator/classic/ClassicGeneratedPlanets.java) doesn't check its arguments.
 
 ### Ships, tech and cargo
 
@@ -107,14 +115,15 @@ The others are for background and explanations:
 
 - [ ] **Choose one state style.** `Phase` returns a new context, but everything inside changes in place. Suggestion: `void execute(GameContext)`, with small values such as `TechLevels` and `Materials` made immutable.
 - [ ] **Move JSON out of the model.** `Planet`, `Race` and `ShipType` parse themselves. Put loading and saving in one package.
-- [ ] **Simplify small wrappers.** `MaxOffence`, `MinDefence`, `Cached` and `Deferred` could be methods or fields.
+- [ ] **Simplify small wrappers.** `MaxOffence`, `MinDefence` and `Cached` could be methods or fields.
+- [ ] **Move `Deferred` to a common sub-project.** It delays expensive calculations until they are needed, so it is useful beyond `map-generator`. `shared` isn't suitable, because it pulls in the UI libraries.
 - [ ] **Put game constants in one place.** 5000, 20, 8 and 1.08 are scattered through the code.
 - [ ] **Remove `v01`–`v05` from the working tree.** They hold about 520 of the 680 Java files. Tag the commit first, so the old UI code is easy to find.
-- [ ] **Mock less in tests.** `StartProductionTest` uses fake planets, so it can't notice missing ownership checks. The map generator tests count planets but don't check distances.
+- [ ] **Mock less in tests.** `StartProductionTest` uses fake planets, so it can't notice missing ownership checks.
 
 ## Suggested order of work
 
-1. Fix the shared tech levels and the map spacing.
+1. Fix the shared tech levels. (The map spacing is done.)
 2. Run one real turn: build a ship, send it, move it, arrive, and grow population. Skip combat at first.
 3. Add saving, then test that a game survives save and load.
 4. Rework battles using `StandartBattleGenerator` as the reference, and compare results with OpenGS's `BatSim`.

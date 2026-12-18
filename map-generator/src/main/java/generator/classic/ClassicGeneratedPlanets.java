@@ -1,17 +1,28 @@
 package generator.classic;
 
-import generator.Deferred;
-import random.WeightedDistribution;
 import galaxy.Planet;
 import galaxy.planet.*;
+import generator.Deferred;
 import generator.GeneratedPlanets;
+import hex.grid.HexCell;
 import hex.grid.Vector2d;
 import jme3utilities.math.noise.Generator;
+import random.WeightedDistribution;
 
-import java.util.*;
-import java.util.function.Function;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public class ClassicGeneratedPlanets implements GeneratedPlanets {
+
+	private static final double MIN_HOMEWORLD_DISTANCE = 30.0;
+
+	// distance from a daughter world to its homeworld
+	private static final double MIN_DAUGHTER_DISTANCE = 5.0;
+	private static final double MAX_DAUGHTER_DISTANCE = 10.0;
+	private static final int DAUGHTERS_PER_RACE = 2;
+
+	private static final int MAX_ATTEMPTS = 1024;
 
 	private final Deferred<GeneratedPlanets> deferred;
 
@@ -33,67 +44,78 @@ public class ClassicGeneratedPlanets implements GeneratedPlanets {
 
 	private static GeneratedPlanets generate(int raceCount, int planetRatio, long seed, WeightedDistribution<PlanetType> planetDistribution) {
 		int planetCount = raceCount * planetRatio;
+		Generator generator = new Generator(seed);
 
 		List<Planet> planets = new ArrayList<>(planetCount);
 		List<List<Planet>> homeworlds = new ArrayList<>(raceCount);
 
-		Generator generator = new Generator(seed);
-		Function<Vector2d, Vector2d> dwOffset = (Vector2d pivot) -> {
-			double distance = generator.nextDouble(5.0, 10.0);
-			double angle = generator.nextDouble(0.0, 2.0 * Math.PI);
+		List<HexCell> homeCells = new HexGridOrigins(raceCount, MIN_HOMEWORLD_DISTANCE).cells(generator);
+		List<Vector2d> origins = homeCells.stream().map(cell -> cell.randomPoint(generator)).toList();
 
-			double dx = distance * Math.cos(angle);
-			double dy = distance * Math.sin(angle);
+		// every planet placed so far, whatever its type
+		List<Vector2d> occupied = new ArrayList<>(origins);
 
-			return new Vector2d(
-					pivot.x() + dx,
-					pivot.y() + dy
-			);
-		};
+		for (Vector2d origin : origins) {
+			List<Planet> home = new ArrayList<>(1 + DAUGHTERS_PER_RACE);
+			home.add(homePlanet(origin, 1000.0));
 
-		List<Vector2d> origins = new HexGridOrigins(raceCount).asList(generator);
-		origins.stream()
-				.map(v -> new Planet(new Coordinates(v.x(), v.y()), new Size(1000.0), new Resources(10.0), new PopulationOf(1000.0), new IndustryOf(1000.0)))
-				.map(p -> {
-					Vector2d p1Offset = dwOffset.apply(new Vector2d(p.coordinates().x(), p.coordinates().y()));
-					Planet p1 = new Planet(new Coordinates(p1Offset.x(), p1Offset.y()), new Size(500.0), new Resources(10.0), new PopulationOf(500.0), new IndustryOf(500.0));
+			for (int i = 0; i < DAUGHTERS_PER_RACE; i++) {
+				Vector2d point = daughterPoint(origin, occupied, generator);
+				occupied.add(point);
+				home.add(homePlanet(point, 500.0));
+			}
 
-					Vector2d p2Offset = dwOffset.apply(new Vector2d(p.coordinates().x(), p.coordinates().y()));
-					Planet p2 = new Planet(new Coordinates(p2Offset.x(), p2Offset.y()), new Size(500.0), new Resources(10.0), new PopulationOf(500.0), new IndustryOf(500.0));
-
-					return List.of(p, p1, p2);
-				})
-				.peek(planets::addAll)
-				.forEach(homeworlds::add);
+			planets.addAll(home);
+			homeworlds.add(List.copyOf(home));
+		}
 
 		int remaining = planetCount - planets.size();
-		Map<PlanetType, Set<Vector2d>> layers = new HashMap<>();
-
+		List<PlanetType> types = new ArrayList<>();
 		for (int i = 0; i < remaining; i++) {
-			PlanetType type = planetDistribution.pick(generator);
-			Vector2d point = new HexGridPoint(origins, layers.computeIfAbsent(type, k -> new HashSet<>()), type.minDistance()).point(generator);
-			layers.get(type).add(point);
+			types.add(planetDistribution.pick(generator));
+		}
+		// the types that need the most space go first, while there is still room for them
+		types.sort(Comparator.comparingDouble(PlanetType::minDistance).reversed());
+
+		HexRegion region = new HexRegion(homeCells);
+		for (PlanetType type : types) {
+			Vector2d point = region.freePoint(occupied, type.minDistance(), generator);
+			occupied.add(point);
+			planets.add(type.generate(new PlanetId(), point, generator));
 		}
 
-		for (Map.Entry<PlanetType, Set<Vector2d>> entry: layers.entrySet()) {
-			PlanetType type = entry.getKey();
-			for (Vector2d v: entry.getValue()) {
-				Planet p = type.generate(new PlanetId(), v, generator);
-				planets.add(p);
+		return new Result(List.copyOf(planets), List.copyOf(homeworlds));
+	}
+
+	private static Planet homePlanet(Vector2d point, double size) {
+		return new Planet(
+				new Coordinates(point.x(), point.y()),
+				new Size(size),
+				new Resources(10.0),
+				new PopulationOf(size),
+				new IndustryOf(size)
+		);
+	}
+
+	private static Vector2d daughterPoint(Vector2d homeworld, List<Vector2d> occupied, Generator generator) {
+		for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+			double distance = generator.nextDouble(MIN_DAUGHTER_DISTANCE, MAX_DAUGHTER_DISTANCE);
+			double angle = generator.nextDouble(0.0, 2.0 * Math.PI);
+
+			Vector2d point = new Vector2d(
+					homeworld.x() + distance * Math.cos(angle),
+					homeworld.y() + distance * Math.sin(angle)
+			);
+
+			if (HexRegion.isFree(point, occupied, MIN_DAUGHTER_DISTANCE)) {
+				return point;
 			}
 		}
 
-		return new GeneratedPlanets() {
-			@Override
-			public List<Planet> allPlanets() {
-				return planets;
-			}
+		throw new IllegalStateException("No room for a daughter world near " + homeworld);
+	}
 
-			@Override
-			public List<List<Planet>> homeworlds() {
-				return homeworlds;
-			}
-		};
+	private record Result(List<Planet> allPlanets, List<List<Planet>> homeworlds) implements GeneratedPlanets {
 	}
 
 }

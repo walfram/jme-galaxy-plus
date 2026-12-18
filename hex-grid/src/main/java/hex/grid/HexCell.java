@@ -114,30 +114,24 @@ public final class HexCell {
 		return ring;
 	}
 
+	/**
+	 * Returns a uniformly distributed random point inside this cell.
+	 */
 	public Vector2d randomPoint(Generator generator) {
-		double hW = (SQRT_3 / 2.0) * radius; // half width
-		double hH = 0.5 * radius;           // half step height
+		// Three equal rhombuses fill the hexagon. Each one is spanned by the vectors
+		// from the center to two corners that are 120 degrees apart.
+		double startAngle = Math.toRadians(30.0 + 120.0 * generator.nextInt(3));
+		double endAngle = startAngle + Math.toRadians(120.0);
 
-		// Select 1 of 3 rhombuses
-		int choice = generator.nextInt(3);
-		double u = generator.nextDouble();
-		double v = generator.nextDouble();
+		double u = radius * generator.nextDouble();
+		double v = radius * generator.nextDouble();
 
-		double x, y;
-		if (choice == 0) {
-			// Top-right rhombus
-			x = u * hW - v * hW;
-			y = u * hH + v * hH + (v * radius); // aligned along axes
-		} else if (choice == 1) {
-			// Bottom-right rhombus
-			x = u * hW + v * hW;
-			y = u * hH - v * (1.5 * radius);
-		} else {
-			// Left rhombus
-			x = -u * hW + v * 0;
-			y = u * hH + v * radius;
-		}
+		double centerX = radius * (SQRT_3 * q + (SQRT_3 / 2.0) * r);
+		double centerY = radius * (1.5 * r);
 
-		return new Vector2d(x, y);
+		return new Vector2d(
+				centerX + u * Math.cos(startAngle) + v * Math.cos(endAngle),
+				centerY + u * Math.sin(startAngle) + v * Math.sin(endAngle)
+		);
 	}
 }

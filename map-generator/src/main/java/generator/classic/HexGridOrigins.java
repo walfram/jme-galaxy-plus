@@ -2,7 +2,6 @@ package generator.classic;
 
 import hex.grid.HexCell;
 import hex.grid.HexGrid;
-import hex.grid.Vector2d;
 import jme3utilities.math.noise.Generator;
 
 import java.util.ArrayList;
@@ -10,15 +9,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Picks one cell per race so that no two picked cells touch. Any points inside two
+ * different picked cells are at least {@code minDistance} apart.
+ */
 public class HexGridOrigins {
 	private final int raceCount;
-	private final HexGrid grid = new HexGrid(15.0);
+	private final HexGrid grid;
 
-	public HexGridOrigins(int raceCount) {
+	public HexGridOrigins(int raceCount, double minDistance) {
 		this.raceCount = raceCount;
+		// the shortest gap between cells that don't touch is one cell edge, which equals the radius
+		this.grid = new HexGrid(minDistance);
 	}
 
-	public List<Vector2d> asList(Generator generator) {
+	public List<HexCell> cells(Generator generator) {
 		List<HexCell> result = new ArrayList<>(raceCount);
 
 		Set<HexCell> candidates = new HashSet<>();
@@ -35,7 +40,6 @@ public class HexGridOrigins {
 		while (result.size() < raceCount) {
 			long skip = generator.nextLong(candidates.size());
 			HexCell cell = candidates.stream().skip(skip).findFirst().orElseThrow();
-			candidates.remove(cell);
 			result.add(cell);
 
 			occupied.add(cell);
@@ -45,6 +49,6 @@ public class HexGridOrigins {
 			candidates.removeAll(occupied);
 		}
 
-		return result.stream().map(c -> c.randomPoint(generator)).toList();
+		return result;
 	}
 }
