@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: the active modules have no `main` class or user interface. Turns don't do anything yet; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) console app, the active modules have no `main` class or user interface. Turns don't do anything yet; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -10,7 +10,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 |---|---|
 | `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, loading state from JSON |
 | `galaxy-battle` | Battle simulation between fleets; uses `galaxy-core` |
-| `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid` |
+| `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
 | `shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid) and UI images; not used by the other modules yet |
 
@@ -33,6 +33,28 @@ You need JDK 21. With `JAVA_HOME` pointing to it:
 `build.sh` and `test.sh` do the same, but set `JAVA_HOME` to a path on the author's machine. CI runs the build on pushes and pull requests to `master`.
 
 Library versions are in [gradle/libs.versions.toml](gradle/libs.versions.toml).
+
+## Map generator
+
+A console app that generates a galaxy and prints it as an ASCII map, followed by the number of planets in total and of each type.
+
+```
+./gradlew :map-generator:run
+./gradlew :map-generator:run --args="my-galaxy.properties"
+```
+
+Settings come from [map-generator/src/main/resources/conf.properties](map-generator/src/main/resources/conf.properties), which is bundled with the app. To change them, pass the path of your own properties file, such as `my-galaxy.properties` or `test.properties`. Its values are laid over the bundled ones, so it only needs the keys it changes. A relative path is looked up in the `map-generator/` folder.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `seed` | `1337` | Random seed; the same seed always gives the same map |
+| `map.width` | `100` | Width of the ASCII map in characters; the height follows from the map's shape |
+
+For example, a `map-generator/my-galaxy.properties` with this line generates a different galaxy:
+
+```properties
+seed=42
+```
 
 ## Other folders
 

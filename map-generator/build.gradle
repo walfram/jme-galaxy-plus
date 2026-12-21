@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'application'
 }
 
 group = 'dev'
@@ -29,4 +30,13 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+application {
+    mainClass = 'generator.MapGeneratorApp'
+}
+
+run {
+    // a relative config file name is looked up in this module's folder
+    workingDir = projectDir
 }
