@@ -1,68 +1,89 @@
 package galaxy.battle;
 
 import galaxy.Race;
+import galaxy.battle.report.ShotResult;
 import galaxy.ship.ShipGroup;
-import galaxy.ship.ShipGroupId;
-import jme3utilities.math.noise.Generator;
 
+import java.util.random.RandomGenerator;
+
+/**
+ * A ship group in battle, with the number of its ships still alive. Port of OpenGS's
+ * {@code objects.battle.BattleGroup}.
+ */
 public final class BattleGroup {
+	/** Offence of a group whose attack is 0: it can't hurt anything. */
+	static final double MIN_OFFENCE = -200.0;
+	/** Defence of a group whose defence is 0: anything that can fire destroys it. */
+	static final double MIN_DEFENCE = -100.0;
 
-	private final ShipGroup shipGroup;
+	private final int index;
+	private final ShipGroup group;
+	private final double offence;
+	private final double defence;
+	int left;
 
-	private final Cached<Double> cachedAttack;
-	private final Cached<Double> cachedDefense;
-
-	public BattleGroup(ShipGroup shipGroup) {
-		this.shipGroup = shipGroup;
-		this.cachedAttack = new Cached<>(new NormalizedOffence(shipGroup));
-		this.cachedDefense = new Cached<>(new NormalizedDefence(shipGroup));
+	public BattleGroup(int index, ShipGroup group) {
+		this.index = index;
+		this.group = group;
+		this.left = group.groupSize();
+		double attack = group.attackValue();
+		double shields = group.defenceValue();
+		// "not greater than 0" also catches NaN, e.g. a weightless ship with no shields
+		this.offence = attack > 0.0 ? new NormalizedOffence(group).value() : MIN_OFFENCE;
+		this.defence = shields > 0.0 ? new NormalizedDefence(group).value() : MIN_DEFENCE;
 	}
 
-	public double attackValue() {
-		return cachedAttack.get();
+	/**
+	 * Position of this group in the battle report.
+	 */
+	public int index() {
+		return index;
 	}
 
-	public double defenceValue() {
-		return cachedDefense.get();
+	public ShipGroup group() {
+		return group;
+	}
+
+	public Race owner() {
+		return group.owner();
+	}
+
+	/**
+	 * Shots per ship per round.
+	 */
+	public int guns() {
+		return group.type().weapons().guns();
+	}
+
+	public double offence() {
+		return offence;
+	}
+
+	public double defence() {
+		return defence;
+	}
+
+	public int left() {
+		return left;
+	}
+
+	public ShotResult fire(BattleGroup target, RandomGenerator random) {
+		double excess = offence - target.defence;
+		if (excess <= -1.0) {
+			return ShotResult.ALWAYS_SHIELDS;
+		}
+		if (excess >= 1.0) {
+			return ShotResult.DESTROYED;
+		}
+		if (excess > 2.0 * random.nextDouble() - 1.0) {
+			return ShotResult.DESTROYED;
+		}
+		return ShotResult.SHIELDS;
 	}
 
 	@Override
 	public String toString() {
-		return "BattleGroup(%s, NA=%s, ND=%s".formatted(shipGroup, attackValue(), defenceValue());
-	}
-
-	public ShipGroupId shipGroupId() {
-		return shipGroup.shipGroupId();
-	}
-
-	public Race owner() {
-		return shipGroup.owner();
-	}
-
-	public boolean attack(BattleGroup target, Generator random) {
-		double excess = attackValue() - target.defenceValue();
-
-		if( excess <= -1.0 )
-			// return Shot.Result.ALWAYSSHIELDS;
-			return false;
-
-		if( excess >= 1.0 )
-			// return Shot.Result.DESTROYED;
-			return true;
-
-		if( excess > 2.0 * random.nextDouble() - 1.0 )
-			// return Shot.Result.DESTROYED;
-			return true;
-
-		// return Shot.Result.SHIELDS;
-		return false;
-	}
-
-	public int guns() {
-		return shipGroup.type().weapons().guns();
-	}
-
-	public ShipGroup asShipGroup(long count) {
-		return new ShipGroup(shipGroup, count);
+		return "%s:%s#%d(left=%d, offence=%.3f, defence=%.3f)".formatted(
+				group.owner().raceId().value(), group.type().name(), index, left, offence, defence);
 	}
 }

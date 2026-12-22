@@ -95,6 +95,18 @@ public final class ShipGroup {
 		return groupSize;
 	}
 
+	/**
+	 * A copy of the group's tech levels.
+	 */
+	public TechLevels techLevels() {
+		return new TechLevels(
+				techLevels.engines().value(),
+				techLevels.weapons().value(),
+				techLevels.shields().value(),
+				techLevels.cargo().value()
+		);
+	}
+
 	public double mass() {
 		double cargoMass = Optional.ofNullable(cargo).map(Cargo::quantity).orElse(0.0) / groupSize;
 		return type.mass() + cargoMass / techLevels.cargo().value();

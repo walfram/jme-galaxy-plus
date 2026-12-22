@@ -58,11 +58,12 @@ All in [galaxy-battle](../galaxy-battle/src/main/java/galaxy/battle/BattleGenera
 - [x] **Weapons with attack 1 or less count as unarmed** (confirmed). `Attackers` tests the logarithm of the attack value, which is 0 or less for these. The light perforators and the first "terrorist" ship in [ship-type.md](ship-type.md) are affected.
 - [x] **Destroyed ships can keep firing** (from reading). The attacker list is never refreshed.
 - [x] **Destroyed ships can be targeted again in the same salvo** (from reading). If their race was just eliminated, this can throw a `NullPointerException`.
-- [ ] **There are no rounds** (from reading). In OpenGS each armed ship fires once per round; here the attacker is picked at random every time.
+- [x] **There are no rounds** (from reading). In OpenGS each armed ship fires once per round; here the attacker is picked at random every time.
 - [x] **Shots are limited to the number of targets** (from reading). A ship with 9 guns facing one target fires only once.
-- [ ] **Diplomacy is ignored** (from reading). Every race attacks every other.
-- [ ] **The random seed is always 1337** (from reading). It should be passed in.
+- [x] **Diplomacy is ignored** (from reading). Every race attacks every other.
+- [x] **The random seed is always 1337** (from reading). It should be passed in.
 - [x] **`BattleMathTest` fails** (confirmed by the saved report). It expected a defence value of 3.21 and got 10.0. The test was wrong: 10.0 matches the OpenGS formula.
+- [x] **There is no battle report** (from reading). `generate()` returns only the survivors. OpenGS's `generate()` returns a `Battle`: the planet and phase, each group's ship count before and after (`ShipGroupState`), and a protocol of `Shot`s (hunter type, target type, result, repeat count). The protocol is filtered by each race's `BATTLEPROTOCOL` level (`OFF`, `HITS`, `MISSES`, `ALL`, default `MISSES`) and capped by `Battle.MaxShieldsShots` and `Battle.MaxAlwaysShieldsShots`.
 - [ ] **Survivors keep the whole group's cargo** (from reading). `BattleGroup.asShipGroup()` copies the total cargo to the smaller group, so each surviving ship carries more than before and the group can exceed its capacity.
 
 ## Missing pieces
@@ -96,9 +97,9 @@ Already settled by the code (open questions in [todo.md](todo.md)): ship types a
 Ship designs are written as `engines guns calibre shields cargo`. All tech levels are 1.
 
 - [x] **Stalemate:** two "unbreakable" ships, `0 1 10 188 0`. Neither can hurt the other, so the battle must end with both alive.
-- [ ] **Barrel against stone:** the stone `0 1 9 189 0` can only be hurt by an attack above about 25.2. A barrel `49.5 1 29.5 19 1` must sometimes destroy it; a ship with calibre 20 never can.
+- [x] **Barrel against stone:** the stone `0 1 9 189 0` can only be hurt by an attack above about 25.2. A barrel `49.5 1 29.5 19 1` must sometimes destroy it; a ship with calibre 20 never can.
 - [x] **Calibre 1 is armed:** a light perforator `49.5 58 1 19 1` must be able to destroy an unshielded drone `1 0 0 0 0`.
-- [ ] **Many guns, few targets:** a heavy perforator `49.5 29 2 18.5 1` against one shielded drone `1 0 0 3 0` must be able to fire more than once per round. Each shot has a chance of about 11%.
+- [x] **Many guns, few targets:** a heavy perforator `49.5 29 2 18.5 1` against one shielded drone `1 0 0 3 0` must be able to fire more than once per round. Each shot has a chance of about 11%.
 
 ## Rule sources
 
@@ -115,7 +116,7 @@ The others are for background and explanations:
 
 - [ ] **Choose one state style.** `Phase` returns a new context, but everything inside changes in place. Suggestion: `void execute(GameContext)`, with small values such as `TechLevels` and `Materials` made immutable.
 - [ ] **Move JSON out of the model.** `Planet`, `Race` and `ShipType` parse themselves. Put loading and saving in one package.
-- [ ] **Simplify small wrappers.** `MaxOffence`, `MinDefence` and `Cached` could be methods or fields.
+- [x] **Simplify small wrappers.** `MaxOffence`, `MinDefence` and `Cached` could be methods or fields. They were removed when battles were rewritten.
 - [ ] **Move `Deferred` to a common sub-project.** It delays expensive calculations until they are needed, so it is useful beyond `map-generator`. `shared` isn't suitable, because it pulls in the UI libraries.
 - [ ] **Put game constants in one place.** 5000, 20, 8 and 1.08 are scattered through the code.
 - [ ] **Remove `v01`–`v05` from the working tree.** They hold about 520 of the 680 Java files. Tag the commit first, so the old UI code is easy to find.
