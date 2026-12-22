@@ -99,8 +99,13 @@ public final class ShipGroup {
 	}
 
 	public double mass() {
+		double cargoTech = techLevels.cargo().value();
+		if (cargoTech <= 0.0) {
+			return type.mass();
+		}
+
 		double cargoMass = Optional.ofNullable(cargo).map(Cargo::quantity).orElse(0.0) / groupSize;
-		return type.mass() + cargoMass / techLevels.cargo().value();
+		return type.mass() + cargoMass / cargoTech;
 	}
 
 	public double speed() {

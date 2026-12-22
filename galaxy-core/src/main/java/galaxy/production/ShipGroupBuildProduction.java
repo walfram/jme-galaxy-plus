@@ -3,6 +3,7 @@ package galaxy.production;
 import com.fasterxml.jackson.databind.JsonNode;
 import galaxy.Planet;
 import galaxy.Production;
+import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.context.Planets;
 import galaxy.cargo.Materials;
@@ -54,7 +55,8 @@ public final class ShipGroupBuildProduction implements Production {
 		massFromPrevTurn = Math.max(0.0, produced - shipMass * (double) count);
 
 		if (count > 0) {
-			ShipGroup shipGroup = new ShipGroup(planet.owner().orElseThrow(), shipType, count);
+			Race owner = planet.owner().orElseThrow();
+			ShipGroup shipGroup = new ShipGroup(owner, shipType, count, shipType.fitted(owner.techLevels()));
 			context.shipGroups().orbit(shipGroup, planet);
 		}
 

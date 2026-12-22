@@ -34,7 +34,8 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 ### Ships, tech and cargo
 
 - [x] **Tech levels are shared** (confirmed). The [TechLevels](../galaxy-core/src/main/java/galaxy/ship/TechLevels.java) copy constructor reused the same mutable `TechLevel` objects. Researching engines doubled an existing ship's speed for free. `TechLevel` and `TechLevels` are now immutable.
-- [ ] **New ships ignore the race's tech** (from reading). [ShipGroupBuildProduction](../galaxy-core/src/main/java/galaxy/production/ShipGroupBuildProduction.java) always builds at level 1.
+- [x] **New ships ignore the race's tech** (confirmed). [ShipGroupBuildProduction](../galaxy-core/src/main/java/galaxy/production/ShipGroupBuildProduction.java) always built at level 1. As in OpenGS (`ShipType.adjustTech`), new ships now get the race's levels rounded to two decimals, and level 0 for components they don't have.
+- [ ] **Upgrades ignore the ship's design** (from reading). [ShipGroup.upgrade()](../galaxy-core/src/main/java/galaxy/ship/ShipGroup.java) takes over the given levels as they are, even lower ones. OpenGS adjusts them with `adjustTech` first and never lowers a level (`UpgradeShips`, `TechBlock.setMax`). Only tests call it so far.
 - [x] **Loading cargo into an empty ship group loses it** (confirmed). [EmptyCargo.add()](../galaxy-core/src/main/java/galaxy/cargo/EmptyCargo.java) returned an empty cargo. This caused all 11 `galaxy-core` test failures at `b0c9de1`.
 - [ ] **Ship groups can be overloaded** (confirmed). [ShipGroup.load()](../galaxy-core/src/main/java/galaxy/ship/ShipGroup.java) compares only the new cargo with the capacity, not what is already loaded. A group with capacity 15 accepted two loads of 15.
 
@@ -145,7 +146,7 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-1. Fix the shared tech levels (done, as is the map spacing). Next, build new ships with the race's tech.
+1. Fix the shared tech levels, then build new ships with the race's tech. (Both are done, as is the map spacing.)
 2. Run one real turn: build a ship, send it, move it, arrive, and grow population. Skip combat at first.
 3. Add saving, then test that a game survives save and load.
 4. Battles: the rework using `StandartBattleGenerator` as the reference is done. Next, compare results with OpenGS's `BatSim`; then add a repeat mode and statistics per ship type to the battle simulator; then fleet files and tech levels; and move the app's logging config out of `galaxy-battle` before the jME replay starts. The planet, GUARD and orbit-only items come with connecting battles to `CombatPhase`.

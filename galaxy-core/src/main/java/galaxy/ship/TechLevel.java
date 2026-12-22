@@ -6,6 +6,13 @@ public record TechLevel(double value) {
 		this(1.0);
 	}
 
+	/**
+	 * Rounded to two decimals, half to even, as OpenGS does for tech levels fitted to ships.
+	 */
+	public TechLevel rounded() {
+		return new TechLevel(Math.rint(value * 100.0) / 100.0);
+	}
+
 	public TechLevel upgradedBy(double delta) {
 		return new TechLevel(value + delta);
 	}

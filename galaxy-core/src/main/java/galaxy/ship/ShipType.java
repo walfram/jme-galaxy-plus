@@ -46,6 +46,19 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 		return engines.mass() + weapons.mass() + shields.mass() + cargoBay.mass();
 	}
 
+	/**
+	 * Tech levels of a new ship of this type, given its race's levels. Port of OpenGS's
+	 * {@code ShipType.adjustTech}.
+	 */
+	public TechLevels fitted(TechLevels available) {
+		return new TechLevels(
+				engines.fitted(available.engines()),
+				weapons.fitted(available.weapons()),
+				shields.fitted(available.shields()),
+				cargoBay.fitted(available.cargo())
+		);
+	}
+
 	@Override
 	public String toString() {
 		return "ShipType(%s: E(%s), W(%s, %s), S(%s), C(%s)".formatted(name, engines.size(), weapons.guns(), weapons.caliber(), shields.size(), cargoBay.size());
