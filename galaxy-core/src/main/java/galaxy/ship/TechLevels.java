@@ -3,12 +3,10 @@ package galaxy.ship;
 import com.fasterxml.jackson.databind.JsonNode;
 import galaxy.Tech;
 
-public final class TechLevels {
-
-	private final TechLevel engines;
-	private final TechLevel weapons;
-	private final TechLevel shields;
-	private final TechLevel cargo;
+/**
+ * Levels of all four techs. Immutable, so a race and its ship groups can safely share them.
+ */
+public record TechLevels(TechLevel engines, TechLevel weapons, TechLevel shields, TechLevel cargo) {
 
 	public TechLevels() {
 		this(1.0, 1.0, 1.0, 1.0);
@@ -23,22 +21,6 @@ public final class TechLevels {
 		);
 	}
 
-	public TechLevels(TechLevel engines, TechLevel weapons, TechLevel shields, TechLevel cargo) {
-		this.engines = engines;
-		this.weapons = weapons;
-		this.shields = shields;
-		this.cargo = cargo;
-	}
-
-	public TechLevels(TechLevels other) {
-		this(
-				other.engines,
-				other.weapons,
-				other.shields,
-				other.cargo
-		);
-	}
-
 	public TechLevels(JsonNode src) {
 		this(
 				src.required("ENGINES").asDouble(),
@@ -48,35 +30,15 @@ public final class TechLevels {
 		);
 	}
 
-	public TechLevel engines() {
-		return engines;
-	}
-
-	public TechLevel weapons() {
-		return weapons;
-	}
-
-	public TechLevel shields() {
-		return shields;
-	}
-
-	public TechLevel cargo() {
-		return cargo;
-	}
-
-	public void upgradeTo(Tech tech, double delta) {
-		switch (tech) {
-			case ENGINES -> engines.upgradeBy(delta);
-			case WEAPONS -> weapons.upgradeBy(delta);
-			case SHIELDS -> shields.upgradeBy(delta);
-			case CARGO -> cargo.upgradeBy(delta);
-		}
-	}
-
-	public void upgradeTo(TechLevels techLevels) {
-		engines.upgradeTo(techLevels.engines);
-		weapons.upgradeTo(techLevels.weapons);
-		shields.upgradeTo(techLevels.shields);
-		cargo.upgradeTo(techLevels.cargo);
+	/**
+	 * These levels with one tech raised by {@code delta}.
+	 */
+	public TechLevels upgradedBy(Tech tech, double delta) {
+		return switch (tech) {
+			case ENGINES -> new TechLevels(engines.upgradedBy(delta), weapons, shields, cargo);
+			case WEAPONS -> new TechLevels(engines, weapons.upgradedBy(delta), shields, cargo);
+			case SHIELDS -> new TechLevels(engines, weapons, shields.upgradedBy(delta), cargo);
+			case CARGO -> new TechLevels(engines, weapons, shields, cargo.upgradedBy(delta));
+		};
 	}
 }

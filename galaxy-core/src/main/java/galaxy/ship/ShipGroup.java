@@ -13,8 +13,7 @@ public final class ShipGroup {
 	private final ShipType type;
 	private final int groupSize;
 
-	private final TechLevels techLevels;
-
+	private TechLevels techLevels;
 	private Cargo cargo;
 
 	public ShipGroup(ShipGroupId shipGroupId, Race owner, ShipType type, int groupSize, TechLevels techLevels, Cargo cargo) {
@@ -22,7 +21,7 @@ public final class ShipGroup {
 		this.owner = owner;
 		this.type = type;
 		this.groupSize = groupSize;
-		this.techLevels = new TechLevels(techLevels);
+		this.techLevels = techLevels;
 		this.cargo = cargo;
 	}
 
@@ -95,16 +94,8 @@ public final class ShipGroup {
 		return groupSize;
 	}
 
-	/**
-	 * A copy of the group's tech levels.
-	 */
 	public TechLevels techLevels() {
-		return new TechLevels(
-				techLevels.engines().value(),
-				techLevels.weapons().value(),
-				techLevels.shields().value(),
-				techLevels.cargo().value()
-		);
+		return techLevels;
 	}
 
 	public double mass() {
@@ -117,7 +108,7 @@ public final class ShipGroup {
 	}
 
 	public void upgrade(TechLevels other) {
-		this.techLevels.upgradeTo(other);
+		this.techLevels = other;
 	}
 
 	public double cargoCapacity() {

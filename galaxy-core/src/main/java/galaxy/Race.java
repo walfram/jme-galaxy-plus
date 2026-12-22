@@ -11,12 +11,13 @@ import java.util.Objects;
 
 public final class Race {
 	private final RaceId raceId;
-	private final TechLevels techLevels;
 	private final ShipTypes shipTypes;
 
 	// TODO change to Set<RaceId> - if in set - then PEACE
 	private final Map<RaceId, Diplomacy> diplomacy = new HashMap<>();
 	private final Sciences sciences = new Sciences();
+
+	private TechLevels techLevels;
 
 	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes) {
 		this.raceId = raceId;
@@ -72,6 +73,10 @@ public final class Race {
 
 	public TechLevels techLevels() {
 		return techLevels;
+	}
+
+	public void research(Tech tech, double delta) {
+		techLevels = techLevels.upgradedBy(tech, delta);
 	}
 
 	public Diplomacy statusWith(Race other) {

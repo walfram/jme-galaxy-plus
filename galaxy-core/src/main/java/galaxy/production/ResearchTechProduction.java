@@ -29,7 +29,7 @@ public final class ResearchTechProduction implements Production {
 	@Override
 	public void produce(GameContext context) {
 		double delta = planet.effort().value() / 5000.0;
-		planet.owner().orElseThrow().techLevels().upgradeTo(tech, delta);
+		planet.owner().orElseThrow().research(tech, delta);
 	}
 
 	@Override

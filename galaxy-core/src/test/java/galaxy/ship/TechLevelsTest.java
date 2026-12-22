@@ -1,0 +1,46 @@
+package galaxy.ship;
+
+import galaxy.Fixtures;
+import galaxy.Race;
+import galaxy.Tech;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class TechLevelsTest {
+
+	@Test
+	void should_not_upgrade_existing_ships_when_race_researches() {
+		Race race = new Race("test");
+		ShipGroup drones = new ShipGroup(race, Fixtures.drone(), race.techLevels());
+		assertEquals(20.0, drones.speed());
+
+		race.research(Tech.ENGINES, 1.0);
+
+		assertEquals(2.0, race.techLevels().engines().value());
+		assertEquals(20.0, drones.speed());
+	}
+
+	@Test
+	void should_not_upgrade_race_when_ships_are_upgraded() {
+		Race race = new Race("test");
+		ShipGroup drones = new ShipGroup(race, Fixtures.drone(), race.techLevels());
+
+		drones.upgrade(new TechLevels(2.0, 1.0, 1.0, 1.0));
+
+		assertEquals(40.0, drones.speed());
+		assertEquals(1.0, race.techLevels().engines().value());
+	}
+
+	@Test
+	void should_upgrade_only_the_given_tech() {
+		TechLevels levels = new TechLevels(1.0, 2.0, 3.0, 4.0);
+
+		assertEquals(new TechLevels(1.5, 2.0, 3.0, 4.0), levels.upgradedBy(Tech.ENGINES, 0.5));
+		assertEquals(new TechLevels(1.0, 2.5, 3.0, 4.0), levels.upgradedBy(Tech.WEAPONS, 0.5));
+		assertEquals(new TechLevels(1.0, 2.0, 3.5, 4.0), levels.upgradedBy(Tech.SHIELDS, 0.5));
+		assertEquals(new TechLevels(1.0, 2.0, 3.0, 4.5), levels.upgradedBy(Tech.CARGO, 0.5));
+		assertEquals(new TechLevels(1.0, 2.0, 3.0, 4.0), levels);
+	}
+
+}
