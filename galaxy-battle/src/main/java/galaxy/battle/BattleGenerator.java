@@ -311,6 +311,7 @@ public final class BattleGenerator {
 				),
 				cargoKind(cargo),
 				cargo.quantity(),
+				group.mass(),
 				battleGroup.offence(),
 				battleGroup.defence(),
 				before,

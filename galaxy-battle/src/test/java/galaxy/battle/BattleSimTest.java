@@ -28,17 +28,17 @@ public class BattleSimTest {
 	private final Race yellow = new Race("Yellow");
 
 	private final Map<Race, Collection<ShipGroup>> fleets = Map.of(
-			red, new RandomSystemFleet(red).generateFleet(),
-			green, new RandomSystemFleet(green).generateFleet(),
-			blue, new RandomSystemFleet(blue).generateFleet(),
-			yellow, new RandomSystemFleet(yellow).generateFleet()
+			red, Fleets.system(red),
+			green, Fleets.system(green),
+			blue, Fleets.system(blue),
+			yellow, Fleets.system(yellow)
 	);
 
 	@Test
 	void test_battle_between_drones_and_fleet() {
 		Map<Race, Collection<ShipGroup>> participants = Map.of(
-				red, new RandomSystemFleet(red).generateFleet(),
-				green, new RandomDronesFleet(green).generateFleet()
+				red, Fleets.system(red),
+				green, Fleets.drones(green)
 		);
 
 		BattleReport report = new BattleGenerator(participants, SEED).generate();
@@ -199,8 +199,8 @@ public class BattleSimTest {
 	@Test
 	void unarmed_race_at_peace_is_still_attacked_by_a_race_at_war_with_it() {
 		Map<Race, Collection<ShipGroup>> participants = Map.of(
-				red, new RandomSystemFleet(red).generateFleet(),
-				green, new RandomDronesFleet(green).generateFleet()
+				red, Fleets.system(red),
+				green, Fleets.drones(green)
 		);
 		green.declarePeaceTo(red);
 

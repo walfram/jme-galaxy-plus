@@ -117,6 +117,6 @@ class BattleReportTest {
 	}
 
 	private static GroupState group(int index, String race, GroupState.ShipDesign design, int before, int left, boolean inBattle) {
-		return new GroupState(index, "id-" + index, race, design, TECH, "-", 0.0, 1.0, 1.0, before, left, inBattle);
+		return new GroupState(index, "id-" + index, race, design, TECH, "-", 0.0, 10.0, 1.0, 1.0, before, left, inBattle);
 	}
 }

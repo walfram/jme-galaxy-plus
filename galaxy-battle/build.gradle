@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'application'
 }
 
 group = 'dev'
@@ -28,4 +29,13 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+application {
+    mainClass = 'galaxy.battle.app.BattleSimulatorApp'
+}
+
+run {
+    // a relative config file name, and a relative report.file, are looked up in this module's folder
+    workingDir = projectDir
 }

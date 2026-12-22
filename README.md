@@ -2,14 +2,14 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) console app, the active modules have no `main` class or user interface. Turns don't do anything yet; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. Turns don't do anything yet; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
 | Module | Purpose |
 |---|---|
 | `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, loading state from JSON |
-| `galaxy-battle` | Battle simulation between fleets; uses `galaxy-core` |
+| `galaxy-battle` | Battles between fleets, in rounds as in OpenGS, with a full report that can be saved as JSON; uses `galaxy-core`. Includes a [console app](#battle-simulator) |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
 | `shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid) and UI images; not used by the other modules yet |
@@ -55,6 +55,41 @@ For example, a `map-generator/my-galaxy.properties` with this line generates a d
 ```properties
 seed=42
 ```
+
+## Battle simulator
+
+A console app that fights one battle between the races and fleets in its config. It prints the result and totals, a table per race, OpenGS-style tables of each race's groups before and after, and the battle protocol round by round. It can also save the whole battle as JSON, so it can be reviewed later or replayed.
+
+```
+./gradlew :galaxy-battle:run
+./gradlew :galaxy-battle:run --args="my-battle.properties"
+```
+
+Settings come from [galaxy-battle/src/main/resources/battle.properties](galaxy-battle/src/main/resources/battle.properties), which is bundled with the app. Your own properties file is laid over it, as with the map generator, and a relative path is looked up in the `galaxy-battle/` folder. If your file sets `races`, the bundled `race.*` settings are dropped.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `seed` | `1337` | Random seed; the same seed and races always give the same fleets and the same battle |
+| `races` | `Red, Green, Blue, Yellow` | Race names, separated by commas; letters, digits, `_` and `-` only |
+| `fleet` | `system` | Fleet for every race without its own `race.<name>.fleet` |
+| `race.<name>.fleet` | | Fleet for one race: `system`, `drones` or `armed-drones` (see the bundled file for what each holds) |
+| `race.<name>.peace` | | Races this race won't fire on. Peace is one-way, as in the game; a race only watches when peace goes both ways with everyone present |
+| `protocol` | `HITS` | How much of the battle protocol to print: `OFF`, `HITS`, `MISSES` or `ALL`. Identical lines in a row are printed once, with a count such as `(x12)` |
+| `report.file` | empty | Where to save the battle as JSON; empty for no file |
+
+For example, a `galaxy-battle/elves.properties` like this sets two races against a third that only watches:
+
+```properties
+races=Ork, Elf, Gnome
+race.Ork.fleet=armed-drones
+race.Elf.fleet=drones
+race.Gnome.peace=Ork, Elf
+race.Ork.peace=Gnome
+race.Elf.peace=Gnome
+report.file=build/elves-battle.json
+```
+
+To add a fleet kind, implement `galaxy.battle.fleet.FleetKind` and list it in `FleetKinds`.
 
 ## Other folders
 

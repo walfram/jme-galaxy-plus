@@ -1,8 +1,16 @@
 # Battle rounds, battle report and BattleSimulatorApp: plan
 
-Status: **steps 1–2 done** (report types, generator with rounds). Steps 3–7 (the app) are not started.
+Status: **done**. Steps 1–7 are implemented; what remains is under "Later".
 
 Where the code differs from the first draft of this plan:
+
+- Fleet groups get readable, fixed ids such as `Red-17` (race and number in the fleet) instead of random UUIDs, so the same config gives an identical report, and saved reports are easy to read.
+- `GroupState` also holds each ship's `mass`, for the mass columns of the races table, as in BatSim.
+- `race.<name>.peace` is one-way, as in the game. A race only watches when peace goes both ways with everyone present.
+- A custom config that sets `races` drops the bundled `race.*` settings, so bundled races can't leak into it.
+- The protocol prints identical lines in a row once, with a count such as `(x12)`. OpenGS prints each shot on its own line, which is hundreds of thousands of lines for a big battle.
+- The bundled config prints the protocol at `HITS`, to keep the default output readable; OpenGS's default is `MISSES`.
+- The work is in `BattleSimulation` (config in, report and text out), so it can be tested; `BattleSimulatorApp` only handles arguments, printing and saving.
 
 - `generate()` always returns a `BattleReport`; one with 0 rounds means no battle took place, and every race is then a witness. This keeps "no battle" printable and replayable like any other battle, instead of an empty `Optional`.
 - The generator takes a `long seed` and uses `java.util.Random`, as OpenGS does, so the same seed draws the same numbers in the same order.
@@ -165,11 +173,11 @@ Red barrel-mk1 fires on Green drone-mk-2 : Destroyed
 
 1. ✅ Model types (`ShotResult`, `ProtocolLevel`, `BattleSide`, `GroupState`, `Shot`, `Volley`, `BattleReport`) with unit tests, including JSON save and load.
 2. ✅ Rewrite `BattleGenerator` with rounds, diplomacy and an injected random generator; adapt and add tests.
-3. Move fleets to `galaxy.battle.fleet` behind `FleetKind`; add `armed-drones`.
-4. `BattleConfig` and its tests.
-5. Report text (`BattleStatistics`, `BattleResultTables`, `BattleProtocol`, all returning `List<String>`, as `MapStatistics` does) with tests.
-6. `BattleSimulatorApp`, `application` plugin, bundled `battle.properties`, README section.
-7. Update problems.md.
+3. ✅ Move fleets to `galaxy.battle.fleet` behind `FleetKind`; add `armed-drones`.
+4. ✅ `BattleConfig` and its tests.
+5. ✅ Report text (`BattleStatistics`, `BattleGroupTables`, `BattleProtocol`, all returning `List<String>`, as `MapStatistics` does) with tests.
+6. ✅ `BattleSimulatorApp`, `application` plugin, bundled `battle.properties`, README section.
+7. ✅ Update problems.md.
 
 ## Later (not in this plan)
 

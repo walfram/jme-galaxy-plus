@@ -17,8 +17,8 @@ public class BattleChecksTest {
 	private final Race green = new Race("Green");
 
 	private final Map<Race, Collection<ShipGroup>> fleets = Map.of(
-			red, new RandomSystemFleet(red).generateFleet(),
-			green, new RandomSystemFleet(green).generateFleet()
+			red, Fleets.system(red),
+			green, Fleets.system(green)
 	);
 
 	@Test

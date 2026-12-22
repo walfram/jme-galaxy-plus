@@ -11,6 +11,7 @@ package galaxy.battle.report;
  * @param tech        the group's tech levels
  * @param cargo       cargo kind: {@code COL}, {@code CAP}, {@code MAT}, or {@code -} for none
  * @param cargoAmount cargo quantity, for the whole group
+ * @param mass        mass of one ship, cargo included
  * @param offence     normalized attack used in the battle (log base 4)
  * @param defence     normalized defence used in the battle (log base 4)
  * @param before      ships before the battle
@@ -25,6 +26,7 @@ public record GroupState(
 		GroupTech tech,
 		String cargo,
 		double cargoAmount,
+		double mass,
 		double offence,
 		double defence,
 		int before,

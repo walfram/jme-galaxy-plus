@@ -1,0 +1,15 @@
+<configuration>
+	<!-- For BattleSimulatorApp: the app's own lines only, as plain text. Tests use logback-test.xml. -->
+	<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%msg%n</pattern>
+		</encoder>
+	</appender>
+
+	<!-- the generator's progress lines; set to DEBUG for rounds, TRACE for every shot -->
+	<logger name="galaxy.battle.BattleGenerator" level="WARN"/>
+
+	<root level="INFO">
+		<appender-ref ref="CONSOLE"/>
+	</root>
+</configuration>

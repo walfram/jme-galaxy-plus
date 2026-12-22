@@ -64,7 +64,8 @@ All in [galaxy-battle](../galaxy-battle/src/main/java/galaxy/battle/BattleGenera
 - [x] **The random seed is always 1337** (from reading). It should be passed in.
 - [x] **`BattleMathTest` fails** (confirmed by the saved report). It expected a defence value of 3.21 and got 10.0. The test was wrong: 10.0 matches the OpenGS formula.
 - [x] **There is no battle report** (from reading). `generate()` returns only the survivors. OpenGS's `generate()` returns a `Battle`: the planet and phase, each group's ship count before and after (`ShipGroupState`), and a protocol of `Shot`s (hunter type, target type, result, repeat count). The protocol is filtered by each race's `BATTLEPROTOCOL` level (`OFF`, `HITS`, `MISSES`, `ALL`, default `MISSES`) and capped by `Battle.MaxShieldsShots` and `Battle.MaxAlwaysShieldsShots`.
-- [ ] **Survivors keep the whole group's cargo** (from reading). `BattleGroup.asShipGroup()` copies the total cargo to the smaller group, so each surviving ship carries more than before and the group can exceed its capacity.
+- [ ] **Survivors keep the whole group's cargo** (from reading). `Survivors` resizes a group with `new ShipGroup(group, count)`, which copies the total cargo to the smaller group, so each surviving ship carries more than before and the group can exceed its capacity.
+- [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
 
 ## Missing pieces
 
