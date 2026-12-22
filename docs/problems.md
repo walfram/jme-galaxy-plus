@@ -66,6 +66,26 @@ All in [galaxy-battle](../galaxy-battle/src/main/java/galaxy/battle/BattleGenera
 - [x] **There is no battle report** (from reading). `generate()` returns only the survivors. OpenGS's `generate()` returns a `Battle`: the planet and phase, each group's ship count before and after (`ShipGroupState`), and a protocol of `Shot`s (hunter type, target type, result, repeat count). The protocol is filtered by each race's `BATTLEPROTOCOL` level (`OFF`, `HITS`, `MISSES`, `ALL`, default `MISSES`) and capped by `Battle.MaxShieldsShots` and `Battle.MaxAlwaysShieldsShots`.
 - [ ] **Survivors keep the whole group's cargo** (from reading). `Survivors` resizes a group with `new ShipGroup(group, count)`, which copies the total cargo to the smaller group, so each surviving ship carries more than before and the group can exceed its capacity.
 - [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
+- [ ] **Results are not compared with OpenGS** (from reading). The generator is a close port of `StandartBattleGenerator`, but nothing checks it against OpenGS. Run OpenGS's `BatSim` and our generator on the same fleets: with the same seed the battles should match exactly, and over many seeds the averages should.
+- [ ] **Every group at the planet fights** (confirmed in OpenGS). OpenGS's `FightPhase` adds all groups at the planet, but only `IN_ORBIT` groups fight (`addGroup(group, inBattle)`); the others are listed as `Out_Battle`. Ours has no such flag. It matters once battles are connected to `CombatPhase`.
+- [ ] **No GUARD relation** (confirmed in OpenGS). Besides war and peace, OpenGS has `GUARD`: peace, except at the race's own planet, where it is at war (`Race.atWar(race, planet)`). Our `Diplomacy` has only `WAR` and `PEACE`, and a battle has no planet to check.
+- [ ] **Battles have no planet** (from reading). OpenGS adds the planet's owner to the battle even when it has no ships there, and names the planet in the report. Ours always prints `Unidentified_Planet`.
+- [ ] **Capture, splinters and containers are missing** (from reading). OpenGS's optional battle filters (`Battle.CAPTURE`, `Battle.SPLINTERS`, `Battle.CONTAINERS` in `game.properties`) aren't ported.
+- [ ] **Fleet order changes the battle** (from reading). Ships are laid out in the order each fleet collection lists them, so a fleet passed as a `HashSet` can give a different battle for the same seed. Sort groups by `ShipGroupId`, or document that the order matters.
+
+### Battle simulator
+
+All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main/java/galaxy/battle/app/BattleSimulatorApp.java).
+
+- [ ] **No repeat mode** (from reading). One run is one battle, so one random sample. OpenGS's `BatSim` runs N battles with different seeds and prints averages per race: ships and mass before and after, and the % of battles survived. That is what's needed to compare ship designs.
+- [ ] **No statistics per ship type** (from reading). For each ship type it would help to see ships lost, ships destroyed, shots fired and hit rate.
+- [ ] **No summary per round** (from reading). Ships left per race after each round can be worked out from the report, but isn't printed. It is useful for analysis and for pacing a replay.
+- [ ] **A saved report can't be printed again** (from reading). `report.file` saves a battle as JSON, but nothing reads it back. An option such as `--report battle.json` should print its statistics, tables and protocol.
+- [ ] **Only three built-in fleets** (from reading). There is no way to describe your own ship types and groups. A fleet file, in `BatSim`'s text format (`Race Ships` / `Race Groups` sections) or in JSON, would allow exact comparisons with OpenGS.
+- [ ] **No tech levels** (from reading). Every ship has level 1 in all four techs. A setting such as `race.<name>.tech` is needed.
+- [ ] **The output is very long** (confirmed). The bundled config prints about 7,700 lines, mostly the group tables (256 groups per `system` fleet). Options: a short mode with groups added up per ship type, or writing the text report to a file.
+- [ ] **The app's `logback.xml` is in the library's jar** (from reading). `galaxy-battle/src/main/resources/logback.xml` sets up logging for the app, but every module that depends on `galaxy-battle`, such as a future jME replay, gets it too, and Logback uses whichever `logback.xml` it finds first. Moving the app to its own small module would fix this.
+- [ ] **`BattleConfig` copies `MapConfig`** (from reading). Both load a bundled properties file and lay the user's file over it. The shared part could go to the common sub-project suggested for `Deferred` below.
 
 ## Missing pieces
 
@@ -128,5 +148,5 @@ The others are for background and explanations:
 1. Fix the shared tech levels. (The map spacing is done.)
 2. Run one real turn: build a ship, send it, move it, arrive, and grow population. Skip combat at first.
 3. Add saving, then test that a game survives save and load.
-4. Rework battles using `StandartBattleGenerator` as the reference, and compare results with OpenGS's `BatSim`.
+4. Battles: the rework using `StandartBattleGenerator` as the reference is done. Next, compare results with OpenGS's `BatSim`; then add a repeat mode and statistics per ship type to the battle simulator; then fleet files and tech levels; and move the app's logging config out of `galaxy-battle` before the jME replay starts. The planet, GUARD and orbit-only items come with connecting battles to `CombatPhase`.
 5. Only then start on the UI.
