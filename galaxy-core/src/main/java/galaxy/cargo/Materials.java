@@ -2,12 +2,12 @@ package galaxy.cargo;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-public final class Materials implements Cargo {
+public record Materials(double quantity) implements Cargo {
 
-	private double quantity;
-
-	public Materials(double quantity) {
-		this.quantity = quantity;
+	public Materials {
+		if (quantity < 0.0) {
+			throw new IllegalArgumentException("Materials cannot be negative, but got %s".formatted(quantity));
+		}
 	}
 
 	public Materials() {
@@ -18,30 +18,23 @@ public final class Materials implements Cargo {
 		this(src.asDouble());
 	}
 
-	public double quantity() {
-		return quantity;
-	}
-
 	@Override
-	public Cargo add(Cargo other) {
-		if (other instanceof Materials)
+	public Materials add(Cargo other) {
+		if (other instanceof Materials) {
 			return new Materials(quantity + other.quantity());
+		}
 
 		throw new IllegalArgumentException("Cannot load different cargo types");
 	}
 
-	public void add(Materials materials) {
-		quantity += Math.abs(materials.quantity());
-	}
+	/**
+	 * What is left after taking the requested materials out.
+	 */
+	public Materials without(Materials requested) {
+		if (quantity < requested.quantity()) {
+			throw new IllegalArgumentException("Cannot withdraw more materials (%s) than available (%s)".formatted(requested.quantity(), quantity));
+		}
 
-	public Materials remove(double requestedMaterials) {
-		double requested = Math.abs(requestedMaterials);
-
-		if (quantity < requested)
-			throw new IllegalArgumentException("Cannot withdraw more materials than available");
-
-		quantity -= requested;
-
-		return new Materials(requested);
+		return new Materials(quantity - requested.quantity());
 	}
 }

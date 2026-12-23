@@ -3,6 +3,7 @@ package galaxy.order;
 import galaxy.*;
 import galaxy.cargo.Cargo;
 import galaxy.cargo.Colonists;
+import galaxy.cargo.Materials;
 import galaxy.context.GameContext;
 import galaxy.context.ShipGroups;
 import galaxy.planet.*;
@@ -63,6 +64,23 @@ class LoadShipGroupTest {
 
 		Cargo cargo = shipGroup.cargo();
 		assertEquals(1.0, cargo.quantity());
+	}
+
+	@Test
+	void should_load_ship_group_with_materials() {
+		Race race = new Race("foo");
+
+		Planet planet = new Planet(new Coordinates(1, 2), new Size(1000.0), new Resources(10.0));
+		planet.changeOwner(race);
+		planet.unloadMaterials(new Materials(5.0));
+
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
+		when(context.shipGroups()).thenReturn(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
+
+		new LoadShipGroup(race, shipGroup, new Materials(1.0)).applyTo(context);
+
+		assertEquals(new Materials(1.0), shipGroup.cargo());
+		assertEquals(4.0, planet.materials().quantity());
 	}
 
 }

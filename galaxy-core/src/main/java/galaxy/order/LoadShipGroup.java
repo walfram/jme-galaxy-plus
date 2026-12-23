@@ -54,7 +54,7 @@ public final class LoadShipGroup implements Order {
 		if (quantity == 0)
 			throw new IllegalStateException("No materials available to load");
 
-		Materials materials = planet.materials().remove(quantity);
+		Materials materials = planet.withdrawMaterials(quantity);
 		shipGroup.load(materials);
 	}
 

@@ -17,8 +17,8 @@ public final class Planet {
 
 	private final CappedPopulation population;
 	private final CappedIndustry industry;
-	private final Materials materials;
 
+	private Materials materials;
 	private String name;
 	private Optional<Race> owner;
 
@@ -141,11 +141,34 @@ public final class Planet {
 	}
 
 	public void unloadMaterials(Materials materials) {
-		this.materials.add(materials);
+		this.materials = this.materials.add(materials);
 	}
 
-	public void withdrawMaterials(Materials materials) {
-		this.materials.remove(materials.quantity());
+	public Materials withdrawMaterials(double quantity) {
+		Materials withdrawn = new Materials(quantity);
+		materials = materials.without(withdrawn);
+		return withdrawn;
+	}
+
+	/**
+	 * Spends the planet's effort on goods made of materials, such as capital or ships. Stored
+	 * materials are used first; effort left over after that goes into both mining more materials and
+	 * using them.
+	 *
+	 * @param effortPerUnit effort needed to turn one unit of materials into one unit of goods
+	 * @return the amount of goods made
+	 */
+	public double manufacture(double effortPerUnit) {
+		double stored = materials.quantity();
+		double effort = effort().value();
+		double extra = effort - stored * effortPerUnit;
+
+		if (extra < 0.0) {
+			return withdrawMaterials(effort / effortPerUnit).quantity();
+		}
+
+		withdrawMaterials(stored);
+		return stored + extra * resources.value() / (effortPerUnit * resources.value() + 1.0);
 	}
 
 	public Optional<Race> owner() {

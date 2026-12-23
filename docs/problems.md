@@ -43,6 +43,8 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 
 - [ ] **Population grows too fast above the planet's size** (from reading). [CappedPopulation.grow()](../galaxy-core/src/main/java/galaxy/planet/CappedPopulation.java) adds 8% of the total, including colonists. OpenGS adds a percentage of the population capped at the planet's size (`StandardProduction.production6`).
 - [x] **Replacing a science or upgrade production crashes** (confirmed). `cancel()` returned `null` in [ResearchScienceProduction](../galaxy-core/src/main/java/galaxy/production/ResearchScienceProduction.java) and [ShipGroupUpgradeProduction](../galaxy-core/src/main/java/galaxy/production/ShipGroupUpgradeProduction.java), so `Productions.start()` threw a `NullPointerException`.
+- [x] **Building ships can fail when materials exactly cover the effort** (confirmed). Rounding made the needed materials slightly more than the stored ones, so withdrawing them threw an exception. Capital and ships now share `Planet.manufacture()`, which handles this case.
+- [ ] **Ship building lacks a rounding allowance** (from reading). OpenGS adds 0.005 (`Utils.HALFLIMIT`) to the effort in `Ship_Production.production3`, so a ship that is short by a tiny amount is still finished. Ours doesn't, and could finish it a turn later.
 
 ### Orders and turns
 

@@ -189,4 +189,46 @@ public class PlanetTest {
 		assertEquals(10.0, planet.colonists().quantity());
 	}
 
+	@Test
+	void should_manufacture_from_stored_materials_when_there_are_enough() {
+		Planet planet = new Planet(new Coordinates(1, 2), new Size(1000.0), new Resources(10.0), new PopulationOf(1000.0), new IndustryOf(1000.0));
+		planet.unloadMaterials(new Materials(300.0));
+
+		assertEquals(200.0, planet.manufacture(5.0));
+		assertEquals(100.0, planet.materials().quantity());
+	}
+
+	@Test
+	void should_mine_materials_when_stored_ones_run_out() {
+		Planet planet = new Planet(new Coordinates(1, 2), new Size(1000.0), new Resources(10.0), new PopulationOf(1000.0), new IndustryOf(1000.0));
+		planet.unloadMaterials(new Materials(98.0));
+
+		assertEquals(98.0 + 510.0 * 10.0 / 51.0, planet.manufacture(5.0));
+		assertEquals(0.0, planet.materials().quantity());
+	}
+
+	@Test
+	void should_withdraw_materials() {
+		Planet planet = new Planet(new Coordinates(1, 2), new Size(1000.0), new Resources(10.0));
+		planet.unloadMaterials(new Materials(100.0));
+
+		assertEquals(new Materials(30.0), planet.withdrawMaterials(30.0));
+		assertEquals(70.0, planet.materials().quantity());
+		assertThrows(IllegalArgumentException.class, () -> planet.withdrawMaterials(80.0));
+		assertEquals(70.0, planet.materials().quantity());
+	}
+
+	/**
+	 * Here 1.1 effort is exactly what 0.11 materials need, but 1.1 / 10 is rounded to slightly more
+	 * than 0.11.
+	 */
+	@Test
+	void should_manufacture_when_materials_exactly_match_effort() {
+		Planet planet = new Planet(new Coordinates(1, 2), new Size(1000.0), new Resources(10.0), new PopulationOf(1.1), new IndustryOf(1.1));
+		planet.unloadMaterials(new Materials(0.11));
+
+		assertEquals(0.11, planet.manufacture(10.0));
+		assertEquals(0.0, planet.materials().quantity());
+	}
+
 }

@@ -13,7 +13,7 @@ import galaxy.ship.ShipType;
 
 public final class ShipGroupBuildProduction implements Production {
 
-	private static final double cost = 10.0;
+	private static final double COST = 10.0;
 
 	private final Planet planet;
 	private final ShipType shipType;
@@ -34,22 +34,7 @@ public final class ShipGroupBuildProduction implements Production {
 
 	@Override
 	public void produce(GameContext context) {
-		double mat = planet.materials().quantity();
-		double effort = planet.effort().value();
-
-		double produced;
-		double extra = effort - mat * cost;
-		if (extra > 0.0) {
-			double res = planet.resources().value();
-			produced = mat + extra * res / (cost * res + 1.0);
-			planet.withdrawMaterials(new Materials(mat));
-		} else {
-			produced = effort / cost;
-			planet.withdrawMaterials(new Materials(produced));
-		}
-
-		produced += massFromPrevTurn;
-
+		double produced = planet.manufacture(COST) + massFromPrevTurn;
 		double shipMass = shipType.mass();
 		int count = (int) Math.floor(produced / shipMass);
 		massFromPrevTurn = Math.max(0.0, produced - shipMass * (double) count);
@@ -59,7 +44,6 @@ public final class ShipGroupBuildProduction implements Production {
 			ShipGroup shipGroup = new ShipGroup(owner, shipType, count, shipType.fitted(owner.techLevels()));
 			context.shipGroups().orbit(shipGroup, planet);
 		}
-
 	}
 
 	@Override
