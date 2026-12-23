@@ -42,7 +42,7 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 - [x] **A failed cargo load loses the cargo** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) takes it from the planet before the ship group checks capacity. **Done:** the order checks that the cargo fits and is of the same kind before taking it from the planet.
 - [ ] **Loading too many colonists fails** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) loads as much capital or materials as the planet has, but throws an exception when more colonists are asked for than it has. OpenGS loads what is there for every cargo type (`ShipGroup.load`). Our code that limits the amount is commented out.
 - [ ] **`SendShipGroup` ignores a wrong origin** (from reading). [SendShipGroup](../galaxy-core/src/main/java/galaxy/order/SendShipGroup.java) checks that the group is in orbit, but not that it orbits the given origin.
-- [ ] **`StandardTurn` drops phase results** (from reading). [StandardTurn](../galaxy-core/src/main/java/galaxy/phase/StandardTurn.java) passes the original `context` to every phase. Harmless while phases change the context in place.
+- [ ] **`StandardTurn` drops phase results** (from reading). [StandardTurn](../galaxy-core/src/main/java/galaxy/phase/StandardTurn.java) passes the original `context` to every phase. Harmless while phases change the context in place. Decided below: `execute()` will return nothing, which removes this bug.
 
 ### Battles
 
@@ -74,16 +74,18 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 - [ ] All 12 turn phases are empty.
 - [ ] Combat isn't connected to `CombatPhase`.
-- [ ] `ResearchScienceProduction` and `ShipGroupUpgradeProduction` are empty. Science splits the planet's effort between several techs by ratio.
+- [ ] `ResearchScienceProduction` is empty. Science splits the planet's effort between several techs by ratio.
+- [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit. The empty `ShipGroupUpgradeProduction` can then be removed.
 - [ ] Orders to split, join, break, gift and unload ship groups, and to name a planet.
-- [ ] Saving a game; only loading exists.
+- [ ] Saving a game; only loading exists. Decided: each object writes itself with `serializeTo`, see "Decisions to make". Planets write the full population and industry, not the capped `value()`, or colonists and capital are lost. References, such as a planet's owner, are written as IDs. Test it by saving a game, loading it, saving it again and comparing the two JSON trees; comparing planets or races is not enough, because their `equals` only looks at the ID.
+- [ ] **Loading skips part of a race and of ship building** (from reading). `Race` doesn't read its diplomacy (`alliances` in `sample-galaxy.json`) or sciences, and `ShipGroupBuildProduction` doesn't read the unfinished ship mass, so they would be lost after saving and loading.
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
 
 - [ ] **Population growth never runs.** The notes say it always runs in the background on populated planets. `PopulationGrowProduction` is only used in tests, and `Productions` allows one production per planet. It fits better as a step in `ProductionPhase`, after the other productions, as in OpenGS.
 - [ ] **Ship groups can't be removed.** `ShipGroups` has no remove method. Combat losses, joining and breaking up groups all need one.
 - [ ] **Ships in hyperspace can't move.** `InHyperspace` has coordinates, but nothing updates them by speed each turn. `MovePhase` needs this.
-- [ ] **Transfer and upgrade never finish.** There is no way back from `InTransfer` or `InUpgrade` to orbit, and a ship group's owner can't change.
+- [ ] **Transfer and upgrade never finish.** There is no way back from `InUpgrade` to orbit or from `InTransfer` to launched, and a ship group's owner can't change. As decided below, `InTransfer` should hold an origin and a destination like `Launched`, without `from` and `to`; `ShipGroups.transfer()` should start from `Launched`, not `InOrbit`; and `ShipTransfer` should return the groups to `Launched`. `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this.
 - [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one.
 - [ ] **Victory conditions** aren't defined anywhere, in the notes or the code.
@@ -91,10 +93,10 @@ Added from earlier design notes (since removed from this folder), after checking
 
 ## Decisions to make
 
-- [ ] **Is an upgrade an order or a production?** The notes lean towards a production that takes the planet's whole turn. In OpenGS it is an order that uses part of the planet's effort, and the rest still goes to production. If it becomes a production, the `InUpgrade` state may not be needed.
-- [ ] **When does a gifted ship group change owner?** The notes have a transfer state that returns to orbit. In OpenGS ownership changes at once, and only groups already launched get the transfer state, which then returns to launched.
-- [ ] **Does a turn change the game state or return a new one?** `Phase.execute()` returns a new `GameContext`, but orders and productions change the existing one. Suggestion: `void execute(GameContext)`, which also settles the `StandardTurn` bug above. Small values such as `TechLevels` and `Materials` are already immutable.
-- [ ] **Should domain classes parse JSON themselves?** `Planet`, `Race`, `ShipType` and others have a constructor taking a `JsonNode`. It is short and convenient, but ties the rules to Jackson. `JsonShipGroups` keeps parsing separate. Suggestion: put loading and saving in one package.
+- [x] **Is an upgrade an order or a production?** **Decided:** an order, as in OpenGS (`UpgradeShips`, `EndUpgradePhase`). It raises the tech levels at once and spends part of the planet's effort; the rest still goes to production in the same turn (confirmed by running OpenGS). If the effort doesn't cover the full cost, the group gets a partial upgrade. The group stays in `InUpgrade`, unable to fight or be sent, until just before production.
+- [x] **When does a gifted ship group change owner?** **Decided:** at once, as in OpenGS (`GiftShips`, `TransferPhase`). A group in orbit, in upgrade or in hyperspace keeps its state under the new owner. Only a launched group gets the transfer state, so the new owner can't redirect it; the transfer phase, before the first combat, returns it to launched. If its destination is out of the new owner's range, it goes back to orbit instead.
+- [x] **Does a turn change the game state or return a new one?** **Decided:** it changes the existing one, as orders and productions already do, and as in OpenGS. `Phase.execute()` becomes `void execute(GameContext)`. Small values such as `TechLevels` and `Materials` stay immutable. A phase that fails halfway leaves the state half changed, so save the game before each turn once saving exists.
+- [x] **Should domain classes parse JSON themselves?** **Decided:** yes, and they write it themselves too. Loading keeps the `JsonNode` constructors, with separate readers such as `JsonShipGroups` where parsing needs lookups or a choice of type. For saving, each object gets a `void serializeTo(ObjectNode target)` method, as in `stash/v03` ([Planet](../stash/v03/galaxy-domain/src/main/java/galaxy/Planet.java)), so private state can be saved without getters. There is no shared `Serializable` interface as in `stash/v02`; existing interfaces such as `Production` and `ShipGroupState` get the method themselves. Small values read and write their own key, as in `v03`: `new Size(planetJson)` reads `size` and `serializeTo` puts it back. `Size`, `Resources`, `PopulationOf`, `IndustryOf`, `Materials`, `Engines`, `Shields`, `CargoBay` and `ShipGroupId` are still handed only their value, so change them together with saving. `CappedPopulation` and `CappedIndustry` write the keys that `PopulationOf` and `IndustryOf` read. The rules stay tied to Jackson; that is accepted. `stash/v04` tried separate JSON implementations of each domain interface.
 
 Already settled by the code: ship types and tech levels belong to the race; planets and ship groups belong to the context.
 
