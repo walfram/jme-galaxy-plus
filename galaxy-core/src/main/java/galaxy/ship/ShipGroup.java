@@ -4,8 +4,6 @@ import galaxy.Race;
 import galaxy.cargo.Cargo;
 import galaxy.cargo.EmptyCargo;
 
-import java.util.Optional;
-
 public final class ShipGroup {
 
 	private final ShipGroupId shipGroupId;
@@ -71,11 +69,7 @@ public final class ShipGroup {
 			throw new IllegalArgumentException("Cargo capacity exceeded, available %s, requested %s".formatted(cargoCapacity, cargo.quantity()));
 		}
 
-		if (this.cargo != null) {
-			this.cargo = this.cargo.add(cargo);
-		} else {
-			this.cargo = cargo;
-		}
+		this.cargo = this.cargo.add(cargo);
 	}
 
 	public ShipGroupId shipGroupId() {
@@ -104,7 +98,7 @@ public final class ShipGroup {
 			return type.mass();
 		}
 
-		double cargoMass = Optional.ofNullable(cargo).map(Cargo::quantity).orElse(0.0) / groupSize;
+		double cargoMass = cargo.quantity() / groupSize;
 		return type.mass() + cargoMass / cargoTech;
 	}
 
@@ -121,7 +115,7 @@ public final class ShipGroup {
 	}
 
 	public Cargo cargo() {
-		return cargo != null ? cargo : new EmptyCargo();
+		return cargo;
 	}
 
 	public double attackValue() {
@@ -137,11 +131,8 @@ public final class ShipGroup {
 	}
 
 	public Cargo unload() {
-		if (this.cargo == null)
-			throw new IllegalStateException("Cargo is empty");
-
 		Cargo unloaded = cargo;
-		this.cargo = null;
+		this.cargo = new EmptyCargo();
 		return unloaded;
 	}
 }

@@ -6,6 +6,7 @@ import galaxy.planet.PlanetId;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public final class Planets {
@@ -39,6 +40,7 @@ public final class Planets {
 	}
 
 	public Planet findById(PlanetId planetId) {
-		return planets.get(planetId);
+		return Optional.ofNullable(planets.get(planetId))
+				.orElseThrow(() -> new IllegalArgumentException("Unknown planet %s".formatted(planetId.value())));
 	}
 }

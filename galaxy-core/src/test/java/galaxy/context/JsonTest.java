@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.util.Iterator;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.mockito.Mockito.mock;
 
 public class JsonTest {
 
@@ -42,7 +41,7 @@ public class JsonTest {
 	void should_create_planets_from_json() {
 		JsonNode planetsRoot = root.get("entities").get("planets");
 
-		Races races = mock(Races.class);
+		Races races = new Races(root.get("factions"));
 
 		for (JsonNode json : planetsRoot) {
 			assertDoesNotThrow(() -> new Planet(json, races));

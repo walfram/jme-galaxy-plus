@@ -3,6 +3,7 @@ package galaxy.context;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import galaxy.cargo.Colonists;
+import galaxy.planet.PlanetId;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,8 @@ public class GameContextTest {
 		Planets planets = context.planets();
 		assertNotNull(planets);
 		assertEquals(30, planets.size());
+		assertEquals("terran", planets.findById(new PlanetId("1")).owner().orElseThrow().raceId().value());
+		assertTrue(planets.findById(new PlanetId("7")).owner().isEmpty());
 
 		ShipGroups groups = context.shipGroups();
 		assertNotNull(groups);

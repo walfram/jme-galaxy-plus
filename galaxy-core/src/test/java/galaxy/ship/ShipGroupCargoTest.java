@@ -66,4 +66,16 @@ public class ShipGroupCargoTest {
 		assertEquals(0.0, group.cargo().quantity());
 	}
 
+	@Test
+	void should_unload_nothing_from_empty_ship_group() {
+		ShipGroup group = new ShipGroup(race, Fixtures.megaFreighterMk2());
+		group.load(new Colonists(100.0));
+		group.unload();
+
+		assertEquals(0.0, group.unload().quantity());
+
+		group.load(new Materials(50.0));
+		assertEquals(50.0, group.cargo().quantity());
+	}
+
 }

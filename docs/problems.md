@@ -42,7 +42,7 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 ### Planets and production
 
 - [ ] **Population grows too fast above the planet's size** (from reading). [CappedPopulation.grow()](../galaxy-core/src/main/java/galaxy/planet/CappedPopulation.java) adds 8% of the total, including colonists. OpenGS adds a percentage of the population capped at the planet's size (`StandardProduction.production6`).
-- [ ] **Replacing a science or upgrade production crashes** (confirmed for science). `cancel()` returns `null` in [ResearchScienceProduction](../galaxy-core/src/main/java/galaxy/production/ResearchScienceProduction.java) and [ShipGroupUpgradeProduction](../galaxy-core/src/main/java/galaxy/production/ShipGroupUpgradeProduction.java), so `Productions.start()` throws a `NullPointerException`.
+- [x] **Replacing a science or upgrade production crashes** (confirmed). `cancel()` returned `null` in [ResearchScienceProduction](../galaxy-core/src/main/java/galaxy/production/ResearchScienceProduction.java) and [ShipGroupUpgradeProduction](../galaxy-core/src/main/java/galaxy/production/ShipGroupUpgradeProduction.java), so `Productions.start()` threw a `NullPointerException`.
 
 ### Orders and turns
 

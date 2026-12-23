@@ -20,7 +20,7 @@ public final class Planet {
 	private final Materials materials;
 
 	private String name;
-	private Race race;
+	private Optional<Race> owner;
 
 	public Planet(JsonNode src, Races raceIndex) {
 		this(
@@ -31,13 +31,12 @@ public final class Planet {
 				new PopulationOf(src.path("population")),
 				new IndustryOf(src.path("industry")),
 				new Materials(src.path("materials")),
-				// TODO fix raceId here
-				raceIndex.raceById(src.path("raceId").asText()),
+				ownerOf(src, raceIndex),
 				src.required("name").asText()
 		);
 	}
 
-	private Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry, Materials materials, Race race, String name) {
+	private Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry, Materials materials, Optional<Race> owner, String name) {
 		this.planetId = planetId;
 		this.coordinates = coordinates;
 		this.size = size;
@@ -46,23 +45,25 @@ public final class Planet {
 		this.industry = new CappedIndustry(industry, this.population);
 		this.materials = materials;
 		this.name = name;
-		this.race = race;
+		this.owner = owner;
 	}
 
-	public Planet(Coordinates coordinates, Size size, Resources resources, Population population, Industry industry) {
+	private Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry) {
 		this(
-				new PlanetId(),
+				planetId,
 				coordinates,
 				size,
 				resources,
 				population,
 				industry,
 				new Materials(),
-				null,
-				null
+				Optional.empty(),
+				planetId.value()
 		);
+	}
 
-		this.name = this.planetId.toString();
+	public Planet(Coordinates coordinates, Size size, Resources resources, Population population, Industry industry) {
+		this(new PlanetId(), coordinates, size, resources, population, industry);
 	}
 
 	public Planet(Coordinates coordinates, Size size, Resources resources, Population population) {
@@ -70,16 +71,18 @@ public final class Planet {
 	}
 
 	public Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources) {
-		this(planetId, coordinates, size, resources, new PopulationOf(), new IndustryOf(), new Materials(), null, null);
+		this(planetId, coordinates, size, resources, new PopulationOf(), new IndustryOf());
 	}
 
 	public Planet(Coordinates coordinates, Size size, Resources resources) {
 		this(coordinates, size, resources, new PopulationOf(), new IndustryOf());
 	}
 
-//	public Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry) {
-//		this(planetId, coordinates, size, resources, population, industry, new Materials(), null, null);
-//	}
+	private static Optional<Race> ownerOf(JsonNode src, Races races) {
+		return src.hasNonNull("raceId")
+				? Optional.of(races.raceById(src.required("raceId").asText()))
+				: Optional.empty();
+	}
 
 	public PlanetId planetId() {
 		return planetId;
@@ -146,11 +149,11 @@ public final class Planet {
 	}
 
 	public Optional<Race> owner() {
-		return Optional.ofNullable(race);
+		return owner;
 	}
 
 	public void changeOwner(Race race) {
-		this.race = race;
+		this.owner = Optional.of(race);
 	}
 
 	@Override

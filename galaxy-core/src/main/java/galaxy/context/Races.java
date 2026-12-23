@@ -6,6 +6,7 @@ import galaxy.race.RaceId;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Function;
@@ -48,10 +49,11 @@ public final class Races {
 	}
 
 	public Race raceById(RaceId raceId) {
-		return races.get(raceId);
+		return Optional.ofNullable(races.get(raceId))
+				.orElseThrow(() -> new IllegalArgumentException("Unknown race %s".formatted(raceId.value())));
 	}
 
 	public Race raceById(String raceId) {
-		return races.get(new RaceId(raceId));
+		return raceById(new RaceId(raceId));
 	}
 }

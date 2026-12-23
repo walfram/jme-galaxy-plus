@@ -44,7 +44,8 @@ public final class ShipTypes {
 	}
 
 	public ShipType findByName(String shipTypeName) {
-		return shipTypes.get(shipTypeName);
+		return Optional.ofNullable(shipTypes.get(shipTypeName))
+				.orElseThrow(() -> new IllegalArgumentException("Unknown ship type %s".formatted(shipTypeName)));
 	}
 
 	public int size() {

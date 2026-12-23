@@ -16,6 +16,6 @@ public final class ShipGroupUpgradeProduction implements Production {
 
 	@Override
 	public Materials cancel() {
-		return null;
+		return new Materials();
 	}
 }
