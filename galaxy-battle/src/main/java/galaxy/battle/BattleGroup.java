@@ -20,7 +20,7 @@ public final class BattleGroup {
 	private final ShipGroup group;
 	private final double offence;
 	private final double defence;
-	int left;
+	private int left;
 
 	public BattleGroup(int index, ShipGroup group) {
 		this.index = index;
@@ -65,6 +65,24 @@ public final class BattleGroup {
 
 	public int left() {
 		return left;
+	}
+
+	void loseShip() {
+		left--;
+	}
+
+	/**
+	 * Whether this group has guns, however weak.
+	 */
+	boolean armed() {
+		return guns() > 0;
+	}
+
+	/**
+	 * Whether a shot at the target has any chance of destroying it.
+	 */
+	boolean canHurt(BattleGroup target) {
+		return target.defence < offence + 1.0;
 	}
 
 	public ShotResult fire(BattleGroup target, RandomGenerator random) {
