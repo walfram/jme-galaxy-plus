@@ -42,11 +42,11 @@ public class ShipGroupTest {
 		assertDoesNotThrow(() -> colTransport.load(new Colonists(10.0)));
 
 		ShipGroup capTransport = new ShipGroup(race, Fixtures.megaFreighter());
-		assertEquals(117.85924500000002, capTransport.cargoCapacity());
+		assertEquals(117.86, capTransport.cargoCapacity());
 		assertDoesNotThrow(() -> capTransport.load(new Capital(100.0)));
 
 		ShipGroup matTransport = new ShipGroup(race, Fixtures.megaFreighter(), new TechLevels(1.0, 1.0, 1.0, 2.0));
-		assertEquals(2.0 * 117.85924500000002, matTransport.cargoCapacity());
+		assertEquals(2.0 * 117.86, matTransport.cargoCapacity());
 		assertDoesNotThrow(() -> matTransport.load(new Materials(200.0)));
 	}
 

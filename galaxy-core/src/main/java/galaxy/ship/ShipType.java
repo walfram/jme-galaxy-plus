@@ -48,7 +48,7 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 	}
 
 	/**
-	 * Tech levels of a new ship of this type, given its race's levels. Port of OpenGS's
+	 * Tech levels a ship of this type gets when it is built or upgraded with the given levels. Port of OpenGS's
 	 * {@code ShipType.adjustTech}.
 	 */
 	public TechLevels fitted(TechLevels available) {

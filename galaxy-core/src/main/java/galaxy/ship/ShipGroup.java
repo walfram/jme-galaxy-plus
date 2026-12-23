@@ -64,13 +64,23 @@ public final class ShipGroup {
 	}
 
 	public void load(Cargo cargo) {
-		double cargoCapacity = cargoCapacity();
+		this.cargo = cargoAfterLoading(cargo);
+	}
 
-		if (cargo.quantity() > cargoCapacity) {
-			throw new IllegalArgumentException("Cargo capacity exceeded, available %s, requested %s".formatted(cargoCapacity, cargo.quantity()));
+	/**
+	 * What the group would carry after loading the given cargo. Changes nothing, so it can be used
+	 * to check a load before taking the cargo from a planet.
+	 *
+	 * @throws IllegalArgumentException if the cargo doesn't fit or the group carries another kind
+	 */
+	public Cargo cargoAfterLoading(Cargo added) {
+		double available = availableCapacity();
+
+		if (added.quantity() > available) {
+			throw new IllegalArgumentException("Cargo capacity exceeded, available %s, requested %s".formatted(available, added.quantity()));
 		}
 
-		this.cargo = this.cargo.combinedWith(cargo)
+		return cargo.combinedWith(added)
 				.orElseThrow(() -> new IllegalArgumentException("Cannot load different cargo types"));
 	}
 
@@ -108,12 +118,22 @@ public final class ShipGroup {
 		return GalaxyConstants.SHIP_BASE_SPEED * techLevels.engines().value() * type.engines().size() / mass();
 	}
 
-	public void upgrade(TechLevels other) {
-		this.techLevels = other;
+	/**
+	 * Raises the group to the given levels where its design has the component. Never lowers a level.
+	 */
+	public void upgrade(TechLevels available) {
+		this.techLevels = techLevels.max(type.fitted(available));
 	}
 
 	public double cargoCapacity() {
-		return groupSize * (techLevels.cargo().value() * type.cargoBay().capacity());
+		return groupSize * type.cargoBay().capacity(techLevels.cargo());
+	}
+
+	/**
+	 * Capacity not yet taken by the loaded cargo.
+	 */
+	public double availableCapacity() {
+		return cargoCapacity() - cargo.quantity();
 	}
 
 	public Cargo cargo() {

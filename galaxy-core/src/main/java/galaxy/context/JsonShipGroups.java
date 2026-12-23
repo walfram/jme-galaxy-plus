@@ -45,16 +45,17 @@ final class JsonShipGroups {
 				owner.shipType(json.required("type").asText()),
 				json.required("size").asInt(),
 				new TechLevels(json.required("tech")),
-				parseCargo(json.path("cargo"))
+				json.has("cargo") ? parseCargo(json.required("cargo")) : new EmptyCargo()
 		);
 	}
 
 	private Cargo parseCargo(JsonNode json) {
-		return switch(json.path("type").asText()) {
+		String type = json.required("type").asText();
+		return switch (type) {
 			case "COLONISTS" -> new Colonists(json.required("quantity").doubleValue());
 			case "MATERIALS" -> new Materials(json.required("quantity").doubleValue());
 			case "CAPITAL" -> new Capital(json.required("quantity").doubleValue());
-			default -> new EmptyCargo();
+			default -> throw new IllegalArgumentException("Unknown cargo type %s".formatted(type));
 		};
 	}
 

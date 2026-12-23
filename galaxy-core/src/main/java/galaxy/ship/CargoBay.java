@@ -23,8 +23,11 @@ public record CargoBay(double size) implements ShipComponent {
 		return size + size * size / GalaxyConstants.CARGO_MAGIC;
 	}
 
+	/**
+	 * Rounded to two decimals, half to even, as in OpenGS's {@code ShipGroup.getShipCapacity}.
+	 */
 	public double capacity(TechLevel techLevel) {
-		return techLevel.value() * capacity();
+		return Math.rint(techLevel.value() * capacity() * 100.0) / 100.0;
 	}
 
 }

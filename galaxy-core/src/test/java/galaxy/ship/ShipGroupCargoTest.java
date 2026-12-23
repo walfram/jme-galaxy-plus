@@ -78,4 +78,25 @@ public class ShipGroupCargoTest {
 		assertEquals(50.0, group.cargo().quantity());
 	}
 
+	@Test
+	void should_count_loaded_cargo_against_capacity() {
+		ShipGroup group = new ShipGroup(race, Fixtures.freighter());
+		group.load(new Colonists(10.0));
+		assertEquals(5.0, group.availableCapacity());
+
+		assertThrows(IllegalArgumentException.class, () -> group.load(new Colonists(5.1)));
+		assertEquals(new Colonists(10.0), group.cargo());
+
+		group.load(new Colonists(group.availableCapacity()));
+		assertEquals(new Colonists(15.0), group.cargo());
+		assertEquals(0.0, group.availableCapacity());
+	}
+
+	@Test
+	void should_round_capacity_per_ship() {
+		// 1.05 * 1.15 = 1.2075 for each ship
+		ShipGroup group = new ShipGroup(race, Fixtures.hauler(), 100, new TechLevels(1.0, 1.0, 1.0, 1.15));
+		assertEquals(121.0, group.cargoCapacity());
+	}
+
 }

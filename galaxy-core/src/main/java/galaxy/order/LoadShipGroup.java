@@ -55,6 +55,7 @@ public final class LoadShipGroup implements Order {
 		if (quantity == 0)
 			throw new IllegalStateException("No materials available to load");
 
+		shipGroup.cargoAfterLoading(new Materials(quantity));
 		Materials materials = planet.withdrawMaterials(quantity);
 		shipGroup.load(materials);
 	}
@@ -65,16 +66,13 @@ public final class LoadShipGroup implements Order {
 		if (quantity == 0)
 			throw new IllegalStateException("No capital available to load");
 
+		shipGroup.cargoAfterLoading(new Capital(quantity));
 		Capital capital = planet.withdrawCapital(quantity);
 		shipGroup.load(capital);
 	}
 
 	private void loadColonists(Planet planet) {
-//		double quantity = Math.min(planet.colonists().quantity(), cargo.quantity());
-
-//		if (quantity == 0)
-//			throw new IllegalStateException("No colonists available to load");
-
+		shipGroup.cargoAfterLoading(cargo);
 		Colonists colonists = planet.withdrawColonists(cargo.quantity());
 		shipGroup.load(colonists);
 	}

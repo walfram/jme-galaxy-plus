@@ -31,6 +31,18 @@ public record TechLevels(TechLevel engines, TechLevel weapons, TechLevel shields
 	}
 
 	/**
+	 * The higher of both levels for each tech.
+	 */
+	public TechLevels max(TechLevels other) {
+		return new TechLevels(
+				engines.max(other.engines()),
+				weapons.max(other.weapons()),
+				shields.max(other.shields()),
+				cargo.max(other.cargo())
+		);
+	}
+
+	/**
 	 * These levels with one tech raised by {@code delta}.
 	 */
 	public TechLevels upgradedBy(Tech tech, double delta) {

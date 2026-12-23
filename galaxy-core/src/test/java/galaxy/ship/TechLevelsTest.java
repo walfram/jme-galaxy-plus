@@ -43,4 +43,31 @@ class TechLevelsTest {
 		assertEquals(new TechLevels(1.0, 2.0, 3.0, 4.0), levels);
 	}
 
+	@Test
+	void should_never_lower_a_level_when_upgrading_ships() {
+		ShipGroup group = new ShipGroup(new Race("test"), Fixtures.droneMk2(), new TechLevels(2.0, 2.0, 2.0, 2.0));
+
+		group.upgrade(new TechLevels(1.0, 3.0, 1.5, 2.5));
+
+		assertEquals(new TechLevels(2.0, 3.0, 2.0, 2.5), group.techLevels());
+	}
+
+	@Test
+	void should_not_upgrade_components_the_ship_does_not_have() {
+		ShipGroup drones = new ShipGroup(new Race("test"), Fixtures.drone(), new TechLevels(1.0, 0.0, 0.0, 0.0));
+
+		drones.upgrade(new TechLevels(2.0, 2.0, 2.0, 2.0));
+
+		assertEquals(new TechLevels(2.0, 0.0, 0.0, 0.0), drones.techLevels());
+	}
+
+	@Test
+	void should_round_levels_when_upgrading_ships() {
+		ShipGroup group = new ShipGroup(new Race("test"), Fixtures.droneMk2());
+
+		group.upgrade(new TechLevels(1.234, 1.236, 1.5, 1.001));
+
+		assertEquals(new TechLevels(1.23, 1.24, 1.5, 1.0), group.techLevels());
+	}
+
 }

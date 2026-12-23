@@ -13,6 +13,10 @@ public record TechLevel(double value) {
 		return new TechLevel(Math.rint(value * 100.0) / 100.0);
 	}
 
+	public TechLevel max(TechLevel other) {
+		return new TechLevel(Math.max(value, other.value()));
+	}
+
 	public TechLevel upgradedBy(double delta) {
 		return new TechLevel(value + delta);
 	}
