@@ -7,6 +7,7 @@ import galaxy.Race;
 import galaxy.Tech;
 import galaxy.context.ShipGroups;
 import galaxy.planet.*;
+import galaxy.ship.Engines;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
 import galaxy.ship.TechLevels;
@@ -121,6 +122,32 @@ class ShipGroupBuildProductionTest {
 		assertEquals(new TechLevels(2.0, 0.0, 0.0, 0.0), drones.techLevels());
 		assertEquals(1.0, drones.mass());
 		assertEquals(40.0, drones.speed());
+	}
+
+	@Test
+	void should_finish_a_ship_that_is_short_by_a_rounding_error() {
+		// the planet makes 99.0099 mass per turn
+		assertEquals(1, shipGroupsAfterOneTurn(99.01).size());
+	}
+
+	@Test
+	void should_not_finish_a_ship_that_is_short_by_more_than_a_rounding_error() {
+		assertEquals(0, shipGroupsAfterOneTurn(99.02).size());
+	}
+
+	private ShipGroups shipGroupsAfterOneTurn(double shipMass) {
+		Planet planet = new Planet(
+				new Coordinates(1, 2),
+				new Size(1000.0),
+				new Resources(10.0),
+				new PopulationOf(1000.0),
+				new IndustryOf(1000.0)
+		);
+		planet.changeOwner(new Race("test"));
+
+		ShipGroups shipGroups = new ShipGroups();
+		new ShipGroupBuildProduction(planet, new ShipType("test", new Engines(shipMass)), shipGroups).produce();
+		return shipGroups;
 	}
 
 	private static ShipGroup build(Race race, ShipType shipType) {

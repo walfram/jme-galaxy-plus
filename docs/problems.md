@@ -33,8 +33,8 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 
 ### Planets and production
 
-- [ ] **Population grows too fast above the planet's size** (from reading). [CappedPopulation.grow()](../galaxy-core/src/main/java/galaxy/planet/CappedPopulation.java) adds 8% of the total, including colonists. OpenGS adds a percentage of the population capped at the planet's size (`AbstractProduction.production6`).
-- [ ] **Ship building lacks a rounding allowance** (from reading). OpenGS adds 0.005 (`Utils.HALFLIMIT`) to the effort in `Ship_Production.production3`, so a ship that is short by a tiny amount is still finished. Ours doesn't, and could finish it a turn later.
+- [x] **Population grows too fast above the planet's size** (from reading). [CappedPopulation.grow()](../galaxy-core/src/main/java/galaxy/planet/CappedPopulation.java) adds 8% of the total, including colonists. OpenGS adds a percentage of the population capped at the planet's size (`AbstractProduction.production6`). **Done:** `grow()` adds 8% of the capped population, so colonists no longer add to growth.
+- [x] **Ship building lacks a rounding allowance** (from reading). OpenGS adds 0.005 (`Utils.HALFLIMIT`) to the effort in `Ship_Production.production3`, so a ship that is short by a tiny amount is still finished. Ours doesn't, and could finish it a turn later. **Done:** ship building adds the same 0.005 (`SHIP_EFFORT_ALLOWANCE`); capital doesn't, as in OpenGS.
 
 ### Orders and turns
 

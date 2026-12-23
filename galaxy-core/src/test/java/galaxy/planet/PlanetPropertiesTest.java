@@ -46,6 +46,17 @@ public class PlanetPropertiesTest {
 	}
 
 	@Test
+	void should_not_grow_from_colonists_above_the_planet_size() {
+		CappedPopulation population = new CappedPopulation(1000.0, new Size(1000.0));
+
+		population.grow();
+		assertEquals(10.0, population.colonistsValue());
+
+		population.grow();
+		assertEquals(20.0, population.colonistsValue());
+	}
+
+	@Test
 	void test_json_industry() throws JsonProcessingException {
 		String json = """
 				{

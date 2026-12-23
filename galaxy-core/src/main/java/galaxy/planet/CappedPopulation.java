@@ -43,7 +43,10 @@ public final class CappedPopulation implements Population {
 		return new Colonists(requested.quantity());
 	}
 
+	/**
+	 * Adds one turn of growth. Colonists above the planet's size don't add to it.
+	 */
 	public void grow() {
-		value *= GalaxyConstants.POPULATION_GROWTH;
+		value += value() * GalaxyConstants.POPULATION_GROWTH;
 	}
 }

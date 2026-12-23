@@ -17,8 +17,8 @@ public final class GalaxyConstants {
 
 	/** Population carried by one unit of colonists. */
 	public static final double COLONISTS_PACK_RATIO = 8.0;
-	/** Growth per turn; {@code Galaxy.PIP}, which is 8 percent. */
-	public static final double POPULATION_GROWTH = 1.08;
+	/** Share of the population added each turn; {@code Galaxy.PIP}, which is 8 percent. */
+	public static final double POPULATION_GROWTH = 0.08;
 
 	/** Share of a planet's effort that comes from its industry; the rest comes from its population. */
 	public static final double INDUSTRY_EFFORT = 0.75;
@@ -30,6 +30,11 @@ public final class GalaxyConstants {
 	public static final double CAPITAL_COST = 5.0;
 	/** Effort to turn one unit of materials into ships. */
 	public static final double SHIP_COST = 10.0;
+	/**
+	 * Effort added when building ships, so that a ship short by a rounding error is still finished;
+	 * {@code Utils.HALFLIMIT}.
+	 */
+	public static final double SHIP_EFFORT_ALLOWANCE = 0.005;
 
 	private GalaxyConstants() {
 	}

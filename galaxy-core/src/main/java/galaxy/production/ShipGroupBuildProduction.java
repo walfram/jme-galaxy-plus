@@ -36,7 +36,7 @@ public final class ShipGroupBuildProduction implements Production {
 
 	@Override
 	public void produce() {
-		double produced = planet.manufacture(GalaxyConstants.SHIP_COST) + massFromPrevTurn;
+		double produced = planet.manufacture(GalaxyConstants.SHIP_COST, GalaxyConstants.SHIP_EFFORT_ALLOWANCE) + massFromPrevTurn;
 		double shipMass = shipType.mass();
 		int count = (int) Math.floor(produced / shipMass);
 		massFromPrevTurn = Math.max(0.0, produced - shipMass * (double) count);

@@ -155,8 +155,17 @@ public final class Planet {
 	 * @return the amount of goods made
 	 */
 	public double manufacture(double effortPerUnit) {
+		return manufacture(effortPerUnit, 0.0);
+	}
+
+	/**
+	 * Same as {@link #manufacture(double)}, with a little effort added to make up for rounding errors.
+	 *
+	 * @param effortAllowance effort added to the planet's own
+	 */
+	public double manufacture(double effortPerUnit, double effortAllowance) {
 		double stored = materials.quantity();
-		double effort = effort().value();
+		double effort = effort().value() + effortAllowance;
 		double extra = effort - stored * effortPerUnit;
 
 		if (extra < 0.0) {
