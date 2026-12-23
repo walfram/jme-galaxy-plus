@@ -38,6 +38,7 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 - [ ] **Upgrades ignore the ship's design** (from reading). [ShipGroup.upgrade()](../galaxy-core/src/main/java/galaxy/ship/ShipGroup.java) takes over the given levels as they are, even lower ones. OpenGS adjusts them with `adjustTech` first and never lowers a level (`UpgradeShips`, `TechBlock.setMax`). Only tests call it so far.
 - [x] **Loading cargo into an empty ship group loses it** (confirmed). [EmptyCargo.add()](../galaxy-core/src/main/java/galaxy/cargo/EmptyCargo.java) returned an empty cargo. This caused all 11 `galaxy-core` test failures at `b0c9de1`.
 - [ ] **Ship groups can be overloaded** (confirmed). [ShipGroup.load()](../galaxy-core/src/main/java/galaxy/ship/ShipGroup.java) compares only the new cargo with the capacity, not what is already loaded. A group with capacity 15 accepted two loads of 15.
+- [ ] **Unknown cargo types load as no cargo** (from reading). [JsonShipGroups](../galaxy-core/src/main/java/galaxy/context/JsonShipGroups.java) turns any cargo type it doesn't know, such as a misspelled one, into `EmptyCargo`. Only a missing `cargo` should mean that.
 
 ### Planets and production
 

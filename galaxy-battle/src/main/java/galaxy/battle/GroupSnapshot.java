@@ -4,6 +4,7 @@ import galaxy.battle.report.GroupState;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Cargo;
 import galaxy.cargo.Colonists;
+import galaxy.cargo.EmptyCargo;
 import galaxy.cargo.Materials;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
@@ -68,7 +69,7 @@ final class GroupSnapshot {
 			case Colonists ignored -> "COL";
 			case Capital ignored -> "CAP";
 			case Materials ignored -> "MAT";
-			default -> "-";
+			case EmptyCargo ignored -> "-";
 		};
 	}
 }

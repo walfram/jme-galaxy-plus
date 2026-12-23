@@ -6,6 +6,7 @@ import galaxy.Planet;
 import galaxy.Race;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
+import galaxy.cargo.EmptyCargo;
 import galaxy.cargo.Materials;
 import galaxy.context.GameContext;
 import galaxy.ship.ShipGroup;
@@ -44,7 +45,7 @@ public final class LoadShipGroup implements Order {
 			case Colonists col -> loadColonists(planet);
 			case Capital cap -> loadCapital(planet);
 			case Materials mat -> loadMaterials(planet);
-			default -> throw new IllegalStateException("Unknown cargo: %s".formatted(cargo));
+			case EmptyCargo empty -> throw new IllegalStateException("No cargo to load was given for ship group %s".formatted(shipGroup.shipGroupId()));
 		}
 	}
 
