@@ -131,15 +131,15 @@ public final class BattleStatistics {
 		return result;
 	}
 
-	private static String joined(List<String> races) {
+	private String joined(List<String> races) {
 		return races.isEmpty() ? "none" : String.join(", ", races);
 	}
 
-	static String number(long value) {
+	private String number(long value) {
 		return String.format(Locale.ROOT, "%,d", value);
 	}
 
-	static String decimal(double value) {
+	private String decimal(double value) {
 		return String.format(Locale.ROOT, "%,.2f", value);
 	}
 }

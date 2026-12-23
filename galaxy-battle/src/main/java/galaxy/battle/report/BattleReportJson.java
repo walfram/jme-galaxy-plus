@@ -15,30 +15,27 @@ import java.nio.file.Path;
  * Saves a {@link BattleReport} as JSON and loads it back.
  */
 public final class BattleReportJson {
-	private static final ObjectMapper MAPPER = new ObjectMapper()
+	private final ObjectMapper mapper = new ObjectMapper()
 			.enable(SerializationFeature.INDENT_OUTPUT)
 			.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
-	private BattleReportJson() {
-	}
-
-	public static String write(BattleReport report) {
+	public String write(BattleReport report) {
 		try {
-			return MAPPER.writeValueAsString(report);
+			return mapper.writeValueAsString(report);
 		} catch (JsonProcessingException e) {
 			throw new IllegalStateException("Cannot write battle report as JSON", e);
 		}
 	}
 
-	public static BattleReport read(String json) {
+	public BattleReport read(String json) {
 		try {
-			return MAPPER.readValue(json, BattleReport.class);
+			return mapper.readValue(json, BattleReport.class);
 		} catch (JsonProcessingException e) {
 			throw new IllegalArgumentException("Not a valid battle report: " + e.getOriginalMessage(), e);
 		}
 	}
 
-	public static void save(BattleReport report, Path file) {
+	public void save(BattleReport report, Path file) {
 		try {
 			Files.writeString(file, write(report), StandardCharsets.UTF_8);
 		} catch (IOException e) {
@@ -46,7 +43,7 @@ public final class BattleReportJson {
 		}
 	}
 
-	public static BattleReport load(Path file) {
+	public BattleReport load(Path file) {
 		try {
 			return read(Files.readString(file, StandardCharsets.UTF_8));
 		} catch (IOException e) {

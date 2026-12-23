@@ -1,8 +1,39 @@
 package galaxy;
 
+import galaxy.context.GameContext;
+import galaxy.context.Planets;
+import galaxy.context.Productions;
+import galaxy.context.Races;
+import galaxy.context.ShipGroups;
+import galaxy.planet.*;
 import galaxy.ship.*;
 
+import java.util.List;
+
 public class Fixtures {
+
+	/**
+	 * A game with nothing in it but the given ship groups.
+	 */
+	public static GameContext context(ShipGroups shipGroups) {
+		return new GameContext(new Races(List.of()), new Planets(List.of()), shipGroups, new Productions());
+	}
+
+	/**
+	 * A free planet of size 1000 with nobody on it.
+	 */
+	public static Planet emptyPlanet() {
+		return new Planet(new Coordinates(1, 2), new Size(1000.0), new Resources(10.0));
+	}
+
+	/**
+	 * A planet of size 1000 with full population and industry, so its effort is 1000.
+	 */
+	public static Planet developedPlanet(Race owner) {
+		Planet planet = new Planet(new Coordinates(1, 2), new Size(1000.0), new Resources(10.0), new PopulationOf(1000.0), new IndustryOf(1000.0));
+		planet.changeOwner(owner);
+		return planet;
+	}
 
 	public static ShipType drone() {
 		return new ShipType("drone", new Engines(1.0), new Weapons(), new Shields(), new CargoBay());

@@ -8,24 +8,14 @@ import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
 import galaxy.ship.TechLevels;
 import galaxy.state.InOrbit;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class DefineShipTypeTest {
-
-	private GameContext context;
-
-	@BeforeEach
-	void setup() {
-		context = mock(GameContext.class);
-	}
 
 	@Test
 	void should_define_ship_type() {
@@ -35,10 +25,8 @@ class DefineShipTypeTest {
 
 		ShipType shipType = Fixtures.drone();
 
-		when(context.shipGroups()).thenReturn(new ShipGroups());
-
 		Order order = new DefineShipType(race, shipType);
-		assertDoesNotThrow(() -> order.applyTo(context));
+		assertDoesNotThrow(() -> order.applyTo(new GameContext()));
 
 		assertEquals(1, race.shipTypes().size());
 	}
@@ -48,19 +36,14 @@ class DefineShipTypeTest {
 		ShipType drone = Fixtures.drone();
 		Race race = new Race(new RaceId("foo"), new TechLevels(), new ShipTypes(List.of(drone)));
 
-		ShipGroup shipGroup = mock(ShipGroup.class);
-		when(shipGroup.owner()).thenReturn(race);
-		when(shipGroup.type()).thenReturn(drone);
-
-		Planet planet = mock(Planet.class);
-		when(context.shipGroups()).thenReturn(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
+		ShipGroup shipGroup = new ShipGroup(race, drone);
+		Planet planet = Fixtures.developedPlanet(race);
+		GameContext withDrones = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
 
 		Order order = new DefineShipType(race, drone);
-		assertThrows(IllegalStateException.class, () -> order.applyTo(context));
+		assertThrows(IllegalStateException.class, () -> order.applyTo(withDrones));
 
-		when(context.shipGroups()).thenReturn(new ShipGroups(Map.of()));
-
-		assertDoesNotThrow(() -> order.applyTo(context));
+		assertDoesNotThrow(() -> order.applyTo(new GameContext()));
 	}
 
 }

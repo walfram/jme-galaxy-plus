@@ -37,13 +37,4 @@ public class MapStatisticsTest {
 		assertEquals(3 + PlanetKind.values().length, lines.size());
 		assertTrue(lines.get(3).contains("homeworld") && lines.get(3).endsWith("10"));
 	}
-
-	@Test
-	void should_class_free_planets_by_size() {
-		assertEquals(PlanetKind.SUPER_GIANT, PlanetKind.bySize(2000.0));
-		assertEquals(PlanetKind.GIANT, PlanetKind.bySize(1999.9));
-		assertEquals(PlanetKind.NORMAL, PlanetKind.bySize(500.0));
-		assertEquals(PlanetKind.SMALL, PlanetKind.bySize(10.0));
-		assertEquals(PlanetKind.ASTEROID, PlanetKind.bySize(9.99));
-	}
 }

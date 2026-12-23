@@ -2,12 +2,10 @@ package galaxy.production;
 
 import galaxy.Planet;
 import galaxy.Production;
-import galaxy.context.GameContext;
 import galaxy.planet.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 
 class MaterialsProductionTest {
 
@@ -21,12 +19,10 @@ class MaterialsProductionTest {
 				new IndustryOf(1000.0)
 		);
 
-		GameContext context = mock(GameContext.class);
-
 		assertEquals(0.0, planet.materials().quantity());
 
 		Production production = new MaterialsProduction(planet);
-		production.produce(context);
+		production.produce();
 
 		assertEquals(10000.0, planet.materials().quantity());
 	}

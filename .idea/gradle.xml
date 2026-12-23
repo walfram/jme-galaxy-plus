@@ -11,8 +11,8 @@
             <option value="$PROJECT_DIR$/galaxy-battle" />
             <option value="$PROJECT_DIR$/galaxy-core" />
             <option value="$PROJECT_DIR$/hex-grid" />
+            <option value="$PROJECT_DIR$/jme-shared" />
             <option value="$PROJECT_DIR$/map-generator" />
-            <option value="$PROJECT_DIR$/shared" />
           </set>
         </option>
         <option name="myGradleHome" value="C:\apps\gradle-8.14.2" />

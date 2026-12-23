@@ -4,27 +4,31 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Every fleet kind the battle simulator knows, by name.
+ * The fleet kinds the battle simulator can choose from, by name.
  */
 public final class FleetKinds {
-	private static final List<FleetKind> ALL = List.of(
-			new SystemFleet(),
-			new DronesFleet(),
-			new ArmedDronesFleet()
-	);
+	private final List<FleetKind> kinds;
 
-	private FleetKinds() {
+	/**
+	 * Every kind the game comes with.
+	 */
+	public FleetKinds() {
+		this(List.of(
+				new SystemFleet(),
+				new DronesFleet(),
+				new ArmedDronesFleet()
+		));
 	}
 
-	public static List<FleetKind> all() {
-		return ALL;
+	public FleetKinds(List<FleetKind> kinds) {
+		this.kinds = List.copyOf(kinds);
 	}
 
-	public static Optional<FleetKind> named(String name) {
-		return ALL.stream().filter(kind -> kind.name().equals(name)).findFirst();
+	public Optional<FleetKind> named(String name) {
+		return kinds.stream().filter(kind -> kind.name().equals(name)).findFirst();
 	}
 
-	public static List<String> names() {
-		return ALL.stream().map(FleetKind::name).toList();
+	public List<String> names() {
+		return kinds.stream().map(FleetKind::name).toList();
 	}
 }

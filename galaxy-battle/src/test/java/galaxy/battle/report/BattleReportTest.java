@@ -102,18 +102,19 @@ class BattleReportTest {
 				List.of(group(0, "Green", DRONE, 3, 2, true), group(1, "Red", GUNSHIP, 1, 1, true)),
 				List.of(new Volley(1, 1, List.of(new Shot(0, ShotResult.DESTROYED), new Shot(0, ShotResult.ALWAYS_SHIELDS)))));
 
-		String json = BattleReportJson.write(report);
-		assertEquals(report, BattleReportJson.read(json));
+		BattleReportJson reportJson = new BattleReportJson();
+		String json = reportJson.write(report);
+		assertEquals(report, reportJson.read(json));
 		assertFalse(json.contains("winners"), "derived values are not saved");
 
 		Path file = dir.resolve("battle.json");
-		BattleReportJson.save(report, file);
-		assertEquals(report, BattleReportJson.load(file));
+		reportJson.save(report, file);
+		assertEquals(report, reportJson.load(file));
 	}
 
 	@Test
 	void reading_something_else_fails_clearly() {
-		assertThrows(IllegalArgumentException.class, () -> BattleReportJson.read("[1, 2, 3]"));
+		assertThrows(IllegalArgumentException.class, () -> new BattleReportJson().read("[1, 2, 3]"));
 	}
 
 	private static GroupState group(int index, String race, GroupState.ShipDesign design, int before, int left, boolean inBattle) {

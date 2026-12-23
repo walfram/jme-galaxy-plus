@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 public class PlanetTest {
 
@@ -30,7 +29,7 @@ public class PlanetTest {
 		Optional<Race> before = planet.owner();
 		assertFalse(before.isPresent());
 
-		Race race = mock(Race.class);
+		Race race = new Race("test");
 		planet.changeOwner(race);
 
 		Optional<Race> after = planet.owner();

@@ -2,12 +2,10 @@ package galaxy.production;
 
 import galaxy.Planet;
 import galaxy.Production;
-import galaxy.context.GameContext;
 import galaxy.planet.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 
 class CapitalProductionTest {
 
@@ -21,10 +19,8 @@ class CapitalProductionTest {
 				new IndustryOf(1000.0)
 		);
 
-		GameContext context = mock(GameContext.class);
-
 		Production production = new CapitalProduction(planet);
-		production.produce(context);
+		production.produce();
 
 		assertEquals(196.07843137254895, planet.capital().quantity());
 	}

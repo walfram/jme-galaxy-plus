@@ -1,5 +1,6 @@
 package galaxy.ship;
 
+import galaxy.GalaxyConstants;
 import galaxy.Race;
 import galaxy.cargo.Cargo;
 import galaxy.cargo.EmptyCargo;
@@ -69,7 +70,8 @@ public final class ShipGroup {
 			throw new IllegalArgumentException("Cargo capacity exceeded, available %s, requested %s".formatted(cargoCapacity, cargo.quantity()));
 		}
 
-		this.cargo = this.cargo.add(cargo);
+		this.cargo = this.cargo.combinedWith(cargo)
+				.orElseThrow(() -> new IllegalArgumentException("Cannot load different cargo types"));
 	}
 
 	public ShipGroupId shipGroupId() {
@@ -103,7 +105,7 @@ public final class ShipGroup {
 	}
 
 	public double speed() {
-		return 20.0 * techLevels.engines().value() * type.engines().size() / mass();
+		return GalaxyConstants.SHIP_BASE_SPEED * techLevels.engines().value() * type.engines().size() / mass();
 	}
 
 	public void upgrade(TechLevels other) {
@@ -123,11 +125,11 @@ public final class ShipGroup {
 	}
 
 	public double defenceValue() {
-		return type.shields().size() * techLevels.shields().value() * Math.pow(30.0 / mass(), 1.0 / 3.0);
+		return type.shields().size() * techLevels.shields().value() * Math.pow(GalaxyConstants.DEFENCE_BASE_MASS / mass(), GalaxyConstants.DEFENCE_MASS_DEGREE);
 	}
 
 	public double bombingValue() {
-		return attackValue() * type.weapons().guns() * groupSize * (1.0 + Math.sqrt(attackValue() / 100.0));
+		return attackValue() * type.weapons().guns() * groupSize * (1.0 + Math.sqrt(attackValue() / GalaxyConstants.BOMBING_MAGIC));
 	}
 
 	public Cargo unload() {

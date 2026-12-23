@@ -13,8 +13,6 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class SendShipGroupTest {
 
@@ -23,11 +21,10 @@ class SendShipGroupTest {
 		Race race = new Race("foo");
 		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
 
-		Planet origin = mock(Planet.class);
-		Planet destination = mock(Planet.class);
+		Planet origin = Fixtures.developedPlanet(race);
+		Planet destination = Fixtures.emptyPlanet();
 
-		GameContext context = mock(GameContext.class);
-		when(context.shipGroups()).thenReturn(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, origin))));
+		GameContext context = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, origin))));
 
 		assertEquals(1, context.shipGroups().orbiting().size());
 

@@ -1,5 +1,6 @@
 package galaxy.planet;
 
+import galaxy.GalaxyConstants;
 import galaxy.cargo.Colonists;
 
 public final class CappedPopulation implements Population {
@@ -26,23 +27,23 @@ public final class CappedPopulation implements Population {
 	}
 
 	public void add(Colonists colonists) {
-		value += colonists.quantity() * 8.0;
+		value += colonists.quantity() * GalaxyConstants.COLONISTS_PACK_RATIO;
 	}
 
 	public double colonistsValue() {
-		return Math.max(0.0, (value - size.value()) / 8.0);
+		return Math.max(0.0, (value - size.value()) / GalaxyConstants.COLONISTS_PACK_RATIO);
 	}
 
 	public Colonists remove(Colonists requested) {
 		if (requested.quantity() > colonistsValue())
 			throw new IllegalStateException("Cannot remove more colonists (%s) than are present (%s)".formatted(requested.quantity(), colonistsValue()));
 
-		value -= requested.quantity() * 8.0;
+		value -= requested.quantity() * GalaxyConstants.COLONISTS_PACK_RATIO;
 
 		return new Colonists(requested.quantity());
 	}
 
 	public void grow() {
-		value *= 1.08;
+		value *= GalaxyConstants.POPULATION_GROWTH;
 	}
 }

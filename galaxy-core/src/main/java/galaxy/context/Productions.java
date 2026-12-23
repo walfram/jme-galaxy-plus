@@ -1,14 +1,13 @@
 package galaxy.context;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
 import galaxy.cargo.Materials;
-import galaxy.planet.PlanetId;
-import galaxy.production.*;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 
 public final class Productions {
 
@@ -16,26 +15,6 @@ public final class Productions {
 
 	public Productions(Map<Planet, Production> source) {
 		this.productions.putAll(source);
-	}
-
-	public Productions(JsonNode src, Planets planets) {
-		src.valueStream().forEach(json -> {
-			Planet planet = planets.findById(new PlanetId(json.required("planetId").asText()));
-			Production production = productionOf(json, planets);
-			productions.put(planet, production);
-		});
-	}
-
-	private static Production productionOf(JsonNode src, Planets planets) {
-		Planet planet = planets.findById(new PlanetId(src.required("planetId").asText()));
-
-		return switch (src.required("type").asText()) {
-			case "CAPITAL" -> new CapitalProduction(planet);
-			case "MATERIALS" -> new MaterialsProduction(planet);
-			case "SHIPS" -> new ShipGroupBuildProduction(src, planets);
-			case "TECH" -> new ResearchTechProduction(src, planets);
-			default -> throw new IllegalArgumentException("Unknown production type %s".formatted(src.required("type").asText()));
-		};
 	}
 
 	public Productions() {

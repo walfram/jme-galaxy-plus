@@ -2,6 +2,8 @@ package galaxy.cargo;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import java.util.Optional;
+
 public record Materials(double quantity) implements Cargo {
 
 	public Materials {
@@ -19,12 +21,20 @@ public record Materials(double quantity) implements Cargo {
 	}
 
 	@Override
-	public Materials add(Cargo other) {
-		if (other instanceof Materials) {
-			return new Materials(quantity + other.quantity());
-		}
+	public Optional<Cargo> combinedWith(Cargo other) {
+		return switch (other) {
+			case Capital capital -> Optional.empty();
+			case Colonists colonists -> Optional.empty();
+			case Materials materials -> Optional.of(plus(materials));
+			case EmptyCargo empty -> Optional.of(this);
+		};
+	}
 
-		throw new IllegalArgumentException("Cannot load different cargo types");
+	/**
+	 * These materials and the added ones together.
+	 */
+	public Materials plus(Materials added) {
+		return new Materials(quantity + added.quantity());
 	}
 
 	/**

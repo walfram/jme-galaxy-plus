@@ -5,7 +5,6 @@ import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
 import galaxy.Tech;
-import galaxy.context.GameContext;
 import galaxy.context.ShipGroups;
 import galaxy.planet.*;
 import galaxy.ship.ShipGroup;
@@ -16,8 +15,6 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class ShipGroupBuildProductionTest {
 
@@ -33,25 +30,24 @@ class ShipGroupBuildProductionTest {
 
 		planet.changeOwner(new Race("test"));
 
-		GameContext context = mock(GameContext.class);
-		when(context.shipGroups()).thenReturn(new ShipGroups());
+		ShipGroups shipGroups = new ShipGroups();
 
 		ShipType shipType = Fixtures.cruiser();
-		Production production = new ShipGroupBuildProduction(planet, shipType);
+		Production production = new ShipGroupBuildProduction(planet, shipType, shipGroups);
 
 		// 1.5 first turn, 1.5 next turn
 		// created 1 and 2
 
-		production.produce(context);
-		assertEquals(1, context.shipGroups().size());
+		production.produce();
+		assertEquals(1, shipGroups.size());
 
-		List<ShipGroup> initial = context.shipGroups().atPlanet(planet);
+		List<ShipGroup> initial = shipGroups.atPlanet(planet);
 		assertEquals(1, initial.getFirst().groupSize());
 
-		production.produce(context);
-		assertEquals(2, context.shipGroups().size());
+		production.produce();
+		assertEquals(2, shipGroups.size());
 
-		List<ShipGroup> group = context.shipGroups().atPlanet(planet);
+		List<ShipGroup> group = shipGroups.atPlanet(planet);
 		int total = group.stream().mapToInt(ShipGroup::groupSize).sum();
 		assertEquals(3, total);
 	}
@@ -68,15 +64,14 @@ class ShipGroupBuildProductionTest {
 
 		planet.changeOwner(new Race("test"));
 
-		GameContext context = mock(GameContext.class);
-		when(context.shipGroups()).thenReturn(new ShipGroups());
+		ShipGroups shipGroups = new ShipGroups();
 
-		Production production = new ShipGroupBuildProduction(planet, Fixtures.drone());
-		production.produce(context);
+		Production production = new ShipGroupBuildProduction(planet, Fixtures.drone(), shipGroups);
+		production.produce();
 
-		assertEquals(1, context.shipGroups().size());
+		assertEquals(1, shipGroups.size());
 
-		List<ShipGroup> group = context.shipGroups().atPlanet(planet);
+		List<ShipGroup> group = shipGroups.atPlanet(planet);
 		assertEquals(50, group.getFirst().groupSize());
 	}
 
@@ -92,15 +87,14 @@ class ShipGroupBuildProductionTest {
 
 		planet.changeOwner(new Race("test"));
 
-		GameContext context = mock(GameContext.class);
-		when(context.shipGroups()).thenReturn(new ShipGroups());
+		ShipGroups shipGroups = new ShipGroups();
 
-		Production production = new ShipGroupBuildProduction(planet, Fixtures.drone());
-		production.produce(context);
+		Production production = new ShipGroupBuildProduction(planet, Fixtures.drone(), shipGroups);
+		production.produce();
 
-		assertEquals(1, context.shipGroups().size());
+		assertEquals(1, shipGroups.size());
 
-		List<ShipGroup> group = context.shipGroups().atPlanet(planet);
+		List<ShipGroup> group = shipGroups.atPlanet(planet);
 		assertEquals(99, group.getFirst().groupSize());
 	}
 
@@ -139,15 +133,14 @@ class ShipGroupBuildProductionTest {
 		);
 		planet.changeOwner(race);
 
-		GameContext context = mock(GameContext.class);
-		when(context.shipGroups()).thenReturn(new ShipGroups());
+		ShipGroups shipGroups = new ShipGroups();
 
-		Production production = new ShipGroupBuildProduction(planet, shipType);
-		while (context.shipGroups().size() == 0) {
-			production.produce(context);
+		Production production = new ShipGroupBuildProduction(planet, shipType, shipGroups);
+		while (shipGroups.size() == 0) {
+			production.produce();
 		}
 
-		return context.shipGroups().atPlanet(planet).getFirst();
+		return shipGroups.atPlanet(planet).getFirst();
 	}
 
 }

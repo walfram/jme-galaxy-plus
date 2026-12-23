@@ -3,12 +3,10 @@ package galaxy.production;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
-import galaxy.context.GameContext;
 import galaxy.planet.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 
 class PopulationGrowProductionTest {
 
@@ -19,12 +17,10 @@ class PopulationGrowProductionTest {
 		Race race = new Race("test");
 		planet.changeOwner(race);
 
-		GameContext context = mock(GameContext.class);
-
 		assertEquals(100.0, planet.population().value());
 
 		Production production = new PopulationGrowProduction(planet);
-		production.produce(context);
+		production.produce();
 
 		assertEquals(108.0, planet.population().value());
 	}

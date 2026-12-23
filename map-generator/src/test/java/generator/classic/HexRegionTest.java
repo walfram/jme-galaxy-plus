@@ -5,7 +5,6 @@ import hex.grid.Vector2d;
 import jme3utilities.math.noise.Generator;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,10 +18,10 @@ public class HexRegionTest {
 		HexRegion region = new HexRegion(List.of(new HexCell(0, 0, 10.0)));
 		assertEquals(7, region.size());
 
-		List<Vector2d> occupied = new ArrayList<>();
+		OccupiedPoints occupied = new OccupiedPoints(List.of());
 		for (int i = 0; i < 30; i++) {
 			Vector2d point = region.freePoint(occupied, 20.0, generator);
-			assertTrue(HexRegion.isFree(point, occupied, 20.0));
+			assertTrue(occupied.hasRoomAt(point, 20.0));
 			occupied.add(point);
 		}
 

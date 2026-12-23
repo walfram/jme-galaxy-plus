@@ -26,7 +26,7 @@ public final class MapStatistics {
 		for (PlanetKind kind : PlanetKind.values()) {
 			counts.put(kind, 0);
 		}
-		PlanetKind.of(map).values().forEach(kind -> counts.merge(kind, 1, Integer::sum));
+		new PlanetKinds(map).byPlanet().values().forEach(kind -> counts.merge(kind, 1, Integer::sum));
 		return counts;
 	}
 

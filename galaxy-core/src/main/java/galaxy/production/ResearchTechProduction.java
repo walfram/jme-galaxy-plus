@@ -1,10 +1,10 @@
 package galaxy.production;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Tech;
-import galaxy.context.GameContext;
 import galaxy.context.Planets;
 import galaxy.cargo.Materials;
 import galaxy.planet.PlanetId;
@@ -27,8 +27,8 @@ public final class ResearchTechProduction implements Production {
 	}
 
 	@Override
-	public void produce(GameContext context) {
-		double delta = planet.effort().value() / 5000.0;
+	public void produce() {
+		double delta = planet.effort().value() / GalaxyConstants.TECH_COST;
 		planet.owner().orElseThrow().research(tech, delta);
 	}
 

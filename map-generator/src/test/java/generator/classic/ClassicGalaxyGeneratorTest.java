@@ -4,6 +4,7 @@ import galaxy.Planet;
 import galaxy.planet.Coordinates;
 import generator.GeneratedPlanets;
 import org.junit.jupiter.api.Test;
+import random.Distribution;
 
 import java.util.List;
 
@@ -57,6 +58,14 @@ public class ClassicGalaxyGeneratorTest {
 	void should_generate_same_map_for_same_seed() {
 		assertEquals(coordinates(generatedPlanets), coordinates(new ClassicGeneratedPlanets(raceCount, planetRatio, seed)));
 		assertNotEquals(coordinates(generatedPlanets), coordinates(new ClassicGeneratedPlanets(raceCount, planetRatio, seed + 1)));
+	}
+
+	@Test
+	void should_take_free_planets_from_the_given_distribution() {
+		PlanetType dwarf = new PlanetType(42.0, 43.0, 1.0, 2.0, 1.0, 5.0);
+		List<Planet> planets = new ClassicGeneratedPlanets(raceCount, planetRatio, seed, new Distribution<>(List.of(dwarf))).allPlanets();
+
+		assertTrue(planets.stream().skip(raceCount * 3).allMatch(planet -> planet.size().value() >= 42.0 && planet.size().value() <= 43.0));
 	}
 
 	@Test

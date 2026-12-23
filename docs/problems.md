@@ -69,7 +69,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **No tech levels** (from reading). Every ship has level 1 in all four techs. A setting such as `race.<name>.tech` is needed.
 - [ ] **The output is very long** (confirmed). The bundled config prints about 7,700 lines, mostly the group tables (256 groups per `system` fleet). Options: a short mode with groups added up per ship type, or writing the text report to a file.
 - [ ] **The app's `logback.xml` is in the library's jar** (from reading). `galaxy-battle/src/main/resources/logback.xml` sets up logging for the app, but every module that depends on `galaxy-battle`, such as a future jME replay, gets it too, and Logback uses whichever `logback.xml` it finds first. Moving the app to its own small module would fix this.
-- [ ] **`BattleConfig` copies `MapConfig`** (from reading). Both load a bundled properties file and lay the user's file over it. The shared part could go to the common sub-project suggested for `Deferred` below.
+- [x] **`BattleConfig` copies `MapConfig`** (from reading). Both load a bundled properties file and lay the user's file over it. **Done:** Both now use `Settings`, in the `common` package of `galaxy-core`.
 
 ## Missing pieces
 
@@ -86,7 +86,7 @@ Added from earlier design notes (since removed from this folder), after checking
 - [ ] **Ships in hyperspace can't move.** `InHyperspace` has coordinates, but nothing updates them by speed each turn. `MovePhase` needs this.
 - [ ] **Transfer and upgrade never finish.** There is no way back from `InTransfer` or `InUpgrade` to orbit, and a ship group's owner can't change.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this.
-- [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one. `examples/config.json` doesn't have this setting either.
+- [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one.
 - [ ] **Victory conditions** aren't defined anywhere, in the notes or the code.
 - [ ] **UI views:** galaxy (strategic), planet and ship design.
 
@@ -112,17 +112,16 @@ The others are for background and explanations:
 
 ## Better organization
 
-- [ ] **Move `Deferred` to a common sub-project.** It delays expensive calculations until they are needed, so it is useful beyond `map-generator`. `shared` isn't suitable, because it pulls in the UI libraries.
-- [ ] **Put game constants in one place.** 5000, 20, 8 and 1.08 are scattered through the code.
-- [ ] **Remove `v01`–`v05` from the working tree.** They hold 519 of the 723 Java files. Tag the commit first, so the old UI code is easy to find.
-- [ ] **Mock less in tests.** `StartProductionTest` uses fake planets, so it can't notice missing ownership checks.
-- [ ] **Make `Cargo.add()` keep its promise.** `Cargo.add()` accepts any `Cargo`, but throws for a different kind.
-- [ ] **Give productions only what they need.** Every `Production` receives the whole `GameContext`, but only `ShipGroupBuildProduction` uses it, and only for ship groups.
-- [ ] **Decide what `GameContext` hides.** It is an interface, but returns the concrete classes `Races`, `Planets`, `ShipGroups` and `Productions`.
-- [ ] **Pass the planet distribution in.** `ClassicGeneratedPlanets` always creates its own `ClassicPlanetDistribution`.
-- [ ] **Don't fight a battle in a constructor.** The `BattleSimulation` constructor generates the fleets and fights the whole battle.
-- [ ] **Stop passing `null` in the configs.** `BattleConfig` and `MapConfig` call `load(null)` when there is no custom file, and `BattleConfig` keeps a `null` report file. Both break the "no null" rule in [code-design.md](code-design.md).
-- [ ] **Replace static methods with objects.** `BattleReportJson` has only static methods, and so has `FleetKinds`. Smaller static helpers are left in `galaxy-core` (`Planet`, `Productions`, `Races`, `ShipTypes`), `galaxy-battle` (`BattleConfig`, `BattleGroupTables`, `BattleProtocol`, `BattleStatistics`, `WeightedShipGroup`), `map-generator` (`AsciiMap`, `ClassicGeneratedPlanets`, `HexRegion`, `PlanetKind`) and `shared` (`FlatShadedMesh`). Named factories such as `MapConfig.load()` are fine.
+- [x] **Move `Deferred` to a common sub-project.** It delays expensive calculations until they are needed, so it is useful beyond `map-generator`. `jme-shared` isn't suitable, because it pulls in the UI libraries. **Done:** It is in the `common` package of `galaxy-core`, which every module that needs it already uses.
+- [x] **Put game constants in one place.** 5000, 20, 8 and 1.08 are scattered through the code. **Done:** They are in `GalaxyConstants`, named as in OpenGS where it has them.
+- [x] **Mock less in tests.** `StartProductionTest` uses fake planets, so it can't notice missing ownership checks. **Done:** The `galaxy-core` tests use real planets, races and contexts. The missing check itself is still open, see `StartProduction` above.
+- [x] **Make `Cargo.add()` keep its promise.** `Cargo.add()` accepts any `Cargo`, but throws for a different kind. **Done:** It is now `combinedWith()`, which returns an empty `Optional` for a different kind.
+- [x] **Give productions only what they need.** Every `Production` receives the whole `GameContext`, but only `ShipGroupBuildProduction` uses it, and only for ship groups. **Done:** `produce()` takes nothing; `ShipGroupBuildProduction` is created with the ship groups.
+- [x] **Decide what `GameContext` hides.** It is an interface, but returns the concrete classes `Races`, `Planets`, `ShipGroups` and `Productions`. **Done:** Nothing: it is now a record, see [code-design.md](code-design.md).
+- [x] **Pass the planet distribution in.** `ClassicGeneratedPlanets` always creates its own `ClassicPlanetDistribution`. **Done:** It is a constructor argument, with the classic one as the default.
+- [x] **Don't fight a battle in a constructor.** The `BattleSimulation` constructor generates the fleets and fights the whole battle. **Done:** `BattleSimulation.fight()` does it, and `BattleText` prints the report.
+- [x] **Stop passing `null` in the configs.** `BattleConfig` and `MapConfig` call `load(null)` when there is no custom file, and `BattleConfig` keeps a `null` report file. Both break the "no null" rule in [code-design.md](code-design.md). **Done:** `load()` reads the defaults alone, and the report file is an `Optional`.
+- [x] **Replace static methods with objects.** `BattleReportJson` has only static methods, and so has `FleetKinds`. Smaller static helpers are left in `galaxy-core` (`Planet`, `Productions`, `Races`, `ShipTypes`), `galaxy-battle` (`BattleConfig`, `BattleGroupTables`, `BattleProtocol`, `BattleStatistics`, `WeightedShipGroup`), `map-generator` (`AsciiMap`, `ClassicGeneratedPlanets`, `HexRegion`, `PlanetKind`) and `jme-shared` (`FlatShadedMesh`). Named factories such as `MapConfig.load()` are fine. **Done:** Only named factories and `main` are left.
 
 ## Suggested order of work
 

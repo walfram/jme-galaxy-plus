@@ -1,6 +1,7 @@
 package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import galaxy.GalaxyConstants;
 
 public record ShipType(String name, Engines engines, Weapons weapons, Shields shields, CargoBay cargoBay) {
 
@@ -39,7 +40,7 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 	}
 
 	public double speed() {
-		return 20.0 * engines.size() / mass();
+		return GalaxyConstants.SHIP_BASE_SPEED * engines.size() / mass();
 	}
 
 	public double mass() {

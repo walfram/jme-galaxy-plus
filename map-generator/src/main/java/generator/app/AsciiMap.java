@@ -87,7 +87,7 @@ public final class AsciiMap {
 
 	private Map<Planet, Mark> marks() {
 		Map<Planet, Mark> marks = new HashMap<>();
-		PlanetKind.of(map).forEach((planet, kind) -> marks.put(planet, new Mark(kind.symbol(), rank(kind))));
+		new PlanetKinds(map).byPlanet().forEach((planet, kind) -> marks.put(planet, new Mark(kind.symbol(), rank(kind))));
 
 		List<List<Planet>> homeworlds = map.homeworlds();
 		for (int race = 0; race < homeworlds.size(); race++) {
@@ -102,7 +102,7 @@ public final class AsciiMap {
 	}
 
 	// kinds are listed from most to least important
-	private static int rank(PlanetKind kind) {
+	private int rank(PlanetKind kind) {
 		return PlanetKind.values().length - kind.ordinal();
 	}
 

@@ -1,6 +1,7 @@
 package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import galaxy.GalaxyConstants;
 
 public record CargoBay(double size) implements ShipComponent {
 
@@ -19,7 +20,7 @@ public record CargoBay(double size) implements ShipComponent {
 
 
 	public double capacity() {
-		return size + size * size / 20.0;
+		return size + size * size / GalaxyConstants.CARGO_MAGIC;
 	}
 
 	public double capacity(TechLevel techLevel) {

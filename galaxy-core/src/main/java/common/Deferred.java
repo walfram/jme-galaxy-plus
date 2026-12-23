@@ -1,4 +1,4 @@
-package generator;
+package common;
 
 import java.util.concurrent.Callable;
 
@@ -6,7 +6,7 @@ import java.util.concurrent.Callable;
  * Runs an expensive calculation on first use and remembers its result.
  * If the calculation fails, the next call tries again.
  */
-public class Deferred<T> {
+public final class Deferred<T> {
 	private final Callable<T> callable;
 
 	private boolean calculated;

@@ -1,6 +1,6 @@
 rootProject.name = 'jme-galaxy-plus'
 
-include 'shared'
+include 'jme-shared'
 
 include 'hex-grid'
 include 'map-generator'

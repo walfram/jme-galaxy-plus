@@ -2,27 +2,15 @@ package galaxy.order;
 
 import galaxy.*;
 import galaxy.context.GameContext;
-import galaxy.context.Productions;
 import galaxy.production.ResearchScienceProduction;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class DefineScienceTest {
-
-	private GameContext context;
-
-	@BeforeEach
-	void setup() {
-		context = mock(GameContext.class);
-	}
 
 	@Test
 	void should_define_science() {
@@ -40,10 +28,8 @@ class DefineScienceTest {
 
 		assertEquals(0, race.sciences().size());
 
-		when(context.productions()).thenReturn(new Productions());
-
 		Order order = new DefineScience(race, science);
-		order.applyTo(context);
+		order.applyTo(new GameContext());
 
 		assertEquals(1, race.sciences().size());
 	}
@@ -55,16 +41,15 @@ class DefineScienceTest {
 		Science science = new Science("science-name", Map.of());
 
 		Production production = new ResearchScienceProduction(science);
-		Planet planet = mock(Planet.class);
+		Planet planet = Fixtures.developedPlanet(race);
 
-		when(context.productions()).thenReturn(new Productions(Map.of(planet, production)));
+		GameContext researching = new GameContext();
+		researching.productions().start(planet, race, production);
 
 		Order order = new DefineScience(race, science);
-		assertThrows(IllegalStateException.class, () -> order.applyTo(context));
+		assertThrows(IllegalStateException.class, () -> order.applyTo(researching));
 
-		when(context.productions()).thenReturn(new Productions());
-
-		assertDoesNotThrow(() -> order.applyTo(context));
+		assertDoesNotThrow(() -> order.applyTo(new GameContext()));
 	}
 
 }

@@ -1,5 +1,6 @@
 package galaxy.context;
 
+import galaxy.Fixtures;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.ship.ShipGroup;
@@ -7,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 public class ShipGroupsTest {
 
@@ -15,13 +15,13 @@ public class ShipGroupsTest {
 	void test_ship_group_transfer() {
 		ShipGroups groups = new ShipGroups();
 
-		ShipGroup group = mock(ShipGroup.class);
-		Planet planet = mock(Planet.class);
+		ShipGroup group = new ShipGroup(new Race("test"), Fixtures.drone());
+		Planet planet = Fixtures.emptyPlanet();
 
 		groups.orbit(group, planet);
 
-		Race from = mock(Race.class);
-		Race to = mock(Race.class);
+		Race from = new Race("from");
+		Race to = new Race("to");
 
 		groups.transfer(group, from, to);
 		assertTrue(groups.orbiting().isEmpty());
@@ -31,8 +31,8 @@ public class ShipGroupsTest {
 	@Test
 	void test_ship_group_upgrade() {
 		ShipGroups groups = new ShipGroups();
-		ShipGroup group = mock(ShipGroup.class);
-		Planet planet = mock(Planet.class);
+		ShipGroup group = new ShipGroup(new Race("test"), Fixtures.drone());
+		Planet planet = Fixtures.emptyPlanet();
 
 		groups.orbit(group, planet);
 
@@ -46,14 +46,14 @@ public class ShipGroupsTest {
 	void test_ship_group_states() {
 		ShipGroups groups = new ShipGroups();
 
-		Planet planet = mock(Planet.class);
-		ShipGroup group = mock(ShipGroup.class);
+		Planet planet = Fixtures.emptyPlanet();
+		ShipGroup group = new ShipGroup(new Race("test"), Fixtures.drone());
 
 		groups.orbit(group, planet);
 
 		assertEquals(1, groups.orbiting().size());
 
-		Planet otherPlanet = mock(Planet.class);
+		Planet otherPlanet = Fixtures.emptyPlanet();
 
 		groups.launch(group, otherPlanet);
 		assertTrue(groups.orbiting().isEmpty());

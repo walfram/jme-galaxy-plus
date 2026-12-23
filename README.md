@@ -8,18 +8,19 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 | Module | Purpose |
 |---|---|
-| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, loading state from JSON |
+| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, loading state from JSON. Also small general helpers in the packages `common` (`Deferred`, `Settings`) and `random` |
 | `galaxy-battle` | Battles between fleets, in rounds as in OpenGS, with a full report that can be saved as JSON; uses `galaxy-core`. Includes a [console app](#battle-simulator) |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
-| `shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid) and UI images; not used by the other modules yet |
+| `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid) and UI images; not used by the other modules yet |
 
 ### How `galaxy-core` fits together
 
-- **`GameContext`** holds the whole game state: races, planets, ship groups and productions. `GameContextOf` builds it from JSON.
+- **`GameContext`** holds the whole game state: races, planets, ship groups and productions. `JsonGameContext` reads it from JSON.
 - **`Order`** is a player action applied to the context, such as `SendShipGroup` or `StartProduction`.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
-- **`Production`** is what a planet is working on: capital, materials, technology or ships.
+- **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.
+- **`GalaxyConstants`** holds the fixed numbers of the rules, such as the cost of a tech level.
 
 ### How `galaxy-battle` fits together
 
@@ -113,19 +114,20 @@ To add a fleet kind, implement `galaxy.battle.fleet.FleetKind` and list it in `F
 ## Other folders
 
 - **`docs/`**: the [problem list](docs/problems.md), the [code design examples and exceptions](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), and example [ship types](docs/ship-type.md).
-- **`examples/`**: a sample config and a sample galaxy in JSON.
-- **`v01/` to `v05/`**: archived earlier designs, not part of the build.
+- **`stash/`**: earlier designs, `v01/` to `v05/`, kept for historical reasons. Not part of the build; see [History](#history).
 
 ## History
 
 The project started in October 2025 as a jMonkeyEngine prototype and has been redesigned several times. The current `galaxy-core` was started in September 2026.
 
+The earlier designs are kept in `stash/` for historical reasons:
+
 | Folder | Archived | Contents |
 |---|---|---|
-| `v01/` | July 2026 | The first generation: jMonkeyEngine apps, generator tools, a bot and several domain models |
-| `v02/` | August 2026 | `galaxy-core` with serialized game state, orders, phases and a generator app |
-| `v03/` | September 2026 | `galaxy-domain`, a simpler object model |
-| `v04/` | September 2026 | `galaxy-alternative`, based on interfaces, decorators and JSON-backed objects |
-| `v05/` | September 2026 | A small prototype of ship group state handling |
+| `stash/v01/` | July 2026 | The first generation: jMonkeyEngine apps, generator tools, a bot and several domain models |
+| `stash/v02/` | August 2026 | `galaxy-core` with serialized game state, orders, phases and a generator app |
+| `stash/v03/` | September 2026 | `galaxy-domain`, a simpler object model |
+| `stash/v04/` | September 2026 | `galaxy-alternative`, based on interfaces, decorators and JSON-backed objects |
+| `stash/v05/` | September 2026 | A small prototype of ship group state handling |
 
-`v01/` is the place to look for UI code to reuse: `v01/dev-tools` (`GalaxyUiV2Main`) and `v01/galaxy-app` (`GalaxyDevMain`).
+`stash/v01/` is the place to look for UI code to reuse: `stash/v01/dev-tools` (`GalaxyUiV2Main`) and `stash/v01/galaxy-app` (`GalaxyDevMain`).

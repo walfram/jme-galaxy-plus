@@ -1,5 +1,6 @@
 package galaxy.battle.app;
 
+import galaxy.battle.report.BattleReport;
 import galaxy.battle.report.BattleReportJson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,8 +38,8 @@ public final class BattleSimulatorApp {
 		log.info("Config: {}", String.join(", then ", config.sources()));
 		log.info("");
 
-		BattleSimulation simulation = new BattleSimulation(config);
-		for (String line : simulation.lines()) {
+		BattleReport report = new BattleSimulation(config).fight();
+		for (String line : new BattleText(config, report).lines()) {
 			log.info(line);
 		}
 
@@ -48,7 +49,7 @@ public final class BattleSimulatorApp {
 				if (target.getParent() != null) {
 					Files.createDirectories(target.getParent());
 				}
-				BattleReportJson.save(simulation.report(), target);
+				new BattleReportJson().save(report, target);
 			} catch (IOException | UncheckedIOException e) {
 				log.error("Cannot save the battle report to {}: {}", target, e.getMessage());
 				System.exit(1);

@@ -4,20 +4,13 @@ import galaxy.Diplomacy;
 import galaxy.context.GameContext;
 import galaxy.Order;
 import galaxy.Race;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 
 class DiplomacyChangeTest {
 
-	private GameContext context;
-
-	@BeforeEach
-	void setup() {
-		context = mock(GameContext.class);
-	}
+	private final GameContext context = new GameContext();
 
 	@Test
 	public void should_change_diplomacy_to_war() {

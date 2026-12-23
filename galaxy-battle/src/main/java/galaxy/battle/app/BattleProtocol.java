@@ -6,7 +6,6 @@ import galaxy.battle.report.ProtocolLevel;
 import galaxy.battle.report.Shot;
 import galaxy.battle.report.Volley;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,45 +28,29 @@ public final class BattleProtocol {
 		if (level == ProtocolLevel.OFF) {
 			return List.of();
 		}
-		List<String> lines = new ArrayList<>();
+		MergedLines lines = new MergedLines();
 		lines.add("Battle Protocol (" + level + ")");
 
 		int headedRound = 0;
-		String last = null;
-		int repeats = 0;
 		for (Volley volley : report.volleys()) {
 			GroupState attacker = report.group(volley.attacker());
 			for (Shot shot : volley.shots()) {
 				if (!level.shows(shot.result())) {
 					continue;
 				}
-				String line = line(attacker, report.group(shot.target()), shot);
-				if (volley.round() == headedRound && line.equals(last)) {
-					repeats++;
-					continue;
-				}
-				flush(lines, last, repeats);
 				if (volley.round() != headedRound) {
 					// a round gets its heading only when something in it is shown
 					headedRound = volley.round();
 					lines.add("");
 					lines.add("Round " + headedRound);
 				}
-				last = line;
-				repeats = 1;
+				lines.add(line(attacker, report.group(shot.target()), shot));
 			}
 		}
-		flush(lines, last, repeats);
-		return lines;
+		return lines.lines();
 	}
 
-	private static void flush(List<String> lines, String line, int repeats) {
-		if (line != null) {
-			lines.add(repeats > 1 ? line + "  (x" + repeats + ")" : line);
-		}
-	}
-
-	private static String line(GroupState attacker, GroupState target, Shot shot) {
+	private String line(GroupState attacker, GroupState target, Shot shot) {
 		return "%s %s fires on %s %s : %s".formatted(
 				attacker.race(), attacker.design().name(),
 				target.race(), target.design().name(),

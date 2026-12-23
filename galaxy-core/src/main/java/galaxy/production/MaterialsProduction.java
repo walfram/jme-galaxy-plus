@@ -2,7 +2,6 @@ package galaxy.production;
 
 import galaxy.Planet;
 import galaxy.Production;
-import galaxy.context.GameContext;
 import galaxy.cargo.Materials;
 
 public final class MaterialsProduction implements Production {
@@ -13,7 +12,7 @@ public final class MaterialsProduction implements Production {
 	}
 
 	@Override
-	public void produce(GameContext context) {
+	public void produce() {
 		double effort = planet.effort().value();
 		double resources = planet.resources().value();
 		double produced = effort * resources;

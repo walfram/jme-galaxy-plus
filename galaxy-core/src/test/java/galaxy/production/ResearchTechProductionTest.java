@@ -4,12 +4,10 @@ import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
 import galaxy.Tech;
-import galaxy.context.GameContext;
 import galaxy.planet.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 
 class ResearchTechProductionTest {
 
@@ -26,10 +24,8 @@ class ResearchTechProductionTest {
 		Race race = new Race("test");
 		planet.changeOwner(race);
 
-		GameContext context = mock(GameContext.class);
-
 		Production production = new ResearchTechProduction(planet, Tech.ENGINES);
-		production.produce(context);
+		production.produce();
 
 		assertEquals(1.2, race.techLevels().engines().value());
 	}

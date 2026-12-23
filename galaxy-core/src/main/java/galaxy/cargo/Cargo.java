@@ -1,5 +1,7 @@
 package galaxy.cargo;
 
+import java.util.Optional;
+
 /**
  * What a ship group carries. The kinds are fixed by the game's rules, so a {@code switch} over them
  * needs no {@code default}: the compiler reports every one that misses a kind.
@@ -8,5 +10,9 @@ public sealed interface Cargo permits Capital, Colonists, Materials, EmptyCargo 
 
 	double quantity();
 
-	Cargo add(Cargo other);
+	/**
+	 * Both cargoes in one hold, or empty if they are of different kinds, because a hold takes only
+	 * one. No cargo at all combines with every kind.
+	 */
+	Optional<Cargo> combinedWith(Cargo other);
 }

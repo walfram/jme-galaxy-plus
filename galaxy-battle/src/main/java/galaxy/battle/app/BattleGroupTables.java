@@ -70,7 +70,7 @@ public final class BattleGroupTables {
 		return lines;
 	}
 
-	private static String tech(double value) {
+	private String tech(double value) {
 		return String.format(Locale.ROOT, "%.2f", value);
 	}
 }

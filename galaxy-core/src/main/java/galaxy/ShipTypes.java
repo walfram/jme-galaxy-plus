@@ -6,8 +6,6 @@ import galaxy.ship.ShipType;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 public final class ShipTypes {
 
@@ -19,7 +17,7 @@ public final class ShipTypes {
 
 	public ShipTypes(JsonNode src) {
 		this(
-				fields(src).map(key -> new ShipType(key, src.required(key))).toList()
+				src.propertyStream().map(field -> new ShipType(field.getKey(), field.getValue())).toList()
 		);
 	}
 
@@ -37,10 +35,6 @@ public final class ShipTypes {
 
 	public ShipTypes() {
 		this(new HashMap<>());
-	}
-
-	private static Stream<String> fields(final JsonNode source) {
-		return StreamSupport.stream(Spliterators.spliteratorUnknownSize(source.fieldNames(), Spliterator.ORDERED), false);
 	}
 
 	public ShipType findByName(String shipTypeName) {

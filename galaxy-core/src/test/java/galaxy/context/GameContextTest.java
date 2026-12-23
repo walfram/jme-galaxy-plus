@@ -19,7 +19,7 @@ public class GameContextTest {
 		ObjectMapper mapper = new ObjectMapper();
 		JsonNode root = mapper.readTree(getClass().getResourceAsStream("/sample-galaxy.json"));
 
-		GameContext context = assertDoesNotThrow(() -> new GameContextOf(root));
+		GameContext context = assertDoesNotThrow(() -> new JsonGameContext(root).parse());
 
 		Races races = context.races();
 		assertNotNull(races);

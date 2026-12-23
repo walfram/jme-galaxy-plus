@@ -10,23 +10,13 @@ import galaxy.context.ShipGroups;
 import galaxy.planet.*;
 import galaxy.ship.ShipGroup;
 import galaxy.state.InOrbit;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class LoadShipGroupTest {
-
-	private GameContext context;
-
-	@BeforeEach
-	void setup() {
-		context = mock(GameContext.class);
-	}
 
 	@Test
 	void should_throw_exception_if_no_cargo_available() {
@@ -36,11 +26,7 @@ class LoadShipGroupTest {
 		planet.changeOwner(race);
 
 		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
-		when(context.shipGroups()).thenReturn(new ShipGroups(
-				Map.of(
-						shipGroup, new InOrbit(shipGroup, planet)
-				)
-		));
+		GameContext context = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
 
 		Order order = new LoadShipGroup(race, shipGroup, new Colonists(1.0));
 		assertThrows(IllegalStateException.class, () -> order.applyTo(context));
@@ -54,11 +40,7 @@ class LoadShipGroupTest {
 		planet.changeOwner(race);
 
 		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
-		when(context.shipGroups()).thenReturn(new ShipGroups(
-				Map.of(
-						shipGroup, new InOrbit(shipGroup, planet)
-				)
-		));
+		GameContext context = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
 
 		Order order = new LoadShipGroup(race, shipGroup, new Colonists(1.0));
 		assertDoesNotThrow(() -> order.applyTo(context));
@@ -76,7 +58,7 @@ class LoadShipGroupTest {
 		planet.unloadMaterials(new Materials(5.0));
 
 		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
-		when(context.shipGroups()).thenReturn(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
+		GameContext context = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
 
 		new LoadShipGroup(race, shipGroup, new Materials(1.0)).applyTo(context);
 
@@ -92,7 +74,7 @@ class LoadShipGroupTest {
 		planet.changeOwner(race);
 
 		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
-		when(context.shipGroups()).thenReturn(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
+		GameContext context = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
 
 		Order order = new LoadShipGroup(race, shipGroup, new EmptyCargo());
 

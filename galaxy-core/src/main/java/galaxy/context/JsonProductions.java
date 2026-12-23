@@ -1,0 +1,50 @@
+package galaxy.context;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import galaxy.Planet;
+import galaxy.Production;
+import galaxy.planet.PlanetId;
+import galaxy.production.CapitalProduction;
+import galaxy.production.MaterialsProduction;
+import galaxy.production.ResearchTechProduction;
+import galaxy.production.ShipGroupBuildProduction;
+
+import java.util.HashMap;
+import java.util.Map;
+
+final class JsonProductions {
+
+	private final JsonNode source;
+	private final Planets planets;
+	private final ShipGroups shipGroups;
+
+	/**
+	 * @param shipGroups where ship building puts finished ships
+	 */
+	public JsonProductions(JsonNode source, Planets planets, ShipGroups shipGroups) {
+		this.source = source;
+		this.planets = planets;
+		this.shipGroups = shipGroups;
+	}
+
+	public Map<Planet, Production> parse() {
+		Map<Planet, Production> result = new HashMap<>();
+		source.valueStream().forEach(json -> {
+			Planet planet = planets.findById(new PlanetId(json));
+			result.put(planet, parseProduction(json, planet));
+		});
+		return result;
+	}
+
+	private Production parseProduction(JsonNode json, Planet planet) {
+		String type = json.required("type").asText();
+		return switch (type) {
+			case "CAPITAL" -> new CapitalProduction(planet);
+			case "MATERIALS" -> new MaterialsProduction(planet);
+			case "SHIPS" -> new ShipGroupBuildProduction(json, planets, shipGroups);
+			case "TECH" -> new ResearchTechProduction(json, planets);
+			default -> throw new IllegalArgumentException("Unknown production type %s".formatted(type));
+		};
+	}
+
+}

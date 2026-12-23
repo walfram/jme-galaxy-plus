@@ -7,12 +7,8 @@ import galaxy.race.RaceId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Spliterator;
-import java.util.Spliterators;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 public final class Races {
 
@@ -36,16 +32,12 @@ public final class Races {
 
 	public Races(final JsonNode src) {
 		this(
-				fields(src).map(key -> new Race(key, src.required(key))).toList()
+				src.propertyStream().map(field -> new Race(field.getKey(), field.getValue())).toList()
 		);
 	}
 
 	public int size() {
 		return races.size();
-	}
-
-	private static Stream<String> fields(final JsonNode source) {
-		return StreamSupport.stream(Spliterators.spliteratorUnknownSize(source.fieldNames(), Spliterator.ORDERED), false);
 	}
 
 	public Race raceById(RaceId raceId) {

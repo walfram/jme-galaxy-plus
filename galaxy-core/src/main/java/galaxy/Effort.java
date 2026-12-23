@@ -8,6 +8,6 @@ public final class Effort {
 	}
 
 	public double value() {
-		return 0.75 * planet.industry().value() + 0.25 * planet.population().value();
+		return GalaxyConstants.INDUSTRY_EFFORT * planet.industry().value() + GalaxyConstants.POPULATION_EFFORT * planet.population().value();
 	}
 }

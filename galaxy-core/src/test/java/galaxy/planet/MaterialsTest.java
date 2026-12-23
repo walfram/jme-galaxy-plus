@@ -1,6 +1,5 @@
 package galaxy.planet;
 
-import galaxy.cargo.Capital;
 import galaxy.cargo.Materials;
 import org.junit.jupiter.api.Test;
 
@@ -27,13 +26,12 @@ class MaterialsTest {
 	void test_add_materials() {
 		Materials materials = new Materials();
 
-		assertEquals(new Materials(100.0), materials.add(new Materials(100.0)));
+		assertEquals(new Materials(100.0), materials.plus(new Materials(100.0)));
 		assertEquals(new Materials(0.0), materials);
 	}
 
 	@Test
-	void should_reject_other_cargo_and_negative_quantity() {
-		assertThrows(IllegalArgumentException.class, () -> new Materials().add(new Capital(1.0)));
+	void should_reject_negative_quantity() {
 		assertThrows(IllegalArgumentException.class, () -> new Materials(-1.0));
 	}
 

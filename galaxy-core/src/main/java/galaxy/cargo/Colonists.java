@@ -1,11 +1,17 @@
 package galaxy.cargo;
 
-public record Colonists(double quantity) implements Cargo {
-	@Override
-	public Cargo add(Cargo other) {
-		if (other instanceof Colonists)
-			return new Colonists(quantity + other.quantity());
+import java.util.Optional;
 
-		throw new IllegalArgumentException("Cannot load different cargo types");
+public record Colonists(double quantity) implements Cargo {
+
+	@Override
+	public Optional<Cargo> combinedWith(Cargo other) {
+		return switch (other) {
+			case Capital capital -> Optional.empty();
+			case Colonists colonists -> Optional.of(new Colonists(quantity + colonists.quantity()));
+			case Materials materials -> Optional.empty();
+			case EmptyCargo empty -> Optional.of(this);
+		};
 	}
+
 }

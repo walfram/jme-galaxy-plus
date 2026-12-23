@@ -36,6 +36,6 @@ public final class DronesFleet implements FleetKind {
 		Generator generator = new Generator(seed);
 		int count = generator.nextInt(1, 256);
 		ShipType type = generator.pick(DRONES);
-		return IntStream.rangeClosed(1, count).mapToObj(number -> WeightedShipGroup.group(race, number, type, 1)).toList();
+		return IntStream.rangeClosed(1, count).mapToObj(number -> new NumberedShipGroup(race, number, type, 1).shipGroup()).toList();
 	}
 }

@@ -2,7 +2,6 @@ package galaxy.production;
 
 import galaxy.Planet;
 import galaxy.Production;
-import galaxy.context.GameContext;
 import galaxy.cargo.Materials;
 
 public final class PopulationGrowProduction implements Production {
@@ -13,7 +12,7 @@ public final class PopulationGrowProduction implements Production {
 	}
 
 	@Override
-	public void produce(GameContext context) {
+	public void produce() {
 		if (planet.owner().isEmpty())
 			throw new IllegalStateException("Cannot grow population on %s - planet has no owner".formatted(planet.planetId()));
 

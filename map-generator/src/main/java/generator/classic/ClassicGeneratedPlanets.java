@@ -1,8 +1,8 @@
 package generator.classic;
 
+import common.Deferred;
 import galaxy.Planet;
 import galaxy.planet.*;
-import generator.Deferred;
 import generator.GeneratedPlanets;
 import hex.grid.HexCell;
 import hex.grid.Vector2d;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class ClassicGeneratedPlanets implements GeneratedPlanets {
+public final class ClassicGeneratedPlanets implements GeneratedPlanets {
 
 	private static final double MIN_HOMEWORLD_DISTANCE = 30.0;
 
@@ -24,12 +24,26 @@ public class ClassicGeneratedPlanets implements GeneratedPlanets {
 
 	private static final int MAX_ATTEMPTS = 1024;
 
+	private final int raceCount;
+	private final int planetRatio;
+	private final long seed;
+	private final WeightedDistribution<PlanetType> planetDistribution;
 	private final Deferred<GeneratedPlanets> deferred;
 
+	/**
+	 * @param planetRatio        planets per race, its homeworld and daughter worlds included
+	 * @param planetDistribution how often each type of free planet appears
+	 */
+	public ClassicGeneratedPlanets(int raceCount, int planetRatio, long seed, WeightedDistribution<PlanetType> planetDistribution) {
+		this.raceCount = raceCount;
+		this.planetRatio = planetRatio;
+		this.seed = seed;
+		this.planetDistribution = planetDistribution;
+		this.deferred = new Deferred<>(this::generate);
+	}
+
 	public ClassicGeneratedPlanets(int raceCount, int planetRatio, long seed) {
-		this.deferred = new Deferred<>(
-				() -> generate(raceCount, planetRatio, seed, new ClassicPlanetDistribution())
-		);
+		this(raceCount, planetRatio, seed, new ClassicPlanetDistribution());
 	}
 
 	@Override
@@ -42,7 +56,7 @@ public class ClassicGeneratedPlanets implements GeneratedPlanets {
 		return deferred.value().homeworlds();
 	}
 
-	private static GeneratedPlanets generate(int raceCount, int planetRatio, long seed, WeightedDistribution<PlanetType> planetDistribution) {
+	private GeneratedPlanets generate() {
 		int planetCount = raceCount * planetRatio;
 		Generator generator = new Generator(seed);
 
@@ -52,8 +66,7 @@ public class ClassicGeneratedPlanets implements GeneratedPlanets {
 		List<HexCell> homeCells = new HexGridOrigins(raceCount, MIN_HOMEWORLD_DISTANCE).cells(generator);
 		List<Vector2d> origins = homeCells.stream().map(cell -> cell.randomPoint(generator)).toList();
 
-		// every planet placed so far, whatever its type
-		List<Vector2d> occupied = new ArrayList<>(origins);
+		OccupiedPoints occupied = new OccupiedPoints(origins);
 
 		for (Vector2d origin : origins) {
 			List<Planet> home = new ArrayList<>(1 + DAUGHTERS_PER_RACE);
@@ -87,7 +100,7 @@ public class ClassicGeneratedPlanets implements GeneratedPlanets {
 		return new Result(List.copyOf(planets), List.copyOf(homeworlds));
 	}
 
-	private static Planet homePlanet(Vector2d point, double size) {
+	private Planet homePlanet(Vector2d point, double size) {
 		return new Planet(
 				new Coordinates(point.x(), point.y()),
 				new Size(size),
@@ -97,7 +110,7 @@ public class ClassicGeneratedPlanets implements GeneratedPlanets {
 		);
 	}
 
-	private static Vector2d daughterPoint(Vector2d homeworld, List<Vector2d> occupied, Generator generator) {
+	private Vector2d daughterPoint(Vector2d homeworld, OccupiedPoints occupied, Generator generator) {
 		for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
 			double distance = generator.nextDouble(MIN_DAUGHTER_DISTANCE, MAX_DAUGHTER_DISTANCE);
 			double angle = generator.nextDouble(0.0, 2.0 * Math.PI);
@@ -107,7 +120,7 @@ public class ClassicGeneratedPlanets implements GeneratedPlanets {
 					homeworld.y() + distance * Math.sin(angle)
 			);
 
-			if (HexRegion.isFree(point, occupied, MIN_DAUGHTER_DISTANCE)) {
+			if (occupied.hasRoomAt(point, MIN_DAUGHTER_DISTANCE)) {
 				return point;
 			}
 		}

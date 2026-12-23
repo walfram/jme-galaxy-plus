@@ -1,0 +1,36 @@
+package galaxy;
+
+/**
+ * Fixed numbers of the game's rules, in one place. Values come from OpenGS: its own
+ * {@code GalaxyConstants}, or {@code game.properties} where noted.
+ */
+public final class GalaxyConstants {
+	/** Speed of a ship that is nothing but engines, at tech level 1. */
+	public static final double SHIP_BASE_SPEED = 20.0;
+	/** The bigger this is, the less a big cargo bay gains over several small ones. */
+	public static final double CARGO_MAGIC = 20.0;
+	/** Mass of a ship whose shields count at exactly their own strength. */
+	public static final double DEFENCE_BASE_MASS = 30.0;
+	public static final double DEFENCE_MASS_DEGREE = 1.0 / 3.0;
+	/** Attack at which bombing is twice as strong as the guns alone. */
+	public static final double BOMBING_MAGIC = 100.0;
+
+	/** Population carried by one unit of colonists. */
+	public static final double COLONISTS_PACK_RATIO = 8.0;
+	/** Growth per turn; {@code Galaxy.PIP}, which is 8 percent. */
+	public static final double POPULATION_GROWTH = 1.08;
+
+	/** Share of a planet's effort that comes from its industry; the rest comes from its population. */
+	public static final double INDUSTRY_EFFORT = 0.75;
+	public static final double POPULATION_EFFORT = 0.25;
+
+	/** Effort to raise any tech by one level; the tech costs in {@code game.properties}. */
+	public static final double TECH_COST = 5000.0;
+	/** Effort to turn one unit of materials into capital. */
+	public static final double CAPITAL_COST = 5.0;
+	/** Effort to turn one unit of materials into ships. */
+	public static final double SHIP_COST = 10.0;
+
+	private GalaxyConstants() {
+	}
+}

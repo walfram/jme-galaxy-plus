@@ -8,7 +8,6 @@ import galaxy.cargo.Materials;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 public class ShipGroupTest {
 
@@ -77,40 +76,40 @@ public class ShipGroupTest {
 
 	@Test
 	void test_ship_group_defence_with_cargo() {
-		ShipGroup drones = new ShipGroup(mock(Race.class), Fixtures.droneMk2(), new TechLevels());
+		ShipGroup drones = new ShipGroup(race, Fixtures.droneMk2(), new TechLevels());
 		drones.load(new Colonists(1.05));
 		assertEquals(1.8111035931715271, drones.defenceValue());
 
-		ShipGroup freighters = new ShipGroup(mock(Race.class), Fixtures.freighter(), 1, new TechLevels());
+		ShipGroup freighters = new ShipGroup(race, Fixtures.freighter(), 1, new TechLevels());
 		freighters.load(new Colonists(15.0));
 		assertEquals(7.360558781266525, freighters.defenceValue());
 
-		ShipGroup megaFreighters = new ShipGroup(mock(Race.class), Fixtures.megaFreighter(), 1, new TechLevels());
+		ShipGroup megaFreighters = new ShipGroup(race, Fixtures.megaFreighter(), 1, new TechLevels());
 		megaFreighters.load(new Colonists(117.85));
 		assertEquals(17.53411466425152, megaFreighters.defenceValue());
 	}
 
 	@Test
 	void test_ship_group_defense_without_cargo() {
-		ShipGroup drones = new ShipGroup(mock(Race.class), Fixtures.drone(), 1, new TechLevels());
+		ShipGroup drones = new ShipGroup(race, Fixtures.drone(), 1, new TechLevels());
 		assertEquals(0.0, drones.defenceValue());
 
-		ShipGroup fighters = new ShipGroup(mock(Race.class), Fixtures.fighter(), 1, new TechLevels());
+		ShipGroup fighters = new ShipGroup(race, Fixtures.fighter(), 1, new TechLevels());
 		assertEquals(2.315487315476478, fighters.defenceValue());
 
-		ShipGroup battleships = new ShipGroup(mock(Race.class), Fixtures.battleship(), 1, new TechLevels());
+		ShipGroup battleships = new ShipGroup(race, Fixtures.battleship(), 1, new TechLevels());
 		assertEquals(10.710927201314712, battleships.defenceValue());
 	}
 
 	@Test
 	void test_ship_group_offence() {
-		ShipGroup drones = new ShipGroup(mock(Race.class), Fixtures.drone(), 1, new TechLevels());
+		ShipGroup drones = new ShipGroup(race, Fixtures.drone(), 1, new TechLevels());
 		assertEquals(0.0, drones.attackValue());
 
-		ShipGroup fighters = new ShipGroup(mock(Race.class), Fixtures.fighter(), 1, new TechLevels());
+		ShipGroup fighters = new ShipGroup(race, Fixtures.fighter(), 1, new TechLevels());
 		assertEquals(1.2, fighters.attackValue());
 
-		ShipGroup battleships = new ShipGroup(mock(Race.class), Fixtures.battleship(), 1, new TechLevels());
+		ShipGroup battleships = new ShipGroup(race, Fixtures.battleship(), 1, new TechLevels());
 		assertEquals(25.0, battleships.attackValue());
 	}
 

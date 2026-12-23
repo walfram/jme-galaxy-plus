@@ -1,6 +1,5 @@
 package galaxy;
 
-import galaxy.context.GameContext;
 import galaxy.cargo.Colonists;
 import galaxy.planet.Coordinates;
 import galaxy.planet.Resources;
@@ -9,8 +8,6 @@ import galaxy.production.PopulationGrowProduction;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static org.mockito.Mockito.mock;
 
 public class GameMathTest {
 
@@ -40,8 +37,7 @@ public class GameMathTest {
 
 	@Test
 	void test_planet_population_growth() {
-		GameContext context = mock(GameContext.class);
-		Race race = mock(Race.class);
+		Race race = new Race("test");
 
 		for (double size : sizes) {
 			Planet planet = new Planet(new Coordinates(0, 0), new Size(size), new Resources(10.0));
@@ -54,7 +50,7 @@ public class GameMathTest {
 
 			while (planet.population().value() < size) {
 				logger.info("size = {}, turn = {}, population = {}", size, turns, planet.population().value());
-				production.produce(context);
+				production.produce();
 				turns++;
 			}
 

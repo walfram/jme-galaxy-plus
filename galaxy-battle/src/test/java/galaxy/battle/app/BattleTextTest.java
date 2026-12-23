@@ -96,17 +96,19 @@ class BattleTextTest {
 
 	@Test
 	void bundled_config_runs_a_whole_battle() {
-		BattleSimulation simulation = new BattleSimulation(BattleConfig.fromArgs());
-		List<String> lines = simulation.lines();
+		BattleConfig config = BattleConfig.fromArgs();
+		BattleReport battle = new BattleSimulation(config).fight();
+		List<String> lines = new BattleText(config, battle).lines();
 
-		assertTrue(simulation.report().fought());
+		assertTrue(battle.fought());
 		assertEquals("Seed: 1337", lines.getFirst());
 		assertTrue(lines.contains("Battle statistics"));
 		assertTrue(lines.contains("Battle at Unidentified_Planet"));
 		assertTrue(lines.contains("Yellow Groups"));
 		assertTrue(lines.contains("Battle Protocol (HITS)"));
-		assertEquals(simulation.report(), new BattleSimulation(BattleConfig.fromArgs()).report(), "same config, same battle");
-		assertEquals(simulation.report(), BattleReportJson.read(BattleReportJson.write(simulation.report())));
+		assertEquals(battle, new BattleSimulation(BattleConfig.fromArgs()).fight(), "same config, same battle");
+		BattleReportJson json = new BattleReportJson();
+		assertEquals(battle, json.read(json.write(battle)));
 	}
 
 	private static Shot shot(int target, ShotResult result) {
