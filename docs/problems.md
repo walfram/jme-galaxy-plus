@@ -22,8 +22,8 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 
 Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at least 30 apart, daughter worlds 5 to 10 from their homeworld, and the distances per planet type in [ClassicPlanetDistribution](../map-generator/src/main/java/generator/classic/ClassicPlanetDistribution.java). OpenGS reads these from settings, and its copy has no values for them. An older copy had a `mapgen.properties` that only set `Planets.Distance.Min=20`, which would rule out such daughter worlds. As in OpenGS, a new planet keeps its own type's distance from every planet already placed.
 
-- [ ] **Planet IDs differ for the same seed** (from reading). `PlanetId` is a random UUID, so the same seed gives the same map with different IDs.
-- [ ] **Fewer than 3 planets per race still creates 3** (from reading). [ClassicGeneratedPlanets](../map-generator/src/main/java/generator/classic/ClassicGeneratedPlanets.java) doesn't check its arguments.
+- [x] **Planet IDs differ for the same seed** (from reading). `PlanetId` is a random UUID, so the same seed gives the same map with different IDs. **Done:** planets are numbered from 1, as in OpenGS, in a random order that depends only on the seed (`PlanetNumbers`).
+- [x] **Fewer than 3 planets per race still creates 3** (from reading). [ClassicGeneratedPlanets](../map-generator/src/main/java/generator/classic/ClassicGeneratedPlanets.java) doesn't check its arguments. **Done:** fewer than 3 planets per race, or no races, is now an `IllegalArgumentException`.
 
 ### Ships, tech and cargo
 
@@ -69,7 +69,6 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **No tech levels** (from reading). Every ship has level 1 in all four techs. A setting such as `race.<name>.tech` is needed.
 - [ ] **The output is very long** (confirmed). The bundled config prints about 7,700 lines, mostly the group tables (256 groups per `system` fleet). Options: a short mode with groups added up per ship type, or writing the text report to a file.
 - [ ] **The app's `logback.xml` is in the library's jar** (from reading). `galaxy-battle/src/main/resources/logback.xml` sets up logging for the app, but every module that depends on `galaxy-battle`, such as a future jME replay, gets it too, and Logback uses whichever `logback.xml` it finds first. Moving the app to its own small module would fix this.
-- [x] **`BattleConfig` copies `MapConfig`** (from reading). Both load a bundled properties file and lay the user's file over it. **Done:** Both now use `Settings`, in the `common` package of `galaxy-core`.
 
 ## Missing pieces
 
@@ -109,19 +108,6 @@ The others are for background and explanations:
 - [OpenGS project page](https://sourceforge.net/projects/opengs/)
 - [GalaxyNG manual](https://galaxyng.sourceforge.net/manual.php.html)
 - [Учебник Галаксианина (Galaxy player's textbook)](http://www.uplanet.eu/elric/uchebnik/strategy.html), in Russian. **Some of its formulas are for other Galaxy versions**, so check them against OpenGS before using them. The site menu leads to the rules of several Galaxy versions and the differences between servers. Other useful pages under the same path: [`formula.html`](http://www.uplanet.eu/elric/uchebnik/formula.html) (main formulas), `planets.html` (capturing and developing planets), `tehi.html` (technologies), `flotostroenie.html` (fleet building) and `sovety.html` (tips and undocumented features).
-
-## Better organization
-
-- [x] **Move `Deferred` to a common sub-project.** It delays expensive calculations until they are needed, so it is useful beyond `map-generator`. `jme-shared` isn't suitable, because it pulls in the UI libraries. **Done:** It is in the `common` package of `galaxy-core`, which every module that needs it already uses.
-- [x] **Put game constants in one place.** 5000, 20, 8 and 1.08 are scattered through the code. **Done:** They are in `GalaxyConstants`, named as in OpenGS where it has them.
-- [x] **Mock less in tests.** `StartProductionTest` uses fake planets, so it can't notice missing ownership checks. **Done:** The `galaxy-core` tests use real planets, races and contexts. The missing check itself is still open, see `StartProduction` above.
-- [x] **Make `Cargo.add()` keep its promise.** `Cargo.add()` accepts any `Cargo`, but throws for a different kind. **Done:** It is now `combinedWith()`, which returns an empty `Optional` for a different kind.
-- [x] **Give productions only what they need.** Every `Production` receives the whole `GameContext`, but only `ShipGroupBuildProduction` uses it, and only for ship groups. **Done:** `produce()` takes nothing; `ShipGroupBuildProduction` is created with the ship groups.
-- [x] **Decide what `GameContext` hides.** It is an interface, but returns the concrete classes `Races`, `Planets`, `ShipGroups` and `Productions`. **Done:** Nothing: it is now a record, see [code-design.md](code-design.md).
-- [x] **Pass the planet distribution in.** `ClassicGeneratedPlanets` always creates its own `ClassicPlanetDistribution`. **Done:** It is a constructor argument, with the classic one as the default.
-- [x] **Don't fight a battle in a constructor.** The `BattleSimulation` constructor generates the fleets and fights the whole battle. **Done:** `BattleSimulation.fight()` does it, and `BattleText` prints the report.
-- [x] **Stop passing `null` in the configs.** `BattleConfig` and `MapConfig` call `load(null)` when there is no custom file, and `BattleConfig` keeps a `null` report file. Both break the "no null" rule in [code-design.md](code-design.md). **Done:** `load()` reads the defaults alone, and the report file is an `Optional`.
-- [x] **Replace static methods with objects.** `BattleReportJson` has only static methods, and so has `FleetKinds`. Smaller static helpers are left in `galaxy-core` (`Planet`, `Productions`, `Races`, `ShipTypes`), `galaxy-battle` (`BattleConfig`, `BattleGroupTables`, `BattleProtocol`, `BattleStatistics`, `WeightedShipGroup`), `map-generator` (`AsciiMap`, `ClassicGeneratedPlanets`, `HexRegion`, `PlanetKind`) and `jme-shared` (`FlatShadedMesh`). Named factories such as `MapConfig.load()` are fine. **Done:** Only named factories and `main` are left.
 
 ## Suggested order of work
 

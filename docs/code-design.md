@@ -4,7 +4,7 @@ How the design rules apply in the active modules: `galaxy-core`, `galaxy-battle`
 
 The rules in short: SOLID, composition first, immutable objects where possible, no getters or setters, no `null`, no static methods. The general rules are in the maintainer's personal `~/.claude/CLAUDE.md`, which is not in this repository. This file holds examples from the code and what is specific to this project.
 
-Places that don't follow the rules yet are listed in [problems.md](problems.md), under "Better organization"; open design questions are there under "Decisions to make".
+Open design questions are listed in [problems.md](problems.md), under "Decisions to make". If you find code that doesn't follow the rules, add it there too.
 
 ## Good examples
 

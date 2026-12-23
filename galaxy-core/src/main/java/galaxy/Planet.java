@@ -50,7 +50,7 @@ public final class Planet {
 		this.owner = owner;
 	}
 
-	private Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry) {
+	public Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry) {
 		this(
 				planetId,
 				coordinates,

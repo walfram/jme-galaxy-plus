@@ -2,11 +2,13 @@ package generator.classic;
 
 import galaxy.Planet;
 import galaxy.planet.Coordinates;
+import galaxy.planet.PlanetId;
 import generator.GeneratedPlanets;
 import org.junit.jupiter.api.Test;
 import random.Distribution;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -58,6 +60,46 @@ public class ClassicGalaxyGeneratorTest {
 	void should_generate_same_map_for_same_seed() {
 		assertEquals(coordinates(generatedPlanets), coordinates(new ClassicGeneratedPlanets(raceCount, planetRatio, seed)));
 		assertNotEquals(coordinates(generatedPlanets), coordinates(new ClassicGeneratedPlanets(raceCount, planetRatio, seed + 1)));
+	}
+
+	@Test
+	void should_give_planets_same_ids_for_same_seed() {
+		assertEquals(ids(generatedPlanets), ids(new ClassicGeneratedPlanets(raceCount, planetRatio, seed)));
+		assertNotEquals(ids(generatedPlanets), ids(new ClassicGeneratedPlanets(raceCount, planetRatio, seed + 1)));
+	}
+
+	@Test
+	void should_number_planets_from_one_in_random_order() {
+		List<PlanetId> inOrder = IntStream.rangeClosed(1, raceCount * planetRatio)
+				.mapToObj(number -> new PlanetId(String.valueOf(number)))
+				.toList();
+		List<PlanetId> ids = ids(generatedPlanets);
+
+		assertNotEquals(inOrder, ids);
+		assertEquals(inOrder.size(), ids.size());
+		assertTrue(ids.containsAll(inOrder));
+	}
+
+	@Test
+	void should_generate_only_home_planets_for_smallest_ratio() {
+		GeneratedPlanets smallest = new ClassicGeneratedPlanets(1, 3, seed);
+
+		assertEquals(3, smallest.allPlanets().size());
+		assertEquals(List.of(smallest.allPlanets()), smallest.homeworlds());
+	}
+
+	@Test
+	void should_reject_too_few_planets_per_race() {
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+				() -> new ClassicGeneratedPlanets(raceCount, 2, seed));
+		assertTrue(e.getMessage().contains("planetRatio"));
+	}
+
+	@Test
+	void should_reject_map_without_races() {
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+				() -> new ClassicGeneratedPlanets(0, planetRatio, seed));
+		assertTrue(e.getMessage().contains("raceCount"));
 	}
 
 	@Test
@@ -126,6 +168,10 @@ public class ClassicGalaxyGeneratorTest {
 
 	private static double distance(Planet a, Planet b) {
 		return Math.hypot(a.coordinates().x() - b.coordinates().x(), a.coordinates().y() - b.coordinates().y());
+	}
+
+	private static List<PlanetId> ids(GeneratedPlanets generated) {
+		return generated.allPlanets().stream().map(Planet::planetId).toList();
 	}
 
 	private static List<Coordinates> coordinates(GeneratedPlanets generated) {
