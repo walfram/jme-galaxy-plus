@@ -65,7 +65,7 @@ Order letters (`Order.Command.*`): `A` peace, `B` break group or fleet, `C` defe
 | `server/actions/` | 6 / 540 | Scheduled actions: create game, send invitations, statistics |
 | `report/` | 29 / 2,560 | Turn report sections, one class per section letter in `Report.Parameter.*` |
 | `mapgen/` | 17 / 1,650 | Map generators: standard, spiral, cluster, fractal, symmetric, team, Milky Way and others. `AbstractMapGenerator` and `PlanetType` read `mapgen.properties` |
-| `util/` | 22 / 2,700 | Scheduling and holidays, blacklist, planet name generators, XML and Base64 helpers |
+| `util/` | 29 / 3,170 | Scheduling and holidays, blacklist, planet name generators, XML and Base64 helpers |
 | `extra/` | 4 / 230 | Optional rules: hyperbombs, nonlinear experience |
 
 ## Where to find each rule
@@ -84,9 +84,10 @@ These are the places to check before implementing or changing a rule in `jme-gal
 | Upgrade cost | `ShipType.costToUpgrade()`; orders `UpgradeShips*`; `EndUpgradePhase` |
 | Production order: steps 1 to 6 on every owned planet, then effort reset and tech caps per species | `server/phase/ProducePhase.java` |
 | Capital, materials, ships, tech | `objects/production/CAP_Production`, `MAT_Production`, `Ship_Production`, `Technology_Production` and its subclasses |
-| Population growth: `pop · PIP / 100`, PIP 8 by default | `AbstractProduction.production6()` |
+| Population growth: `pop · PIP / 100`, PIP 8 by default. `pop` counts only up to the planet's size (`Planet.getPopulation()`), so colonists above it don't add to growth | `AbstractProduction.production6()` |
 | Research | `LinearResearch.research()` (level + effort), `Science_Production` for mixed research |
-| Combat values: offence `log(weaponsTech · weapons)`, defence `log(shieldsTech · shields · (30/mass)^(1/3))` | `objects/battle/BattleGroup.java` |
+| Combat values, as logarithms with base 4: offence `log(weaponsTech · weapons)`, defence `log(shieldsTech · shields · (30/mass)^(1/3))` | `objects/battle/BattleGroup.java` |
+| Hit chance, with `excess = offence - defence`: at -1 or less a shot never destroys its target, at 1 or more it always does, and in between the chance is `(excess + 1) / 2` | `BattleGroup.fire()` |
 | Rounds, targets, stalemate | `objects/battle/StandartBattleGenerator.java` (`generate()`, `seekTarget()`) |
 | Bombing and capture | `objects/bombing/DGBombingGenerator.java`, `objects/battle/Capture.java` |
 | Diplomacy | `Race.atWar()`, `getDiplomacyState()`; orders `Set*DiplomacyState` |
@@ -95,11 +96,10 @@ These are the places to check before implementing or changing a rule in `jme-gal
 
 ## State of the local copy
 
-This section describes the copy on this machine as of 2026-12-21. It differs from the copy the first version of this document was written from.
+As of 2026-12-21, the copy on this machine is a clean checkout:
 
-- **It is a clean checkout.** There are no build outputs (`classes/`, `out/`, `dist/`), no `libs/` with the mail jars, no `ini/` or `archive/`, and no `build.sh`, `run.sh`, `mapgen.sh` or `mapgen.properties`. The older copy had about 22 files changed to use `jakarta.mail` and build with JDK 21. Those changes were not carried over.
-- **It still uses `javax.mail`** (217 references), so it needs the old JavaMail jar to compile. It won't build as it is.
-- **There are no tests.** The older copy had `src/objects/battle/BattleGroupTest.java`; this one doesn't.
-- **Map generation can't run without settings.** `mapgen.properties` is missing, and nothing in the source supplies planet sizes, resources, counts or distances.
+- **It won't build as it is.** It uses `javax.mail` and needs the old JavaMail jar, which isn't included.
+- **It has no tests.**
+- **Map generation can't run.** `mapgen.properties` is missing, and nothing in the source supplies planet sizes, resources, counts or distances.
 
 None of this matters for reading the rules, which is what `jme-galaxy-plus` uses the code for.

@@ -21,6 +21,25 @@ The project is currently a **game-rules library with tests, not a playable game*
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships.
 
+### How `galaxy-battle` fits together
+
+- **`BattleGenerator`** fights one battle from the fleets and a seed, and returns a `BattleReport`. It doesn't change the fleets; `Survivors` works out what is left of them. The same fleets and seed always give the same battle.
+- **`BattleReport`** is plain data: the races, each group before and after, and every shot in order. It can be saved as JSON and loaded again with `BattleReportJson`.
+
+A battle follows OpenGS's `StandartBattleGenerator`:
+
+- **Who fights:** an armed race fires on the races it is at war with, and on armed races at war with it. A race with no enemies that is nobody's enemy only watches, as a witness.
+- **Start:** a battle takes place only if at least one race can hurt an enemy. Otherwise the report has 0 rounds.
+- **Rounds:** each armed ship fires once per round, in random order with all races mixed. It fires all its guns, each at a random enemy ship, including ships it can't hurt. A destroyed ship is out at once.
+- **End:** a ship that can't hurt any remaining enemy stops firing for good. The battle ends when no ship is left to fire, by a win or a stalemate.
+
+The report is also meant for a future 3D replay, so keep these when changing it:
+
+- **It holds every shot.** Filtering by protocol level and merging identical lines happen only when printing.
+- **Shots refer to groups, not ship types,** because two groups of one type can differ in tech or cargo. Ships within a group aren't tracked one by one; a replay picks which one fires or explodes.
+- **A volley is one ship firing all its guns,** and names its round, so a replay can animate and pace the battle.
+- **The replay belongs in its own module** that depends on `galaxy-battle`, never the other way round.
+
 ## Build and test
 
 You need JDK 21. With `JAVA_HOME` pointing to it:
@@ -93,7 +112,7 @@ To add a fleet kind, implement `galaxy.battle.fleet.FleetKind` and list it in `F
 
 ## Other folders
 
-- **`docs/`**: the [problem list](docs/problems.md), the [code design rules](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), and design notes on [orders and phases](docs/context.md), [production](docs/production.md), [ship groups](docs/ship-group.md), [ship types](docs/ship-type.md) and [combat](docs/combat.md).
+- **`docs/`**: the [problem list](docs/problems.md), the [code design rules](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), and example [ship types](docs/ship-type.md).
 - **`examples/`**: a sample config and a sample galaxy in JSON.
 - **`v01/` to `v05/`**: archived earlier designs, not part of the build.
 
