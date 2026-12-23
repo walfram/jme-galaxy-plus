@@ -36,13 +36,9 @@ public final class StandardTurn implements Phase {
 	}
 
 	@Override
-	public GameContext execute(GameContext context) {
-		GameContext processed = context;
-
+	public void execute(GameContext context) {
 		for (Phase phase : phases) {
-			processed = phase.execute(context);
+			phase.execute(context);
 		}
-
-		return processed;
 	}
 }

@@ -5,7 +5,6 @@ import galaxy.Phase;
 
 public final class BombingPhase implements Phase {
 	@Override
-	public GameContext execute(GameContext context) {
-		return context;
+	public void execute(GameContext context) {
 	}
 }
