@@ -93,7 +93,7 @@ To add a fleet kind, implement `galaxy.battle.fleet.FleetKind` and list it in `F
 
 ## Other folders
 
-- **`docs/`**: the [problem list](docs/problems.md), an [overview of the OpenGS code](docs/opengs-overview.md), and design notes on [orders and phases](docs/context.md), [production](docs/production.md), [ship groups](docs/ship-group.md), [ship types](docs/ship-type.md) and [combat](docs/combat.md).
+- **`docs/`**: the [problem list](docs/problems.md), the [code design rules](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), and design notes on [orders and phases](docs/context.md), [production](docs/production.md), [ship groups](docs/ship-group.md), [ship types](docs/ship-type.md) and [combat](docs/combat.md).
 - **`examples/`**: a sample config and a sample galaxy in JSON.
 - **`v01/` to `v05/`**: archived earlier designs, not part of the build.
 

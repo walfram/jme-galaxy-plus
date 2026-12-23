@@ -114,6 +114,8 @@ Added from the notes in this folder, after checking them against the code:
 
 - [ ] **Is an upgrade an order or a production?** The notes lean towards a production that takes the planet's whole turn. In OpenGS it is an order that uses part of the planet's effort, and the rest still goes to production. If it becomes a production, the `InUpgrade` state may not be needed.
 - [ ] **When does a gifted ship group change owner?** The notes have a transfer state that returns to orbit. In OpenGS ownership changes at once, and only groups already launched get the transfer state, which then returns to launched.
+- [ ] **Does a turn change the game state or return a new one?** `Phase.execute()` returns a new `GameContext`, but orders and productions change the existing one. Suggestion: `void execute(GameContext)`, which also settles the `StandardTurn` bug above. Small values such as `TechLevels` and `Materials` are already immutable.
+- [ ] **Should domain classes parse JSON themselves?** `Planet`, `Race`, `ShipType` and others have a constructor taking a `JsonNode`. It is short and convenient, but ties the rules to Jackson. `JsonShipGroups` keeps parsing separate. Suggestion: put loading and saving in one package.
 
 Already settled by the code (open questions in [todo.md](todo.md)): ship types and tech levels belong to the race; planets and ship groups belong to the context.
 
@@ -139,13 +141,17 @@ The others are for background and explanations:
 
 ## Better organization
 
-- [ ] **Choose one state style.** `Phase` returns a new context, but everything inside changes in place. Suggestion: `void execute(GameContext)`, with small values such as `TechLevels` and `Materials` made immutable.
-- [ ] **Move JSON out of the model.** `Planet`, `Race` and `ShipType` parse themselves. Put loading and saving in one package.
 - [x] **Simplify small wrappers.** `MaxOffence`, `MinDefence` and `Cached` could be methods or fields. They were removed when battles were rewritten.
 - [ ] **Move `Deferred` to a common sub-project.** It delays expensive calculations until they are needed, so it is useful beyond `map-generator`. `shared` isn't suitable, because it pulls in the UI libraries.
 - [ ] **Put game constants in one place.** 5000, 20, 8 and 1.08 are scattered through the code.
 - [ ] **Remove `v01`–`v05` from the working tree.** They hold about 520 of the 680 Java files. Tag the commit first, so the old UI code is easy to find.
 - [ ] **Mock less in tests.** `StartProductionTest` uses fake planets, so it can't notice missing ownership checks.
+- [ ] **Make `Cargo.add()` keep its promise.** `Cargo.add()` accepts any `Cargo`, but throws for a different kind.
+- [ ] **Give productions only what they need.** Every `Production` receives the whole `GameContext`, but only `ShipGroupBuildProduction` uses it, and only for ship groups.
+- [ ] **Decide what `GameContext` hides.** It is an interface, but returns the concrete classes `Races`, `Planets`, `ShipGroups` and `Productions`.
+- [ ] **Pass the planet distribution in.** `ClassicGeneratedPlanets` always creates its own `ClassicPlanetDistribution`.
+- [ ] **Don't fight a battle in a constructor.** The `BattleSimulation` constructor generates the fleets and fights the whole battle.
+- [ ] **Replace static methods with objects.** `BattleReportJson` has only static methods, and so has `FleetKinds`. Smaller static helpers are left in `galaxy-core` (`Planet`, `Productions`, `Races`, `ShipTypes`), `galaxy-battle` (`BattleConfig`, `BattleGroupTables`, `BattleProtocol`, `BattleStatistics`, `WeightedShipGroup`), `map-generator` (`AsciiMap`, `ClassicGeneratedPlanets`, `HexRegion`, `PlanetKind`) and `shared` (`FlatShadedMesh`). Named factories such as `MapConfig.load()` are fine.
 
 ## Suggested order of work
 

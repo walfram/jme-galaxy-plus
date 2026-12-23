@@ -17,6 +17,7 @@ Java 21 reimplementation of the turn-based game Galaxy Plus. See [README.md](REA
 - Active modules: `galaxy-core`, `galaxy-battle`, `map-generator`, `hex-grid`, `shared`.
 - `v01/` to `v05/` are archives. Read them for reference, but don't change them.
 - Keep the rules free of UI code: `galaxy-core` and `galaxy-battle` must not depend on `shared`.
+- Follow [docs/code-design.md](docs/code-design.md) when writing or changing code: SOLID, composition first, no getters or setters, no `null`, no static methods.
 
 ## Problem list
 
