@@ -35,6 +35,10 @@ public final class ResearchScienceProduction implements Production {
 		return race.sciences().contains(science);
 	}
 
+	public boolean researches(Science other) {
+		return science.equals(other);
+	}
+
 	@Override
 	public Materials cancel() {
 		return new Materials();

@@ -57,6 +57,17 @@ public final class Sciences {
 		sciences.put(science.name(), science);
 	}
 
+	/**
+	 * @throws IllegalArgumentException if exactly this one isn't defined
+	 */
+	public void remove(Science science) {
+		if (!contains(science)) {
+			throw new IllegalArgumentException("Unknown science %s".formatted(science.name()));
+		}
+
+		sciences.remove(science.name());
+	}
+
 	public void serializeTo(ObjectNode target) {
 		sciences.values().forEach(science -> science.serializeTo(target.putObject(science.name())));
 	}

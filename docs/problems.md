@@ -25,7 +25,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - [x] **`StartProduction` doesn't check the ship type** (from reading). A ship type or science the race hasn't defined is now refused, as in OpenGS.
 - [x] **`DefineShipType` replaces a ship type of the same name** (from reading). A name already in use is now refused, as in OpenGS.
 - [x] **`DefineScience` replaces a science of the same name** (from reading). A name already in use is now refused, as in OpenGS.
-- [ ] **Sciences and ship types can't be removed** (from reading). OpenGS removes a science that no planet is researching, and a ship type that has no ships and isn't being built. Ours has no orders for that, so a wrong design can't be corrected under the same name.
+- [x] **Sciences and ship types can't be removed** (from reading). `RemoveScience` refuses while a planet of the race is researching it, and `RemoveShipType` while the race has such ships or is building them, as in OpenGS.
 
 ### Battles
 

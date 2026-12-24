@@ -3,8 +3,10 @@ package galaxy.context;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import galaxy.GalaxyMap;
 import galaxy.Planet;
+import galaxy.Race;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
+import galaxy.ship.ShipType;
 import galaxy.state.*;
 
 import java.util.*;
@@ -138,6 +140,14 @@ public final class ShipGroups {
 				.filter(type::isInstance)
 				.map(type::cast)
 				.toList();
+	}
+
+	/**
+	 * Whether the race has ships of this type, wherever they are.
+	 */
+	public boolean contains(Race owner, ShipType type) {
+		return states.keySet().stream()
+				.anyMatch(group -> group.owner().equals(owner) && group.type().equals(type));
 	}
 
 	public int size() {

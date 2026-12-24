@@ -65,6 +65,17 @@ public final class ShipTypes {
 		shipTypes.put(shipType.name(), shipType);
 	}
 
+	/**
+	 * @throws IllegalArgumentException if exactly this one isn't defined
+	 */
+	public void remove(ShipType shipType) {
+		if (!contains(shipType)) {
+			throw new IllegalArgumentException("Unknown ship type %s".formatted(shipType.name()));
+		}
+
+		shipTypes.remove(shipType.name());
+	}
+
 	public void serializeTo(ObjectNode target) {
 		shipTypes.values().forEach(shipType -> shipType.serializeTo(target.putObject(shipType.name())));
 	}

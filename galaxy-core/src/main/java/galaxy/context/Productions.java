@@ -5,12 +5,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
+import galaxy.Science;
 import galaxy.cargo.Materials;
+import galaxy.production.ResearchScienceProduction;
+import galaxy.production.ShipGroupBuildProduction;
+import galaxy.ship.ShipType;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public final class Productions {
 
@@ -50,6 +55,22 @@ public final class Productions {
 			planet.unloadMaterials(prevMaterials);
 		}
 		productions.put(planet, production);
+	}
+
+	public boolean isBuilding(Race race, ShipType shipType) {
+		return ownedBy(race).anyMatch(production ->
+				production instanceof ShipGroupBuildProduction build && build.builds(shipType));
+	}
+
+	public boolean isResearching(Race race, Science science) {
+		return ownedBy(race).anyMatch(production ->
+				production instanceof ResearchScienceProduction research && research.researches(science));
+	}
+
+	private Stream<Production> ownedBy(Race race) {
+		return productions.entrySet().stream()
+				.filter(entry -> entry.getKey().owner().filter(race::equals).isPresent())
+				.map(Map.Entry::getValue);
 	}
 
 	/**
