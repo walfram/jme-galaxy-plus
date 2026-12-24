@@ -7,6 +7,7 @@ import galaxy.ship.ShipGroup;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ShipGroupsTest {
@@ -42,6 +43,26 @@ public class ShipGroupsTest {
 
 		assertTrue(groups.orbiting().isEmpty());
 		assertEquals(1, groups.upgrading().size());
+		assertEquals(planet, groups.stationedAt(group).orElseThrow());
+		assertTrue(groups.findPlanet(group).isEmpty());
+
+		groups.upgrade(group);
+		assertEquals(1, groups.upgrading().size());
+
+		groups.completeUpgrade(group);
+		assertTrue(groups.upgrading().isEmpty());
+		assertEquals(planet, groups.findPlanet(group).orElseThrow());
+	}
+
+	@Test
+	void should_not_upgrade_a_launched_group() {
+		ShipGroups groups = new ShipGroups();
+		ShipGroup group = new ShipGroup(new Race("test"), Fixtures.drone());
+		groups.orbit(group, Fixtures.emptyPlanet());
+		groups.launch(group, Fixtures.emptyPlanet());
+
+		assertTrue(groups.stationedAt(group).isEmpty());
+		assertThrows(IllegalStateException.class, () -> groups.upgrade(group));
 	}
 
 	@Test

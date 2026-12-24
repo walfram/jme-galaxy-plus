@@ -11,4 +11,15 @@ public interface ShipComponent {
 		return mass() > 0.0 ? available.rounded() : new TechLevel(0.0);
 	}
 
+	/**
+	 * How much of this component's mass has to be rebuilt to raise it to the new level: the bigger the
+	 * step, the closer to all of it. Nothing if the new level isn't higher.
+	 */
+	default double upgradeMass(TechLevel current, TechLevel target) {
+		if (mass() <= 0.0 || target.value() <= current.value()) {
+			return 0.0;
+		}
+		return mass() * (target.value() - current.value()) / target.value();
+	}
+
 }

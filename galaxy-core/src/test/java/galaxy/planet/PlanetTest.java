@@ -281,6 +281,39 @@ public class PlanetTest {
 		assertEquals(Optional.empty(), planet.owner());
 	}
 
+	@Test
+	void should_spend_effort_until_none_is_left() {
+		Planet planet = settled(1000.0, 1000.0, 1000.0);
+
+		planet.spend(300.0);
+		assertEquals(700.0, planet.effort().value());
+
+		planet.spend(900.0);
+		assertEquals(0.0, planet.effort().value());
+
+		planet.restoreEffort();
+		assertEquals(1000.0, planet.effort().value());
+	}
+
+	@Test
+	void should_make_goods_only_with_the_effort_left() {
+		Planet planet = settled(1000.0, 1000.0, 1000.0);
+		planet.unloadMaterials(new Materials(1000.0));
+		planet.spend(600.0);
+
+		assertEquals(40.0, planet.manufacture(10.0));
+	}
+
+	@Test
+	void should_have_no_effort_if_bombs_destroy_more_than_was_left() {
+		Planet planet = settled(1000.0, 1000.0, 1000.0);
+		planet.spend(600.0);
+
+		planet.bomb(500.0);
+
+		assertEquals(0.0, planet.effort().value());
+	}
+
 	private Planet settled(double size, double population, double industry) {
 		Planet planet = new Planet(new Coordinates(1, 2), new Size(size), new Resources(10.0), new PopulationOf(population), new IndustryOf(industry));
 		planet.changeOwner(new Race("test"));

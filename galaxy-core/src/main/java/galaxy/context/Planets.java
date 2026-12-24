@@ -54,6 +54,13 @@ public final class Planets {
 				.forEach(Planet::growPopulation);
 	}
 
+	/**
+	 * All planets have their full effort for the next turn, even those nobody lives on now.
+	 */
+	public void restoreEffort() {
+		planets.values().forEach(Planet::restoreEffort);
+	}
+
 	public Planet findById(PlanetId planetId) {
 		return Optional.ofNullable(planets.get(planetId))
 				.orElseThrow(() -> new IllegalArgumentException("Unknown planet %s".formatted(planetId.value())));

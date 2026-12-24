@@ -15,9 +15,12 @@ import galaxy.battle.report.BattleReport;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
+import galaxy.order.UpgradeShipGroup;
 import galaxy.phase.StandardTurn;
 import galaxy.production.ResearchScienceProduction;
 import galaxy.production.ShipGroupBuildProduction;
+import galaxy.ship.ShipGroup;
+import galaxy.upgrade.HighestLevels;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -161,6 +164,32 @@ class SavedGameTest {
 
 		assertTrue(unfinished > 0.0);
 		assertEquals(unfinished, loaded.cancel().quantity());
+	}
+
+	@Test
+	void should_keep_an_upgrade_and_the_effort_it_cost() throws IOException {
+		terran.shipTypes().add(Fixtures.drone());
+		terran.research(Tech.ENGINES, 1.0);
+		ShipGroup drones = new ShipGroup(terran, Fixtures.drone(), 100);
+		ShipGroups shipGroups = new ShipGroups();
+		shipGroups.orbit(drones, planet);
+		GameContext game = new GameContext(new GalaxyMap(100.0), new Races(List.of(terran)), new Planets(List.of(planet)), shipGroups, new Productions());
+		new UpgradeShipGroup(terran, drones, new HighestLevels()).applyTo(game);
+
+		GameContext loaded = new JsonGameContext(saved(game)).parse();
+
+		assertEquals(500.0, loaded.planets().findById(planet.planetId()).effort().value());
+		assertEquals(2.0, loaded.shipGroups().upgrading().getFirst().group().techLevels().engines().value());
+	}
+
+	@Test
+	void should_load_a_game_saved_before_effort_could_be_spent() throws IOException {
+		JsonNode saved = saved(new JsonGameContext(sample).parse());
+		JsonNode old = saved.deepCopy();
+		old.get("entities").get("planets").forEach(json -> ((ObjectNode) json).remove("spentEffort"));
+
+		assertNotEquals(saved, old);
+		assertEquals(saved, saved(new JsonGameContext(old).parse()));
 	}
 
 	private GameContext reloaded(Productions productions) throws IOException {

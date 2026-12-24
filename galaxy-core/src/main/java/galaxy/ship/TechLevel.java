@@ -17,6 +17,18 @@ public record TechLevel(double value) {
 		return new TechLevel(Math.max(value, other.value()));
 	}
 
+	/**
+	 * The level reached when only a share of the effort for the whole upgrade is spent, rounded.
+	 * Raising a level gets cheaper the higher it already is, so half the effort gives less than half the
+	 * levels. Never lower than this level.
+	 */
+	public TechLevel partlyUpgradedTo(TechLevel target, double share) {
+		if (value <= 0.0) {
+			return this;
+		}
+		return max(new TechLevel(1.0 / ((1.0 - share) / value + share / target.value())).rounded());
+	}
+
 	public TechLevel upgradedBy(double delta) {
 		return new TechLevel(value + delta);
 	}

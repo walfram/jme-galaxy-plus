@@ -31,8 +31,8 @@ public final class LoadShipGroup implements Order {
 			throw new IllegalStateException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
 		}
 
-		Planet planet = context.shipGroups().findPlanet(shipGroup)
-				.orElseThrow(() -> new IllegalStateException("Ship group %s is not in orbit".formatted(shipGroup.shipGroupId())));
+		Planet planet = context.shipGroups().stationedAt(shipGroup)
+				.orElseThrow(() -> new IllegalStateException("Ship group %s is not in orbit or in upgrade".formatted(shipGroup.shipGroupId())));
 
 		if (planet.owner().isEmpty()) {
 			throw new IllegalStateException("Planet %s is uninhabited, cannot load ship group".formatted(planet.planetId()));

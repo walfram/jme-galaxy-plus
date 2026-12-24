@@ -24,6 +24,7 @@ public final class Planet {
 	private Materials materials;
 	private String name;
 	private Optional<Race> owner;
+	private double spentEffort;
 
 	public Planet(JsonNode src, Races raceIndex) {
 		this(
@@ -37,11 +38,12 @@ public final class Planet {
 				src.hasNonNull("raceId")
 						? Optional.of(raceIndex.raceById(new RaceId(src)))
 						: Optional.empty(),
-				src.required("name").asText()
+				src.required("name").asText(),
+				src.path("spentEffort").asDouble()
 		);
 	}
 
-	private Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry, Materials materials, Optional<Race> owner, String name) {
+	private Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry, Materials materials, Optional<Race> owner, String name, double spentEffort) {
 		this.planetId = planetId;
 		this.coordinates = coordinates;
 		this.size = size;
@@ -51,6 +53,7 @@ public final class Planet {
 		this.materials = materials;
 		this.name = name;
 		this.owner = owner;
+		this.spentEffort = spentEffort;
 	}
 
 	public Planet(PlanetId planetId, Coordinates coordinates, Size size, Resources resources, Population population, Industry industry) {
@@ -63,7 +66,8 @@ public final class Planet {
 				industry,
 				new Materials(),
 				Optional.empty(),
-				planetId.value()
+				planetId.value(),
+				0.0
 		);
 	}
 
@@ -221,8 +225,25 @@ public final class Planet {
 		return planetId.hashCode();
 	}
 
+	/**
+	 * The effort left for the rest of the turn.
+	 */
 	public Effort effort() {
-		return new Effort(this);
+		return new Effort(this, spentEffort);
+	}
+
+	/**
+	 * Uses up effort of this turn. A planet can't spend more than all it has.
+	 */
+	public void spend(double effort) {
+		spentEffort = Math.min(spentEffort + effort, new Effort(this).value());
+	}
+
+	/**
+	 * The planet has its full effort again, for the next turn.
+	 */
+	public void restoreEffort() {
+		spentEffort = 0.0;
 	}
 
 	public void serializeTo(ObjectNode target) {
@@ -235,5 +256,6 @@ public final class Planet {
 		population.serializeTo(target);
 		industry.serializeTo(target);
 		target.put("materials", materials.quantity());
+		target.put("spentEffort", spentEffort);
 	}
 }

@@ -3,6 +3,7 @@ package galaxy.ship;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
+import galaxy.Tech;
 
 public record ShipType(String name, Engines engines, Weapons weapons, Shields shields, CargoBay cargoBay) {
 
@@ -59,6 +60,33 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 				shields.fitted(available.shields()),
 				cargoBay.fitted(available.cargo())
 		);
+	}
+
+	public ShipComponent component(Tech tech) {
+		return switch (tech) {
+			case ENGINES -> engines;
+			case WEAPONS -> weapons;
+			case SHIELDS -> shields;
+			case CARGO -> cargoBay;
+		};
+	}
+
+	/**
+	 * Whether ships of this type have the component this tech improves.
+	 */
+	public boolean uses(Tech tech) {
+		return component(tech).mass() > 0.0;
+	}
+
+	/**
+	 * Effort to upgrade one ship. Port of OpenGS's {@code ShipType.costToUpgrade}.
+	 */
+	public double upgradeCost(TechLevels current, TechLevels target) {
+		double mass = 0.0;
+		for (Tech tech : Tech.values()) {
+			mass += component(tech).upgradeMass(current.level(tech), target.level(tech));
+		}
+		return mass * GalaxyConstants.SHIP_COST;
 	}
 
 	@Override

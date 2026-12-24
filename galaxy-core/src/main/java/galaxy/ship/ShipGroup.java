@@ -142,6 +142,13 @@ public final class ShipGroup {
 		this.techLevels = techLevels.max(type.fitted(available));
 	}
 
+	/**
+	 * Effort to raise the whole group to the given levels: 0 if none of them is an improvement.
+	 */
+	public double upgradeCost(TechLevels target) {
+		return type.upgradeCost(techLevels, target) * groupSize;
+	}
+
 	public double cargoCapacity() {
 		return groupSize * type.cargoBay().capacity(techLevels.cargo());
 	}

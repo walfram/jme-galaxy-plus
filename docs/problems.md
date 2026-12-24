@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, production, population growth and movement, but half of its phases are still empty. Filling in the missing rules comes next, before any further redesign.
+**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, production, population growth and movement, but 6 of its 13 phases are still empty. Filling in the missing rules comes next, before any further redesign.
 
 ## What is good
 
@@ -26,7 +26,7 @@ Results match OpenGS (confirmed): with the same fleets and seeds, every shot and
 
 - [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
 - [x] **Every group at the planet fights** (confirmed in OpenGS). Fixed: `CombatPhase` lets only groups in orbit fight.
-- [ ] **Groups in upgrade aren't in the battle report** (from reading). They don't fight, but OpenGS lists them as `Out_Battle` (`addGroup(group, inBattle)`), and their owner as a witness. Ours leaves them out. It matters once ship groups can be upgraded.
+- [ ] **Groups in upgrade aren't in the battle report** (from reading). They don't fight, but OpenGS lists them as `Out_Battle` (`addGroup(group, inBattle)`), and their owner as a witness. Ours leaves them out. It matters now that ship groups can be upgraded.
 - [x] **No GUARD relation** (confirmed in OpenGS). Besides war and peace, OpenGS has `GUARD`: peace, except at the race's own planet, where it is at war (`Race.atWar(race, planet)`). Fixed: `Diplomacy.GUARD`, checked by `Race.atWarWith(race, planet)`.
 - [x] **Battles have no planet** (from reading). Fixed: `CombatPhase` adds the planet's owner to the battle, and `PlanetBattle` keeps the planet with its report. The battle simulator still prints `Unidentified_Planet`, because its battles have no planet.
 - [ ] **Capture and containers are missing** (from reading). Besides `Splinters` (see "Decisions to make"), two more optional battle filters of OpenGS (`Battle.CAPTURE` and `Battle.CONTAINERS` in `game.properties`) aren't ported.
@@ -46,13 +46,14 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] 6 of the 12 turn phases are empty; `ShipTransfer`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase`, `BombingPhase` and `ProductionPhase` work.
+- [ ] 6 of the 13 turn phases are empty; `ShipTransfer`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase`, `BombingPhase`, `EndUpgradePhase` and `ProductionPhase` work.
 - [x] Combat isn't connected to `CombatPhase`.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
 - [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn.
 - [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither.
 - [ ] **Only the default bombing rule** (from reading). A game of OpenGS can choose another one with `Galaxy.BombingGenerator`, such as siege, capture, or damage weakened by the owner's shields (`objects/bombing`).
-- [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit; until then there is no way back from `InUpgrade`.
+- [x] **Upgrading ship groups.** Fixed: the `UpgradeShipGroup` order spends the planet's effort, and `EndUpgradePhase` returns the groups to orbit before production. Levels and effort match OpenGS (confirmed): 1.2 million random orders gave the same result as its own `UpgradeShips`.
+- [ ] **Only a whole group can be upgraded** (from reading). OpenGS can upgrade some of its ships, which it first splits off as a new group, or a whole fleet, sharing the effort evenly. The first needs the split order, the second needs fleets.
 - [ ] Orders to split, join, break, gift and unload ship groups, and to name a planet. Joining and breaking up groups need their own transitions in `ShipGroups`.
 - [ ] **Tiny cargo loads are accepted** (from reading). OpenGS refuses an order for less than 0.01 per ship (`LoadShips`); ours has no minimum.
 
@@ -80,6 +81,7 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 ## Differences from OpenGS on purpose
 
 - **Loading cargo the planet has none of** is refused with an error. OpenGS loads nothing and doesn't say so.
+- **The effort of every planet is restored** after production. OpenGS skips planets without an owner, so one that was wiped out keeps the effort it had spent, and its next owner starts with less.
 - **A ship type and a science can have the same name**, or the name of a built-in production. OpenGS refuses this because its orders refer to all of them by name; ours use objects, and a saved game stores the kind of production separately.
 
 ## Map generator distances
@@ -99,9 +101,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat and bombing are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing and upgrading are done. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting, splitting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

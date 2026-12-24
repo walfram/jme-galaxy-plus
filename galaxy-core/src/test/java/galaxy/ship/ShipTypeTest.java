@@ -36,4 +36,12 @@ class ShipTypeTest {
 		assertEquals(4.0, type.mass());
 	}
 
+	@Test
+	void should_cost_only_the_components_that_improve() {
+		ShipType type = new ShipType("gunship", new Engines(4.0), new Weapons(2, 2.0), new Shields(4.0));
+
+		// engines 4 * 1 / 2, weapons 3 * 3 / 4, shields don't improve, and there is no cargo bay
+		assertEquals(42.5, type.upgradeCost(new TechLevels(1.0, 1.0, 2.0, 0.0), new TechLevels(2.0, 4.0, 1.0, 3.0)));
+	}
+
 }

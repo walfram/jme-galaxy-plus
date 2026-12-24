@@ -70,4 +70,11 @@ class TechLevelsTest {
 		assertEquals(new TechLevels(1.23, 1.24, 1.5, 1.0), group.techLevels());
 	}
 
+	@Test
+	void should_upgrade_partly() {
+		TechLevels levels = new TechLevels(1.0, 2.0, 3.0, 0.0);
+
+		// a lower level or a missing component stays as it is
+		assertEquals(new TechLevels(1.33, 2.67, 3.0, 0.0), levels.partlyUpgradedTo(new TechLevels(2.0, 4.0, 1.0, 0.0), 0.5));
+	}
 }

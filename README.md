@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, production, population growth and movement, but the other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth and movement, but the other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -53,6 +53,16 @@ The report is also meant for a future 3D replay, so keep these when changing it:
 - **Damage:** industry becomes materials, then colonists and population die. If nobody survives, the planet is wiped out: only its materials stay, and it has no owner or production.
 
 `GameContext.bombings()` keeps a `Bombing` for each, with the planet's condition before it, until the next turn starts.
+
+### How upgrades work
+
+New ships get the tech levels of their race, and keep them until they are upgraded. The `UpgradeShipGroup` order does that by the rules of OpenGS's `UpgradeShips`:
+
+- **Where:** at a planet of the group's own race, in orbit. The same group can be upgraded again in the same turn.
+- **What:** all techs (`HighestLevels`), one tech (`HighestLevel`), or one tech to a chosen level (`ChosenLevel`), up to the levels of the race.
+- **Cost:** for each ship, 10 effort per unit of mass rebuilt, which is `mass × (new level − old level) / new level` for each component. The planet's production gets the effort that is left.
+- **Too little effort:** the group gets the part of the upgrade the effort pays for.
+- **During the turn:** the new levels count at once, but the group can't fight, bomb or be sent. `EndUpgradePhase` returns it to orbit after bombing, just before production.
 
 ## Build and test
 

@@ -68,9 +68,18 @@ public final class ShipGroups {
 		states.put(group, new Launched(group, state.origin(), state.destination()));
 	}
 
+	/**
+	 * A group already in upgrade stays there, so it can be upgraded several times in a turn.
+	 */
 	public void upgrade(ShipGroup group) {
-		InOrbit state = require(group, InOrbit.class);
-		states.put(group, new InUpgrade(group, state.planet()));
+		Planet planet = stationedAt(group)
+				.orElseThrow(() -> new IllegalStateException("Ship group %s must be in orbit or in upgrade".formatted(group)));
+		states.put(group, new InUpgrade(group, planet));
+	}
+
+	public void completeUpgrade(ShipGroup group) {
+		InUpgrade state = require(group, InUpgrade.class);
+		states.put(group, new InOrbit(group, state.planet()));
 	}
 
 	/**
@@ -97,6 +106,17 @@ public final class ShipGroups {
 				.filter(InOrbit.class::isInstance)
 				.map(InOrbit.class::cast)
 				.map(InOrbit::planet);
+	}
+
+	/**
+	 * The planet whose services the group can use: the one it orbits or is being upgraded at.
+	 */
+	public Optional<Planet> stationedAt(ShipGroup shipGroup) {
+		return findPlanet(shipGroup)
+				.or(() -> upgrading().stream()
+						.filter(state -> state.group().equals(shipGroup))
+						.map(InUpgrade::planet)
+						.findFirst());
 	}
 
 	public List<ShipGroup> atPlanet(Planet planet) {

@@ -33,6 +33,7 @@ public final class StandardTurn implements Phase {
 						new JoinShipGroups(),
 						new CombatPhase(random),
 						new BombingPhase(),
+						new EndUpgradePhase(),
 						new ProductionPhase(),
 						new UnloadPhase(),
 						new JoinShipGroups(),
