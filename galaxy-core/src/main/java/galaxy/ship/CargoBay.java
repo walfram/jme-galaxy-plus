@@ -1,12 +1,13 @@
 package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 
 public record CargoBay(double size) implements ShipComponent {
 
 	public CargoBay(JsonNode src) {
-		this(src.asDouble());
+		this(src.required("cargo").asDouble());
 	}
 
 	public CargoBay() {
@@ -30,4 +31,7 @@ public record CargoBay(double size) implements ShipComponent {
 		return Math.rint(techLevel.value() * capacity() * 100.0) / 100.0;
 	}
 
+	public void serializeTo(ObjectNode target) {
+		target.put("cargo", size);
+	}
 }

@@ -1,9 +1,11 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.Race;
 import galaxy.race.RaceId;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,11 +22,15 @@ public final class Races {
 
 	public Races(List<Race> races) {
 		this(
-				races.stream()
+				(Map<RaceId, Race>) races.stream()
 						.collect(
-								Collectors.toUnmodifiableMap(
+								Collectors.toMap(
 										Race::raceId,
-										Function.identity()
+										Function.identity(),
+										(race, other) -> {
+											throw new IllegalArgumentException("Duplicate race %s".formatted(race.raceId().value()));
+										},
+										LinkedHashMap::new
 								)
 						)
 		);
@@ -47,5 +53,9 @@ public final class Races {
 
 	public Race raceById(String raceId) {
 		return raceById(new RaceId(raceId));
+	}
+
+	public void serializeTo(ObjectNode target) {
+		races.values().forEach(race -> race.serializeTo(target.putObject(race.raceId().value())));
 	}
 }

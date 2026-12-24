@@ -1,0 +1,177 @@
+package galaxy.context;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import galaxy.Diplomacy;
+import galaxy.Fixtures;
+import galaxy.GalaxyMap;
+import galaxy.Planet;
+import galaxy.Production;
+import galaxy.Race;
+import galaxy.Science;
+import galaxy.Tech;
+import galaxy.cargo.Capital;
+import galaxy.cargo.Colonists;
+import galaxy.cargo.Materials;
+import galaxy.phase.StandardTurn;
+import galaxy.production.ResearchScienceProduction;
+import galaxy.production.ShipGroupBuildProduction;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Compares JSON instead of objects, because planets and races are equal as soon as their IDs are.
+ */
+class SavedGameTest {
+
+	private final ObjectMapper mapper = new ObjectMapper();
+	private final Race terran = new Race("terran");
+	private final Race krynn = new Race("krynn");
+	private final Planet planet = Fixtures.developedPlanet(terran);
+
+	private JsonNode sample;
+
+	@BeforeEach
+	void setup() throws IOException {
+		sample = mapper.readTree(getClass().getResourceAsStream("/sample-galaxy.json"));
+	}
+
+	@Test
+	void should_save_the_same_game_after_loading_it() throws IOException {
+		JsonNode saved = saved(new JsonGameContext(sample).parse());
+
+		assertEquals(saved, saved(new JsonGameContext(saved).parse()));
+	}
+
+	@Test
+	void should_save_everything_it_reads_from_the_sample() throws IOException {
+		JsonNode saved = saved(new JsonGameContext(sample).parse());
+
+		assertEquals(sample.get("map"), saved.get("map"));
+		assertContains(sample.get("factions"), saved.get("factions"), "factions");
+		for (String entities : List.of("planets", "shipGroups", "productions")) {
+			assertContains(sample.get("entities").get(entities), saved.get("entities").get(entities), entities);
+		}
+	}
+
+	@Test
+	void should_play_on_the_same_after_loading() throws IOException {
+		GameContext original = new JsonGameContext(sample).parse();
+		new StandardTurn().execute(original);
+		GameContext loaded = new JsonGameContext(saved(original)).parse();
+
+		for (int turn = 0; turn < 3; turn++) {
+			new StandardTurn().execute(original);
+			new StandardTurn().execute(loaded);
+		}
+
+		assertEquals(withoutShipGroupIds(original), withoutShipGroupIds(loaded));
+	}
+
+	@Test
+	void should_keep_colonists_capital_and_materials() throws IOException {
+		planet.unloadColonists(new Colonists(10.0));
+		planet.unloadCapital(new Capital(200.0));
+		planet.unloadMaterials(new Materials(3.5));
+
+		Planet loaded = reloaded(new Productions()).planets().findById(planet.planetId());
+
+		assertEquals(10.0, loaded.colonists().quantity());
+		assertEquals(200.0, loaded.capital().quantity());
+		assertEquals(3.5, loaded.materials().quantity());
+	}
+
+	@Test
+	void should_keep_diplomacy() throws IOException {
+		terran.declarePeaceTo(krynn);
+
+		Races loaded = reloaded(new Productions()).races();
+
+		assertEquals(Diplomacy.PEACE, loaded.raceById("terran").statusWith(krynn));
+		assertEquals(Diplomacy.WAR, loaded.raceById("krynn").statusWith(terran));
+	}
+
+	@Test
+	void should_keep_sciences_and_their_production() throws IOException {
+		Science science = new Science("fast-and-safe", Map.of(Tech.ENGINES, 0.75, Tech.SHIELDS, 0.25));
+		terran.sciences().add(science);
+
+		GameContext loaded = reloaded(new Productions(Map.of(planet, new ResearchScienceProduction(science))));
+
+		assertEquals(science, loaded.races().raceById("terran").sciences().findByName("fast-and-safe"));
+		assertInstanceOf(ResearchScienceProduction.class, loaded.productions().atPlanet(planet).orElseThrow());
+	}
+
+	@Test
+	void should_keep_an_unfinished_ship() throws IOException {
+		terran.shipTypes().add(Fixtures.battleCruiser());
+		// 99 mass is made each turn, and one battle cruiser needs exactly 99
+		Production production = new ShipGroupBuildProduction(planet, Fixtures.battleCruiser(), new ShipGroups());
+		production.produce();
+		double unfinished = production.cancel().quantity();
+
+		Production loaded = reloaded(new Productions(Map.of(planet, production))).productions().atPlanet(planet).orElseThrow();
+
+		assertTrue(unfinished > 0.0);
+		assertEquals(unfinished, loaded.cancel().quantity());
+	}
+
+	private GameContext reloaded(Productions productions) throws IOException {
+		GameContext game = new GameContext(
+				new GalaxyMap(100.0),
+				new Races(List.of(terran, krynn)),
+				new Planets(List.of(planet)),
+				new ShipGroups(),
+				productions
+		);
+		return new JsonGameContext(saved(game)).parse();
+	}
+
+	/**
+	 * Written as text and read again, as it would be from a file.
+	 */
+	private JsonNode saved(GameContext game) throws IOException {
+		ObjectNode json = mapper.createObjectNode();
+		game.serializeTo(json);
+		return mapper.readTree(mapper.writeValueAsString(json));
+	}
+
+	/**
+	 * New ship groups get random IDs, so those differ even when nothing else does.
+	 */
+	private JsonNode withoutShipGroupIds(GameContext game) throws IOException {
+		JsonNode json = saved(game);
+		json.get("entities").get("shipGroups").forEach(group -> ((ObjectNode) group).remove("id"));
+		return json;
+	}
+
+	/**
+	 * Every expected value is there. The sample writes IDs as numbers, and has two fields that mean
+	 * nothing where they are: {@code excess} of productions that aren't ships, and fleets, which
+	 * don't exist yet.
+	 */
+	private void assertContains(JsonNode expected, JsonNode actual, String path) {
+		assertNotNull(actual, path);
+		if (expected.isObject()) {
+			expected.propertyStream()
+					.filter(field -> !List.of("fleetId", "shipGroupId").contains(field.getKey()))
+					.filter(field -> !field.getKey().equals("excess") || expected.get("type").asText().equals("SHIPS"))
+					.forEach(field -> assertContains(field.getValue(), actual.get(field.getKey()), path + "." + field.getKey()));
+		} else if (expected.isArray()) {
+			assertEquals(expected.size(), actual.size(), path);
+			for (int i = 0; i < expected.size(); i++) {
+				assertContains(expected.get(i), actual.get(i), path + "[" + i + "]");
+			}
+		} else {
+			assertEquals(expected.asText(), actual.asText(), path);
+		}
+	}
+
+}

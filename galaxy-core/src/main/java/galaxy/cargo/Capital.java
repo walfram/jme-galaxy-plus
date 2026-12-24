@@ -1,5 +1,6 @@
 package galaxy.cargo;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Optional;
 
 public record Capital(double quantity) implements Cargo {
@@ -14,4 +15,10 @@ public record Capital(double quantity) implements Cargo {
 		};
 	}
 
+	@Override
+	public void serializeTo(ObjectNode target) {
+		target.putObject("cargo")
+				.put("type", "CAPITAL")
+				.put("quantity", quantity);
+	}
 }

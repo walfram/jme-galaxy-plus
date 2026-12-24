@@ -1,7 +1,6 @@
 package galaxy.cargo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Optional;
 
 public record Materials(double quantity) implements Cargo {
@@ -14,10 +13,6 @@ public record Materials(double quantity) implements Cargo {
 
 	public Materials() {
 		this(0.0);
-	}
-
-	public Materials(JsonNode src) {
-		this(src.asDouble());
 	}
 
 	@Override
@@ -46,5 +41,12 @@ public record Materials(double quantity) implements Cargo {
 		}
 
 		return new Materials(quantity - requested.quantity());
+	}
+
+	@Override
+	public void serializeTo(ObjectNode target) {
+		target.putObject("cargo")
+				.put("type", "MATERIALS")
+				.put("quantity", quantity);
 	}
 }

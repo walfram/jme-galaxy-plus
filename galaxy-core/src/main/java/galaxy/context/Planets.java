@@ -1,9 +1,11 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import galaxy.Planet;
 import galaxy.planet.PlanetId;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,11 +27,15 @@ public final class Planets {
 	}
 
 	public Planets(List<Planet> planets) {
-		this(planets.stream()
+		this((Map<PlanetId, Planet>) planets.stream()
 				.collect(
-						Collectors.toUnmodifiableMap(
+						Collectors.toMap(
 								Planet::planetId,
-								planet -> planet
+								planet -> planet,
+								(planet, other) -> {
+									throw new IllegalArgumentException("Duplicate planet %s".formatted(planet.planetId().value()));
+								},
+								LinkedHashMap::new
 						)
 				)
 		);
@@ -51,5 +57,9 @@ public final class Planets {
 	public Planet findById(PlanetId planetId) {
 		return Optional.ofNullable(planets.get(planetId))
 				.orElseThrow(() -> new IllegalArgumentException("Unknown planet %s".formatted(planetId.value())));
+	}
+
+	public void serializeTo(ArrayNode target) {
+		planets.values().forEach(planet -> planet.serializeTo(target.addObject()));
 	}
 }

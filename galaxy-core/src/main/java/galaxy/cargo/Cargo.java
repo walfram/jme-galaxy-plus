@@ -1,5 +1,6 @@
 package galaxy.cargo;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Optional;
 
 /**
@@ -15,4 +16,9 @@ public sealed interface Cargo permits Capital, Colonists, Materials, EmptyCargo 
 	 * one. No cargo at all combines with every kind.
 	 */
 	Optional<Cargo> combinedWith(Cargo other);
+
+	/**
+	 * Writes the {@code cargo} field of a ship group, or nothing if there is no cargo.
+	 */
+	void serializeTo(ObjectNode target);
 }

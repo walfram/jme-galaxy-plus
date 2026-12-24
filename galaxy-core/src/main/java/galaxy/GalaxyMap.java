@@ -1,6 +1,7 @@
 package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.planet.Coordinates;
 
 /**
@@ -47,5 +48,9 @@ public record GalaxyMap(double size) {
 	 */
 	private double wrapped(double value) {
 		return Math.IEEEremainder(value, size);
+	}
+
+	public void serializeTo(ObjectNode target) {
+		target.put("size", size);
 	}
 }

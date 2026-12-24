@@ -20,12 +20,14 @@ public class ShipGroupsTest {
 
 		groups.orbit(group, planet);
 
-		Race from = new Race("from");
-		Race to = new Race("to");
-
-		groups.transfer(group, from, to);
-		assertTrue(groups.orbiting().isEmpty());
+		groups.launch(group, Fixtures.emptyPlanet());
+		groups.transfer(group);
+		assertTrue(groups.launched().isEmpty());
 		assertEquals(1, groups.transferring().size());
+
+		groups.completeTransfer(group);
+		assertTrue(groups.transferring().isEmpty());
+		assertEquals(1, groups.launched().size());
 	}
 
 	@Test

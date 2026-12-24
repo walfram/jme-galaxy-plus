@@ -1,6 +1,7 @@
 package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 
 public record ShipType(String name, Engines engines, Weapons weapons, Shields shields, CargoBay cargoBay) {
@@ -28,10 +29,10 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 	public ShipType(String name, JsonNode src) {
 		this(
 				name,
-				new Engines(src.required("engines")),
+				new Engines(src),
 				new Weapons(src.required("weapons")),
-				new Shields(src.required("shields")),
-				new CargoBay(src.required("cargo"))
+				new Shields(src),
+				new CargoBay(src)
 		);
 	}
 
@@ -65,4 +66,13 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 		return "ShipType(%s: E(%s), W(%s, %s), S(%s), C(%s)".formatted(name, engines.size(), weapons.guns(), weapons.caliber(), shields.size(), cargoBay.size());
 	}
 
+	/**
+	 * Writes everything but the name, which is the key of this ship type in {@link galaxy.ShipTypes}.
+	 */
+	public void serializeTo(ObjectNode target) {
+		engines.serializeTo(target);
+		weapons.serializeTo(target.putObject("weapons"));
+		shields.serializeTo(target);
+		cargoBay.serializeTo(target);
+	}
 }

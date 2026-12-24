@@ -6,6 +6,7 @@ import galaxy.Production;
 import galaxy.planet.PlanetId;
 import galaxy.production.CapitalProduction;
 import galaxy.production.MaterialsProduction;
+import galaxy.production.ResearchScienceProduction;
 import galaxy.production.ResearchTechProduction;
 import galaxy.production.ShipGroupBuildProduction;
 
@@ -43,6 +44,8 @@ final class JsonProductions {
 			case "MATERIALS" -> new MaterialsProduction(planet);
 			case "SHIPS" -> new ShipGroupBuildProduction(json, planets, shipGroups);
 			case "TECH" -> new ResearchTechProduction(json, planets);
+			case "SCIENCE" -> new ResearchScienceProduction(
+					planet.owner().orElseThrow().sciences().findByName(json.required("target").asText()));
 			default -> throw new IllegalArgumentException("Unknown production type %s".formatted(type));
 		};
 	}

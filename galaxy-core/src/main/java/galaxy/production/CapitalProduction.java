@@ -1,5 +1,6 @@
 package galaxy.production;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
@@ -28,5 +29,10 @@ public final class CapitalProduction implements Production {
 	@Override
 	public ProductionStage stage() {
 		return ProductionStage.GOODS;
+	}
+
+	@Override
+	public void serializeTo(ObjectNode target) {
+		target.put("type", "CAPITAL");
 	}
 }

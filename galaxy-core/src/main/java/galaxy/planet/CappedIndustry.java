@@ -1,5 +1,6 @@
 package galaxy.planet;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.cargo.Capital;
 
 public final class CappedIndustry implements Industry {
@@ -40,5 +41,12 @@ public final class CappedIndustry implements Industry {
 		value -= requested.quantity();
 
 		return new Capital(requested.quantity());
+	}
+
+	/**
+	 * Writes the whole industry, capital included.
+	 */
+	public void serializeTo(ObjectNode target) {
+		target.put("industry", value);
 	}
 }

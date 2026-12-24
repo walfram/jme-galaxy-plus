@@ -1,11 +1,13 @@
 package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
 import galaxy.context.Races;
 import galaxy.planet.*;
+import galaxy.race.RaceId;
 
 import java.util.Optional;
 
@@ -26,13 +28,13 @@ public final class Planet {
 		this(
 				new PlanetId(src),
 				new Coordinates(src.required("coordinates")),
-				new Size(src.required("size")),
-				new Resources(src.required("resources")),
-				new PopulationOf(src.path("population")),
-				new IndustryOf(src.path("industry")),
-				new Materials(src.path("materials")),
+				new Size(src),
+				new Resources(src),
+				new PopulationOf(src),
+				new IndustryOf(src),
+				new Materials(src.path("materials").asDouble()),
 				src.hasNonNull("raceId")
-						? Optional.of(raceIndex.raceById(src.required("raceId").asText()))
+						? Optional.of(raceIndex.raceById(new RaceId(src)))
 						: Optional.empty(),
 				src.required("name").asText()
 		);
@@ -203,5 +205,17 @@ public final class Planet {
 
 	public Effort effort() {
 		return new Effort(this);
+	}
+
+	public void serializeTo(ObjectNode target) {
+		planetId.serializeTo(target);
+		target.put("name", name);
+		owner.ifPresent(race -> race.raceId().serializeTo(target));
+		coordinates.serializeTo(target.putObject("coordinates"));
+		size.serializeTo(target);
+		resources.serializeTo(target);
+		population.serializeTo(target);
+		industry.serializeTo(target);
+		target.put("materials", materials.quantity());
 	}
 }

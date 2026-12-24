@@ -1,8 +1,8 @@
 package galaxy.context;
 
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import galaxy.GalaxyMap;
 import galaxy.Planet;
-import galaxy.Race;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
@@ -57,9 +57,14 @@ public final class ShipGroups {
 		states.put(group, new InOrbit(group, state.destination()));
 	}
 
-	public void transfer(ShipGroup group, Race from, Race to) {
-		InOrbit state = require(group, InOrbit.class);
-		states.put(group, new InTransfer(group, state.planet(), from, to));
+	public void transfer(ShipGroup group) {
+		Launched state = require(group, Launched.class);
+		states.put(group, new InTransfer(group, state.origin(), state.destination()));
+	}
+
+	public void completeTransfer(ShipGroup group) {
+		InTransfer state = require(group, InTransfer.class);
+		states.put(group, new Launched(group, state.origin(), state.destination()));
 	}
 
 	public void upgrade(ShipGroup group) {
@@ -136,5 +141,9 @@ public final class ShipGroups {
 
 	public Optional<ShipGroup> findById(ShipGroupId shipGroupId) {
 		return states.keySet().stream().filter(group -> group.shipGroupId().equals(shipGroupId)).findFirst();
+	}
+
+	public void serializeTo(ArrayNode target) {
+		states.values().forEach(state -> state.serializeTo(target.addObject()));
 	}
 }

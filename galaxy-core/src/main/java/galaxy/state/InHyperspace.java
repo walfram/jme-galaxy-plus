@@ -1,5 +1,6 @@
 package galaxy.state;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.GalaxyMap;
 import galaxy.Planet;
@@ -17,5 +18,14 @@ public record InHyperspace(ShipGroup group, Planet origin, Planet destination, C
 	 */
 	public InHyperspace moved(GalaxyMap map) {
 		return new InHyperspace(group, origin, destination, map.towards(coordinates, destination.coordinates(), group.speed()));
+	}
+
+	@Override
+	public void serializeTo(ObjectNode target) {
+		group.serializeTo(target);
+		target.put("state", "HYPERSPACE");
+		origin.planetId().serializeTo(target);
+		target.put("destinationId", destination.planetId().value());
+		coordinates.serializeTo(target.putObject("coordinates"));
 	}
 }

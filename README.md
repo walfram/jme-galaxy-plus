@@ -8,7 +8,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 | Module | Purpose |
 |---|---|
-| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, loading state from JSON. Also small general helpers in the packages `common` (`Deferred`, `Settings`) and `random` |
+| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, loading and saving state as JSON. Also small general helpers in the packages `common` (`Deferred`, `Settings`) and `random` |
 | `galaxy-battle` | Battles between fleets, in rounds as in OpenGS, with a full report that can be saved as JSON; uses `galaxy-core`. Includes a [console app](#battle-simulator) |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
@@ -16,7 +16,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 ### How `galaxy-core` fits together
 
-- **`GameContext`** holds the whole game state: the map, races, planets, ship groups and productions. `JsonGameContext` reads it from JSON.
+- **`GameContext`** holds the whole game state: the map, races, planets, ship groups and productions. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it.
 - **`Order`** is a player action applied to the context, such as `SendShipGroup` or `StartProduction`.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.

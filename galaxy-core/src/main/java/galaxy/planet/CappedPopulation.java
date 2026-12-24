@@ -1,5 +1,6 @@
 package galaxy.planet;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.cargo.Colonists;
 
@@ -48,5 +49,12 @@ public final class CappedPopulation implements Population {
 	 */
 	public void grow() {
 		value += value() * GalaxyConstants.POPULATION_GROWTH;
+	}
+
+	/**
+	 * Writes the whole population, colonists included.
+	 */
+	public void serializeTo(ObjectNode target) {
+		target.put("population", value);
 	}
 }

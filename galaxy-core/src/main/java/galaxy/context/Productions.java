@@ -1,5 +1,7 @@
 package galaxy.context;
 
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
@@ -44,5 +46,13 @@ public final class Productions {
 				.map(Map.Entry::getValue)
 				.sorted(Comparator.comparing(Production::stage))
 				.forEach(Production::produce);
+	}
+
+	public void serializeTo(ArrayNode target) {
+		productions.forEach((planet, production) -> {
+			ObjectNode json = target.addObject();
+			planet.planetId().serializeTo(json);
+			production.serializeTo(json);
+		});
 	}
 }

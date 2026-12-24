@@ -6,7 +6,6 @@ import galaxy.Race;
 import galaxy.cargo.*;
 import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
-import galaxy.race.RaceId;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
 import galaxy.ship.TechLevels;
@@ -40,7 +39,7 @@ final class JsonShipGroups {
 	private ShipGroup parseGroup(JsonNode json) {
 		Race owner = races.raceById(json.required("owner").asText());
 		return new ShipGroup(
-				new ShipGroupId(json.required("id")),
+				new ShipGroupId(json),
 				owner,
 				owner.shipType(json.required("type").asText()),
 				json.required("size").asInt(),
@@ -67,9 +66,7 @@ final class JsonShipGroups {
 			case "HYPERSPACE" ->
 					new InHyperspace(group, planet(json, "planetId"), planet(json, "destinationId"), new Coordinates(json.required("coordinates")));
 			case "UPGRADE" -> new InUpgrade(group, planet(json, "planetId"));
-			case "TRANSFER" -> new InTransfer(group, planet(json, "planetId"),
-					races.raceById(new RaceId(json.required("fromRaceId"))),
-					races.raceById(new RaceId(json.required("toRaceId"))));
+			case "TRANSFER" -> new InTransfer(group, planet(json, "planetId"), planet(json, "destinationId"));
 			default -> throw new IllegalArgumentException("Unknown ship group state %s".formatted(name));
 		};
 	}

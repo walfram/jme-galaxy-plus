@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 public record IndustryOf(double value) implements Industry {
 	public IndustryOf(JsonNode src) {
-		this(src.asDouble());
+		this(src.path("industry").asDouble());
 	}
 
 	public IndustryOf() {

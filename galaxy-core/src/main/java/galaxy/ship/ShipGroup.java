@@ -1,5 +1,6 @@
 package galaxy.ship;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.Race;
 import galaxy.cargo.Cargo;
@@ -156,5 +157,14 @@ public final class ShipGroup {
 		Cargo unloaded = cargo;
 		this.cargo = new EmptyCargo();
 		return unloaded;
+	}
+
+	public void serializeTo(ObjectNode target) {
+		shipGroupId.serializeTo(target);
+		target.put("owner", owner.raceId().value());
+		target.put("type", type.name());
+		target.put("size", groupSize);
+		techLevels.serializeTo(target.putObject("tech"));
+		cargo.serializeTo(target);
 	}
 }

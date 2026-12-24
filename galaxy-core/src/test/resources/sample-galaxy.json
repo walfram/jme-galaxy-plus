@@ -647,8 +647,7 @@
         "shipGroupId": 12,
         "state": "TRANSFER",
         "planetId": 3,
-        "fromRaceId": "krynn",
-        "toRaceId": "terran"
+        "destinationId": 11
       }
     ],
     "fleets": [

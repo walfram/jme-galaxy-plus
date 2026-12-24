@@ -1,5 +1,6 @@
 package galaxy.context;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyMap;
 
 import java.util.List;
@@ -18,4 +19,16 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 		this(new GalaxyMap(1.0), new Races(List.of()), new Planets(List.of()), new ShipGroups(), new Productions());
 	}
 
+	/**
+	 * Writes the whole game in the form {@link JsonGameContext} reads.
+	 */
+	public void serializeTo(ObjectNode target) {
+		map.serializeTo(target.putObject("map"));
+		races.serializeTo(target.putObject("factions"));
+
+		ObjectNode entities = target.putObject("entities");
+		planets.serializeTo(entities.putArray("planets"));
+		shipGroups.serializeTo(entities.putArray("shipGroups"));
+		productions.serializeTo(entities.putArray("productions"));
+	}
 }

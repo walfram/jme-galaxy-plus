@@ -1,6 +1,7 @@
 package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.Tech;
 
 /**
@@ -52,5 +53,12 @@ public record TechLevels(TechLevel engines, TechLevel weapons, TechLevel shields
 			case SHIELDS -> new TechLevels(engines, weapons, shields.upgradedBy(delta), cargo);
 			case CARGO -> new TechLevels(engines, weapons, shields, cargo.upgradedBy(delta));
 		};
+	}
+
+	public void serializeTo(ObjectNode target) {
+		target.put("ENGINES", engines.value());
+		target.put("WEAPONS", weapons.value());
+		target.put("SHIELDS", shields.value());
+		target.put("CARGO", cargo.value());
 	}
 }

@@ -1,6 +1,7 @@
 package galaxy.production;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
@@ -41,5 +42,11 @@ public final class ResearchTechProduction implements Production {
 	@Override
 	public ProductionStage stage() {
 		return ProductionStage.RESEARCH;
+	}
+
+	@Override
+	public void serializeTo(ObjectNode target) {
+		target.put("type", "TECH");
+		target.put("target", tech.name());
 	}
 }

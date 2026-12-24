@@ -22,7 +22,7 @@ public class PlanetPropertiesTest {
 		ObjectMapper mapper = new ObjectMapper();
 		JsonNode node = mapper.readTree(json);
 
-		Population population = new PopulationOf(node.get("population"));
+		Population population = new PopulationOf(node);
 		assertEquals(1500.0, population.value());
 	}
 
@@ -67,7 +67,7 @@ public class PlanetPropertiesTest {
 		ObjectMapper mapper = new ObjectMapper();
 		JsonNode node = mapper.readTree(json);
 
-		Industry population = new IndustryOf(node.get("industry"));
+		Industry population = new IndustryOf(node);
 		assertEquals(1500.0, population.value());
 	}
 

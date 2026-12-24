@@ -1,6 +1,7 @@
 package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.ship.ShipType;
 
 import java.util.*;
@@ -48,5 +49,9 @@ public final class ShipTypes {
 
 	public void add(ShipType shipType) {
 		shipTypes.put(shipType.name(), shipType);
+	}
+
+	public void serializeTo(ObjectNode target) {
+		shipTypes.values().forEach(shipType -> shipType.serializeTo(target.putObject(shipType.name())));
 	}
 }

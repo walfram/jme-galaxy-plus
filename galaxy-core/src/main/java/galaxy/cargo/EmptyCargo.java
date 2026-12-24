@@ -1,5 +1,6 @@
 package galaxy.cargo;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Optional;
 
 public record EmptyCargo() implements Cargo {
@@ -14,4 +15,7 @@ public record EmptyCargo() implements Cargo {
 		return Optional.of(other);
 	}
 
+	@Override
+	public void serializeTo(ObjectNode target) {
+	}
 }

@@ -1,6 +1,7 @@
 package galaxy.production;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
@@ -21,17 +22,23 @@ public final class ShipGroupBuildProduction implements Production {
 
 	private double massFromPrevTurn;
 
-	public ShipGroupBuildProduction(Planet planet, ShipType shipType, ShipGroups shipGroups) {
+	private ShipGroupBuildProduction(Planet planet, ShipType shipType, ShipGroups shipGroups, double massFromPrevTurn) {
 		this.planet = planet;
 		this.shipType = shipType;
 		this.shipGroups = shipGroups;
+		this.massFromPrevTurn = massFromPrevTurn;
+	}
+
+	public ShipGroupBuildProduction(Planet planet, ShipType shipType, ShipGroups shipGroups) {
+		this(planet, shipType, shipGroups, 0.0);
 	}
 
 	public ShipGroupBuildProduction(JsonNode src, Planets planets, ShipGroups shipGroups) {
 		this(
 				planets.findById(new PlanetId(src)),
 				planets.findById(new PlanetId(src)).owner().orElseThrow().shipType(src.required("target").asText()),
-				shipGroups
+				shipGroups,
+				src.path("excess").asDouble()
 		);
 	}
 
@@ -57,5 +64,12 @@ public final class ShipGroupBuildProduction implements Production {
 	@Override
 	public ProductionStage stage() {
 		return ProductionStage.GOODS;
+	}
+
+	@Override
+	public void serializeTo(ObjectNode target) {
+		target.put("type", "SHIPS");
+		target.put("target", shipType.name());
+		target.put("excess", massFromPrevTurn);
 	}
 }

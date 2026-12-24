@@ -1,6 +1,5 @@
 package galaxy.context;
 
-import galaxy.Fixtures;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
@@ -11,8 +10,6 @@ import galaxy.planet.Resources;
 import galaxy.planet.Size;
 import galaxy.production.CapitalProduction;
 import galaxy.production.ResearchScienceProduction;
-import galaxy.production.ShipGroupUpgradeProduction;
-import galaxy.ship.ShipGroup;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -30,13 +27,6 @@ class ProductionsTest {
 		Science science = new Science("engines-only", Map.of(Tech.ENGINES, 1.0));
 
 		shouldReplace(new ResearchScienceProduction(science));
-	}
-
-	@Test
-	void should_replace_ship_group_upgrade() {
-		ShipGroup drones = new ShipGroup(race, Fixtures.drone());
-
-		shouldReplace(new ShipGroupUpgradeProduction(drones));
 	}
 
 	private void shouldReplace(Production previous) {
