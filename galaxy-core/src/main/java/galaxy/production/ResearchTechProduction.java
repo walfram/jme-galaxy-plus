@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
+import galaxy.ProductionStage;
 import galaxy.Tech;
 import galaxy.context.Planets;
 import galaxy.cargo.Materials;
@@ -35,5 +36,10 @@ public final class ResearchTechProduction implements Production {
 	@Override
 	public Materials cancel() {
 		return new Materials();
+	}
+
+	@Override
+	public ProductionStage stage() {
+		return ProductionStage.RESEARCH;
 	}
 }

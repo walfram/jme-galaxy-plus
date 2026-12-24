@@ -5,13 +5,14 @@ import galaxy.Production;
 import galaxy.Race;
 import galaxy.cargo.Materials;
 
-import java.util.HashMap;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
 public final class Productions {
 
-	private final Map<Planet, Production> productions = new HashMap<>();
+	private final Map<Planet, Production> productions = new LinkedHashMap<>();
 
 	public Productions(Map<Planet, Production> source) {
 		this.productions.putAll(source);
@@ -32,5 +33,16 @@ public final class Productions {
 			planet.unloadMaterials(prevMaterials);
 		}
 		productions.put(planet, production);
+	}
+
+	/**
+	 * Runs one turn of production on all owned planets, stage by stage.
+	 */
+	public void produce() {
+		productions.entrySet().stream()
+				.filter(entry -> entry.getKey().owner().isPresent())
+				.map(Map.Entry::getValue)
+				.sorted(Comparator.comparing(Production::stage))
+				.forEach(Production::produce);
 	}
 }

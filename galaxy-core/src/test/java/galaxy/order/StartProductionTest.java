@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StartProductionTest {
 
@@ -44,6 +46,23 @@ class StartProductionTest {
 	@Test
 	void should_start_production_materials() {
 		shouldStart(new MaterialsProduction(planet));
+	}
+
+	@Test
+	void should_not_start_production_on_a_planet_of_another_race() {
+		shouldRefuse(Fixtures.developedPlanet(new Race("bar")));
+	}
+
+	@Test
+	void should_not_start_production_on_a_free_planet() {
+		shouldRefuse(Fixtures.emptyPlanet());
+	}
+
+	private void shouldRefuse(Planet target) {
+		Order order = new StartProduction(race, target, new CapitalProduction(target));
+
+		assertThrows(IllegalStateException.class, () -> order.applyTo(context));
+		assertTrue(context.productions().atPlanet(target).isEmpty());
 	}
 
 	private void shouldStart(Production production) {

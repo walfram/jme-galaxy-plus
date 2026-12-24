@@ -4,7 +4,6 @@ import galaxy.cargo.Colonists;
 import galaxy.planet.Coordinates;
 import galaxy.planet.Resources;
 import galaxy.planet.Size;
-import galaxy.production.PopulationGrowProduction;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,11 +45,10 @@ public class GameMathTest {
 			planet.unloadColonists(new Colonists(1.0));
 
 			int turns = 0;
-			Production production = new PopulationGrowProduction(planet);
 
 			while (planet.population().value() < size) {
 				logger.info("size = {}, turn = {}, population = {}", size, turns, planet.population().value());
-				production.produce();
+				planet.growPopulation();
 				turns++;
 			}
 

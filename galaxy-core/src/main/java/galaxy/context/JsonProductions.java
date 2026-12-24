@@ -9,7 +9,7 @@ import galaxy.production.MaterialsProduction;
 import galaxy.production.ResearchTechProduction;
 import galaxy.production.ShipGroupBuildProduction;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 final class JsonProductions {
@@ -28,7 +28,7 @@ final class JsonProductions {
 	}
 
 	public Map<Planet, Production> parse() {
-		Map<Planet, Production> result = new HashMap<>();
+		Map<Planet, Production> result = new LinkedHashMap<>();
 		source.valueStream().forEach(json -> {
 			Planet planet = planets.findById(new PlanetId(json));
 			result.put(planet, parseProduction(json, planet));

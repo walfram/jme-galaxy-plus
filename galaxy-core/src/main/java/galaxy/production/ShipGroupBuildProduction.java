@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
+import galaxy.ProductionStage;
 import galaxy.Race;
 import galaxy.context.Planets;
 import galaxy.context.ShipGroups;
@@ -51,5 +52,10 @@ public final class ShipGroupBuildProduction implements Production {
 	@Override
 	public Materials cancel() {
 		return new Materials(massFromPrevTurn);
+	}
+
+	@Override
+	public ProductionStage stage() {
+		return ProductionStage.GOODS;
 	}
 }

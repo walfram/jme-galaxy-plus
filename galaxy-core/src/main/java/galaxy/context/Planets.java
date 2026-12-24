@@ -39,6 +39,15 @@ public final class Planets {
 		return planets.size();
 	}
 
+	/**
+	 * One turn of population growth on all owned planets.
+	 */
+	public void growPopulation() {
+		planets.values().stream()
+				.filter(planet -> planet.owner().isPresent())
+				.forEach(Planet::growPopulation);
+	}
+
 	public Planet findById(PlanetId planetId) {
 		return Optional.ofNullable(planets.get(planetId))
 				.orElseThrow(() -> new IllegalArgumentException("Unknown planet %s".formatted(planetId.value())));

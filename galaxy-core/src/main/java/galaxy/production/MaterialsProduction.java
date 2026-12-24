@@ -2,6 +2,7 @@ package galaxy.production;
 
 import galaxy.Planet;
 import galaxy.Production;
+import galaxy.ProductionStage;
 import galaxy.cargo.Materials;
 
 public final class MaterialsProduction implements Production {
@@ -23,5 +24,10 @@ public final class MaterialsProduction implements Production {
 	@Override
 	public Materials cancel() {
 		return new Materials();
+	}
+
+	@Override
+	public ProductionStage stage() {
+		return ProductionStage.GOODS;
 	}
 }

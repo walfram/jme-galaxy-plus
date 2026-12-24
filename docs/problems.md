@@ -38,7 +38,8 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 
 ### Orders and turns
 
-- [ ] **`StartProduction` doesn't check who owns the planet** (from reading). See [StartProduction](../galaxy-core/src/main/java/galaxy/order/StartProduction.java).
+- [x] **`StartProduction` doesn't check who owns the planet** (from reading). See [StartProduction](../galaxy-core/src/main/java/galaxy/order/StartProduction.java). **Done:** the order fails if the race doesn't own the planet.
+- [ ] **`StartProduction` can name two different planets** (from reading). The order and the production each hold a planet, and nothing checks that they are the same. A race could order its own planet to run a production made for another one.
 - [x] **A failed cargo load loses the cargo** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) takes it from the planet before the ship group checks capacity. **Done:** the order checks that the cargo fits and is of the same kind before taking it from the planet.
 - [ ] **Loading too many colonists fails** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) loads as much capital or materials as the planet has, but throws an exception when more colonists are asked for than it has. OpenGS loads what is there for every cargo type (`ShipGroup.load`). Our code that limits the amount is commented out.
 - [ ] **`SendShipGroup` ignores a wrong origin** (from reading). [SendShipGroup](../galaxy-core/src/main/java/galaxy/order/SendShipGroup.java) checks that the group is in orbit, but not that it orbits the given origin.
@@ -72,7 +73,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] All 12 turn phases are empty.
+- [ ] 11 of the 12 turn phases are empty; `ProductionPhase` works.
 - [ ] Combat isn't connected to `CombatPhase`.
 - [ ] `ResearchScienceProduction` is empty. Science splits the planet's effort between several techs by ratio.
 - [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit. The empty `ShipGroupUpgradeProduction` can then be removed.
@@ -82,7 +83,8 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
 
-- [ ] **Population growth never runs.** The notes say it always runs in the background on populated planets. `PopulationGrowProduction` is only used in tests, and `Productions` allows one production per planet. It fits better as a step in `ProductionPhase`, after the other productions, as in OpenGS.
+- [x] **Population growth never runs.** **Done:** `ProductionPhase` grows the population of every owned planet after all productions, as in OpenGS. It is a hidden step, `PopulationGrowth`, that players can't order; it replaces `PopulationGrowProduction`.
+- [ ] **Planets without a production make nothing** (from reading). In OpenGS a colonized planet starts with capital (`Galaxy.DefaultProductionType=CAP`). Ours only grows its population until a production is ordered.
 - [ ] **Ship groups can't be removed.** `ShipGroups` has no remove method. Combat losses, joining and breaking up groups all need one.
 - [ ] **Ships in hyperspace can't move.** `InHyperspace` has coordinates, but nothing updates them by speed each turn. `MovePhase` needs this. `galaxy-core` also has no distance calculation and doesn't know the map size; OpenGS uses a wrap-around map by default (`ToroidalMapGeometry`).
 - [ ] **Transfer and upgrade never finish.** There is no way back from `InUpgrade` to orbit or from `InTransfer` to launched, and a ship group's owner can't change. As decided below, `InTransfer` should hold an origin and a destination like `Launched`, without `from` and `to`; `ShipGroups.transfer()` should start from `Launched`, not `InOrbit`; and `ShipTransfer` should return the groups to `Launched`. `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type.
@@ -113,7 +115,7 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-1. **Production.** `ProductionPhase` runs all productions, then grows population. Fix the owner check in `StartProduction`. *Done when* a planet builds a ship and grows in one turn.
+1. **Production** (done). `ProductionPhase` runs all productions, then grows population. Fix the owner check in `StartProduction`. *Done when* a planet builds a ship and grows in one turn.
 2. **Movement.** Distance and map size, launch, travel and arrival. Fix the origin check in `SendShipGroup`. *Done when* a test builds a ship, sends it and sees it arrive.
 3. **Saving.** `serializeTo`, the constructor changes, the loading gaps and the new shape of `InTransfer`. From then on, new state gets its `serializeTo` when it is written. *Done when* saving, loading and saving again gives the same JSON.
 4. **Combat.** Compare battles with OpenGS's `BatSim` first, so a wrong battle isn't mistaken for a turn bug. Then fix the survivors' cargo, remove destroyed groups, and connect `CombatPhase` and `BombingPhase`, with the planet, GUARD and orbit-only items. *Done when* a turn with a battle runs from start to finish.

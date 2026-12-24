@@ -8,4 +8,6 @@ public interface Production {
 
 	Materials cancel();
 
+	ProductionStage stage();
+
 }
