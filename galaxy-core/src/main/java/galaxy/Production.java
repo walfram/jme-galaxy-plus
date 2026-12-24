@@ -7,6 +7,15 @@ public interface Production {
 
 	void produce();
 
+	/**
+	 * Whether this is the planet the production was made for.
+	 */
+	boolean worksAt(Planet planet);
+
+	/**
+	 * Gives up the unfinished work and returns its materials. A cancelled production can be started
+	 * again, from nothing.
+	 */
 	Materials cancel();
 
 	ProductionStage stage();

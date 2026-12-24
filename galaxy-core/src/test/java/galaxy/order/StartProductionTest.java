@@ -24,7 +24,7 @@ class StartProductionTest {
 
 	@Test
 	void should_start_production_science_research() {
-		shouldStart(new ResearchScienceProduction(new Science("engines-only", Map.of(Tech.ENGINES, 1.0))));
+		shouldStart(new ResearchScienceProduction(planet, new Science("engines-only", Map.of(Tech.ENGINES, 1.0))));
 	}
 
 	@Test
@@ -50,6 +50,24 @@ class StartProductionTest {
 	@Test
 	void should_not_start_production_on_a_free_planet() {
 		shouldRefuse(Fixtures.emptyPlanet());
+	}
+
+	@Test
+	void should_not_start_production_made_for_another_planet() {
+		Planet other = Fixtures.developedPlanet(race);
+
+		shouldRefuseAtPlanet(new ShipGroupBuildProduction(other, Fixtures.drone(), context.shipGroups()));
+		shouldRefuseAtPlanet(new ResearchScienceProduction(other, new Science("engines-only", Map.of(Tech.ENGINES, 1.0))));
+		shouldRefuseAtPlanet(new ResearchTechProduction(other, Tech.ENGINES));
+		shouldRefuseAtPlanet(new CapitalProduction(other));
+		shouldRefuseAtPlanet(new MaterialsProduction(other));
+	}
+
+	private void shouldRefuseAtPlanet(Production production) {
+		Order order = new StartProduction(race, planet, production);
+
+		assertThrows(IllegalArgumentException.class, () -> order.applyTo(context));
+		assertTrue(context.productions().atPlanet(planet).isEmpty());
 	}
 
 	private void shouldRefuse(Planet target) {

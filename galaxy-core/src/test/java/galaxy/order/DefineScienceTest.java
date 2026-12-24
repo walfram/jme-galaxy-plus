@@ -2,8 +2,6 @@ package galaxy.order;
 
 import galaxy.*;
 import galaxy.context.GameContext;
-import galaxy.production.ResearchScienceProduction;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -35,21 +33,23 @@ class DefineScienceTest {
 	}
 
 	@Test
-	@Disabled("not sure it is really needed")
-	void should_define_science_with_same_name_if_no_science_research_exists() {
+	void should_refuse_a_name_already_in_use() {
 		Race race = new Race("foo");
-		Science science = new Science("science-name", Map.of());
+		Science original = new Science("science-name", Map.of(Tech.ENGINES, 1.0));
+		new DefineScience(race, original).applyTo(new GameContext());
 
-		Production production = new ResearchScienceProduction(science);
-		Planet planet = Fixtures.developedPlanet(race);
+		Order duplicate = new DefineScience(race, new Science("science-name", Map.of(Tech.CARGO, 1.0)));
 
-		GameContext researching = new GameContext();
-		researching.productions().start(planet, race, production);
+		assertThrows(IllegalStateException.class, () -> duplicate.applyTo(new GameContext()));
+		assertEquals(original, race.sciences().findByName("science-name"));
+	}
 
-		Order order = new DefineScience(race, science);
-		assertThrows(IllegalStateException.class, () -> order.applyTo(researching));
+	@Test
+	void should_allow_the_same_name_for_different_races() {
+		Science science = new Science("science-name", Map.of(Tech.ENGINES, 1.0));
+		new DefineScience(new Race("foo"), science).applyTo(new GameContext());
 
-		assertDoesNotThrow(() -> order.applyTo(new GameContext()));
+		assertDoesNotThrow(() -> new DefineScience(new Race("bar"), science).applyTo(new GameContext()));
 	}
 
 }

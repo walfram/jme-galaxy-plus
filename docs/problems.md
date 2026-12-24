@@ -20,8 +20,11 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 
 ### Orders and turns
 
-- [ ] **`StartProduction` can name two different planets** (from reading). The order and the production each hold a planet, and nothing checks that they are the same. A race could order its own planet to run a production made for another one.
-- [ ] **Loading more cargo than there is, or than fits, fails** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) loads as much capital or materials as the planet has, but throws an exception when more colonists are asked for than it has. For every cargo type it also throws when the amount doesn't fit in the group. OpenGS loads what is there and what fits (`ShipGroup.load`).
+- [x] **`StartProduction` can name two different planets** (from reading). Every production now knows its planet, science included, and starting it at another one is refused.
+- [x] **Loading more cargo than there is fails** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) now loads what the planet has, for colonists too. Asking for more than fits is still refused, apart from a small allowance for rounding, as in OpenGS's `LoadShips` order. One difference on purpose: if the planet has none of the cargo, ours refuses the order, while OpenGS loads nothing without an error.
+- [ ] **`StartProduction` doesn't check the ship type** (from reading). A race can start building a ship type it hasn't defined. OpenGS refuses this (`Production` order), and ours can't load a game saved with such a production.
+- [x] **`DefineScience` replaces a science of the same name** (from reading). A name already in use is now refused, as in OpenGS.
+- [ ] **A science can't be removed** (from reading). OpenGS's `DefineScience` removes one that no planet is researching; ours has no order for that.
 
 ### Battles
 
@@ -52,7 +55,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 - [ ] 8 of the 12 turn phases are empty; `ShipTransfer`, `SendShipGroupsPhase`, `MovePhase` and `ProductionPhase` work.
 - [ ] Combat isn't connected to `CombatPhase`.
-- [ ] `ResearchScienceProduction` does nothing yet; it is only saved and loaded. Science splits the planet's effort between several techs by ratio.
+- [x] `ResearchScienceProduction` splits the planet's effort between several techs by ratio, as in OpenGS. Only the proportions matter, and a science needs at least one ratio above 0.
 - [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit; until then there is no way back from `InUpgrade`. The empty `ShipGroupUpgradeProduction` has been removed.
 - [ ] Orders to split, join, break, gift and unload ship groups, and to name a planet. Joining and breaking up groups need their own transitions in `ShipGroups`.
 
@@ -97,7 +100,7 @@ The others are for background and explanations:
 Production, movement and saving are done. New state gets its `serializeTo` when it is written.
 
 1. **Combat.** Battles match OpenGS and losses can be applied to ship groups. Next, connect `CombatPhase` and `BombingPhase`, with the planet, GUARD and orbit-only items. *Done when* a turn with a battle runs from start to finish.
-2. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, science, quitting and victory. *Done when* a game can be played to the end without a UI.
+2. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 3. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

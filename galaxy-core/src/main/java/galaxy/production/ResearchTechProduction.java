@@ -35,6 +35,11 @@ public final class ResearchTechProduction implements Production {
 	}
 
 	@Override
+	public boolean worksAt(Planet other) {
+		return planet.equals(other);
+	}
+
+	@Override
 	public Materials cancel() {
 		return new Materials();
 	}

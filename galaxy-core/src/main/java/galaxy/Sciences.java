@@ -39,7 +39,14 @@ public final class Sciences {
 		return sciences.size();
 	}
 
+	/**
+	 * @throws IllegalStateException if the name is already in use
+	 */
 	public void add(Science science) {
+		if (sciences.containsKey(science.name())) {
+			throw new IllegalStateException("Science %s is already defined".formatted(science.name()));
+		}
+
 		sciences.put(science.name(), science);
 	}
 

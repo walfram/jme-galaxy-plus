@@ -1,5 +1,6 @@
 package galaxy.context;
 
+import galaxy.Fixtures;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.Race;
@@ -10,12 +11,14 @@ import galaxy.planet.Resources;
 import galaxy.planet.Size;
 import galaxy.production.CapitalProduction;
 import galaxy.production.ResearchScienceProduction;
+import galaxy.production.ShipGroupBuildProduction;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProductionsTest {
 
@@ -26,7 +29,26 @@ class ProductionsTest {
 	void should_replace_science_research() {
 		Science science = new Science("engines-only", Map.of(Tech.ENGINES, 1.0));
 
-		shouldReplace(new ResearchScienceProduction(science));
+		shouldReplace(new ResearchScienceProduction(planet, science));
+	}
+
+	@Test
+	void should_return_materials_of_an_unfinished_ship_only_once() {
+		Planet shipyard = Fixtures.developedPlanet(race);
+		Production ships = new ShipGroupBuildProduction(shipyard, Fixtures.battleCruiser(), new ShipGroups());
+		Production capital = new CapitalProduction(shipyard);
+		Productions productions = new Productions();
+		productions.start(shipyard, race, ships);
+		productions.produce();
+
+		productions.start(shipyard, race, capital);
+		double returned = shipyard.materials().quantity();
+		assertTrue(returned > 0.0);
+
+		productions.start(shipyard, race, ships);
+		productions.start(shipyard, race, ships);
+		productions.start(shipyard, race, capital);
+		assertEquals(returned, shipyard.materials().quantity());
 	}
 
 	private void shouldReplace(Production previous) {

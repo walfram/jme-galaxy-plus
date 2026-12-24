@@ -1,6 +1,8 @@
 package galaxy.production;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import galaxy.GalaxyConstants;
+import galaxy.Planet;
 import galaxy.Production;
 import galaxy.ProductionStage;
 import galaxy.Science;
@@ -8,15 +10,23 @@ import galaxy.cargo.Materials;
 
 public final class ResearchScienceProduction implements Production {
 
+	private final Planet planet;
 	private final Science science;
 
-	public ResearchScienceProduction(Science science) {
+	public ResearchScienceProduction(Planet planet, Science science) {
+		this.planet = planet;
 		this.science = science;
 	}
 
 	@Override
 	public void produce() {
+		double levels = planet.effort().value() / GalaxyConstants.TECH_COST;
+		science.research(planet.owner().orElseThrow(), levels);
+	}
 
+	@Override
+	public boolean worksAt(Planet other) {
+		return planet.equals(other);
 	}
 
 	@Override

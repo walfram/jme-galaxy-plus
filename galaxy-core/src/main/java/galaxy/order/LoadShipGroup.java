@@ -1,6 +1,7 @@
 package galaxy.order;
 
 import galaxy.cargo.Cargo;
+import galaxy.GalaxyConstants;
 import galaxy.Order;
 import galaxy.Planet;
 import galaxy.Race;
@@ -50,30 +51,47 @@ public final class LoadShipGroup implements Order {
 	}
 
 	private void loadMaterials(Planet planet) {
-		double quantity = Math.min(planet.materials().quantity(), cargo.quantity());
-
-		if (quantity == 0)
-			throw new IllegalStateException("No materials available to load");
+		double quantity = quantityToLoad(planet.materials());
 
 		shipGroup.cargoAfterLoading(new Materials(quantity));
-		Materials materials = planet.withdrawMaterials(quantity);
-		shipGroup.load(materials);
+		shipGroup.load(planet.withdrawMaterials(quantity));
 	}
 
 	private void loadCapital(Planet planet) {
-		double quantity = Math.min(planet.capital().quantity(), cargo.quantity());
-
-		if (quantity == 0)
-			throw new IllegalStateException("No capital available to load");
+		double quantity = quantityToLoad(planet.capital());
 
 		shipGroup.cargoAfterLoading(new Capital(quantity));
-		Capital capital = planet.withdrawCapital(quantity);
-		shipGroup.load(capital);
+		shipGroup.load(planet.withdrawCapital(quantity));
 	}
 
 	private void loadColonists(Planet planet) {
-		shipGroup.cargoAfterLoading(cargo);
-		Colonists colonists = planet.withdrawColonists(cargo.quantity());
-		shipGroup.load(colonists);
+		double quantity = quantityToLoad(planet.colonists());
+
+		shipGroup.cargoAfterLoading(new Colonists(quantity));
+		shipGroup.load(planet.withdrawColonists(quantity));
+	}
+
+	/**
+	 * The requested quantity, or all of the stock if there is less. As in OpenGS, asking for more
+	 * than fits is refused, even if the stock itself would fit.
+	 */
+	private double quantityToLoad(Cargo stock) {
+		double available = shipGroup.availableCapacity();
+
+		if (available <= 0.0) {
+			throw new IllegalArgumentException("Ship group %s has no free cargo space".formatted(shipGroup.shipGroupId()));
+		}
+
+		if (cargo.quantity() > available + GalaxyConstants.CARGO_ALLOWANCE * shipGroup.groupSize()) {
+			throw new IllegalArgumentException("Cargo capacity exceeded, available %s, requested %s".formatted(available, cargo.quantity()));
+		}
+
+		double quantity = Math.min(stock.quantity(), Math.min(cargo.quantity(), available));
+
+		if (quantity <= 0.0) {
+			throw new IllegalStateException("Nothing to load to ship group %s, requested %s, in stock %s".formatted(shipGroup.shipGroupId(), cargo, stock));
+		}
+
+		return quantity;
 	}
 }

@@ -28,7 +28,17 @@ public final class Productions {
 		return Optional.ofNullable(productions.get(planet));
 	}
 
+	/**
+	 * Replaces the planet's production. Materials of the previous one go back to the planet, so the
+	 * production can be changed any number of times before the turn runs.
+	 *
+	 * @throws IllegalArgumentException if the production was made for another planet
+	 */
 	public void start(Planet planet, Race race, Production production) {
+		if (!production.worksAt(planet)) {
+			throw new IllegalArgumentException("Production was made for another planet, cannot start it at planet %s".formatted(planet.planetId()));
+		}
+
 		if (productions.containsKey(planet)) {
 			Production prev = productions.get(planet);
 			Materials prevMaterials = prev.cancel();

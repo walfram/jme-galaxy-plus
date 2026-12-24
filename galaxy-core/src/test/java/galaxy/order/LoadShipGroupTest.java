@@ -100,6 +100,70 @@ class LoadShipGroupTest {
 	}
 
 	@Test
+	void should_load_what_is_there_if_more_is_requested() {
+		assertLoads(new Colonists(10.0), new Colonists(12.0));
+		assertLoads(new Capital(5.0), new Capital(12.0));
+		assertLoads(new Materials(5.0), new Materials(12.0));
+	}
+
+	private void assertLoads(Cargo expected, Cargo requested) {
+		Race race = new Race("foo");
+		Planet planet = stockedPlanet(race);
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.freighter());
+
+		load(shipGroup, planet, requested);
+
+		assertEquals(expected, shipGroup.cargo());
+		assertEquals(expected instanceof Colonists ? 0.0 : 10.0, planet.colonists().quantity());
+		assertEquals(expected instanceof Capital ? 0.0 : 5.0, planet.capital().quantity());
+		assertEquals(expected instanceof Materials ? 0.0 : 5.0, planet.materials().quantity());
+	}
+
+	@Test
+	void should_refuse_more_than_fits_even_if_the_stock_would_fit() {
+		Race race = new Race("foo");
+		Planet planet = stockedPlanet(race);
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.freighter());
+
+		assertThrows(IllegalArgumentException.class, () -> load(shipGroup, planet, new Materials(16.0)));
+
+		assertStockUntouched(planet);
+		assertEquals(new EmptyCargo(), shipGroup.cargo());
+	}
+
+	@Test
+	void should_trim_a_rounding_excess_per_ship() {
+		Race race = new Race("foo");
+		Planet planet = stockedPlanet(race);
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler(), 2);
+
+		assertThrows(IllegalArgumentException.class, () -> load(shipGroup, planet, new Materials(2.12)));
+		load(shipGroup, planet, new Materials(2.11));
+
+		assertEquals(new Materials(2.1), shipGroup.cargo());
+	}
+
+	@Test
+	void should_top_up_a_partly_loaded_group_until_it_is_full() {
+		Race race = new Race("foo");
+		Planet planet = stockedPlanet(race);
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.freighter());
+		shipGroup.load(new Colonists(11.0));
+
+		assertThrows(IllegalArgumentException.class, () -> load(shipGroup, planet, new Colonists(5.0)));
+		load(shipGroup, planet, new Colonists(4.0));
+
+		assertEquals(new Colonists(15.0), shipGroup.cargo());
+		assertEquals(6.0, planet.colonists().quantity());
+		assertThrows(IllegalArgumentException.class, () -> load(shipGroup, planet, new Colonists(0.001)));
+	}
+
+	private void load(ShipGroup shipGroup, Planet planet, Cargo requested) {
+		GameContext context = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
+		new LoadShipGroup(shipGroup.owner(), shipGroup, requested).applyTo(context);
+	}
+
+	@Test
 	void should_leave_cargo_on_planet_if_group_carries_another_kind() {
 		Race race = new Race("foo");
 		Planet planet = stockedPlanet(race);

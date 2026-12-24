@@ -11,6 +11,11 @@ public final class GalaxyConstants {
 	public static final double ARRIVAL_DISTANCE = 0.005;
 	/** The bigger this is, the less a big cargo bay gains over several small ones. */
 	public static final double CARGO_MAGIC = 20.0;
+	/**
+	 * How much more cargo than fits may be asked for, per ship, to allow for rounding. The excess
+	 * isn't loaded. {@code Utils.HALFLIMIT + EPSILON} in OpenGS's {@code LoadShips}.
+	 */
+	public static final double CARGO_ALLOWANCE = 0.0051;
 	/** Mass of a ship whose shields count at exactly their own strength. */
 	public static final double DEFENCE_BASE_MASS = 30.0;
 	public static final double DEFENCE_MASS_DEGREE = 1.0 / 3.0;
@@ -28,6 +33,8 @@ public final class GalaxyConstants {
 
 	/** Effort to raise any tech by one level; the tech costs in {@code game.properties}. */
 	public static final double TECH_COST = 5000.0;
+	/** The biggest ratio a tech can have in a science; OpenGS's {@code DefineScience}. */
+	public static final double MAX_SCIENCE_RATIO = 1_000_000_000.0;
 	/** Effort to turn one unit of materials into capital. */
 	public static final double CAPITAL_COST = 5.0;
 	/** Effort to turn one unit of materials into ships. */

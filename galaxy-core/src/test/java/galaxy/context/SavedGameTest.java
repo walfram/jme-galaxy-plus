@@ -103,7 +103,7 @@ class SavedGameTest {
 		Science science = new Science("fast-and-safe", Map.of(Tech.ENGINES, 0.75, Tech.SHIELDS, 0.25));
 		terran.sciences().add(science);
 
-		GameContext loaded = reloaded(new Productions(Map.of(planet, new ResearchScienceProduction(science))));
+		GameContext loaded = reloaded(new Productions(Map.of(planet, new ResearchScienceProduction(planet, science))));
 
 		assertEquals(science, loaded.races().raceById("terran").sciences().findByName("fast-and-safe"));
 		assertInstanceOf(ResearchScienceProduction.class, loaded.productions().atPlanet(planet).orElseThrow());
@@ -115,9 +115,9 @@ class SavedGameTest {
 		// 99 mass is made each turn, and one battle cruiser needs exactly 99
 		Production production = new ShipGroupBuildProduction(planet, Fixtures.battleCruiser(), new ShipGroups());
 		production.produce();
-		double unfinished = production.cancel().quantity();
 
 		Production loaded = reloaded(new Productions(Map.of(planet, production))).productions().atPlanet(planet).orElseThrow();
+		double unfinished = production.cancel().quantity();
 
 		assertTrue(unfinished > 0.0);
 		assertEquals(unfinished, loaded.cancel().quantity());

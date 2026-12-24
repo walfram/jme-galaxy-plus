@@ -45,6 +45,7 @@ final class JsonProductions {
 			case "SHIPS" -> new ShipGroupBuildProduction(json, planets, shipGroups);
 			case "TECH" -> new ResearchTechProduction(json, planets);
 			case "SCIENCE" -> new ResearchScienceProduction(
+					planet,
 					planet.owner().orElseThrow().sciences().findByName(json.required("target").asText()));
 			default -> throw new IllegalArgumentException("Unknown production type %s".formatted(type));
 		};

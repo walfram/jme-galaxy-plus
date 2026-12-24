@@ -57,8 +57,15 @@ public final class ShipGroupBuildProduction implements Production {
 	}
 
 	@Override
+	public boolean worksAt(Planet other) {
+		return planet.equals(other);
+	}
+
+	@Override
 	public Materials cancel() {
-		return new Materials(massFromPrevTurn);
+		Materials unfinished = new Materials(massFromPrevTurn);
+		massFromPrevTurn = 0.0;
+		return unfinished;
 	}
 
 	@Override
