@@ -11,8 +11,8 @@ public final class ShipGroup {
 	private final ShipGroupId shipGroupId;
 	private final Race owner;
 	private final ShipType type;
-	private final int groupSize;
 
+	private int groupSize;
 	private TechLevels techLevels;
 	private Cargo cargo;
 
@@ -48,6 +48,9 @@ public final class ShipGroup {
 		this(owner, type, groupSize, new TechLevels());
 	}
 
+	/**
+	 * Some ships of another group, with their share of its cargo.
+	 */
 	public ShipGroup(ShipGroup source, long count) {
 		this(
 				source.shipGroupId(),
@@ -55,7 +58,7 @@ public final class ShipGroup {
 				source.type(),
 				(int) count,
 				source.techLevels,
-				source.cargo()
+				source.cargo().share((double) count / source.groupSize())
 		);
 	}
 
@@ -83,6 +86,19 @@ public final class ShipGroup {
 
 		return cargo.combinedWith(added)
 				.orElseThrow(() -> new IllegalArgumentException("Cannot load different cargo types"));
+	}
+
+	/**
+	 * The group loses ships together with the cargo they carry. A group can't lose all its ships this
+	 * way; {@link galaxy.context.ShipGroups#lose} removes it instead.
+	 */
+	public void loseShips(int ships) {
+		if (ships < 0 || ships >= groupSize) {
+			throw new IllegalArgumentException("%s can't lose %d ships and stay a group".formatted(this, ships));
+		}
+		int left = groupSize - ships;
+		cargo = cargo.share((double) left / groupSize);
+		groupSize = left;
 	}
 
 	public ShipGroupId shipGroupId() {

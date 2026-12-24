@@ -72,6 +72,19 @@ public final class ShipGroups {
 		states.put(group, new InUpgrade(group, state.planet()));
 	}
 
+	/**
+	 * Ships destroyed in battle, which only groups in orbit take part in. A group that loses all its
+	 * ships is gone.
+	 */
+	public void lose(ShipGroup group, int ships) {
+		require(group, InOrbit.class);
+		if (ships == group.groupSize()) {
+			states.remove(group);
+		} else {
+			group.loseShips(ships);
+		}
+	}
+
 	// --- queries -----------------------------------------------------------
 
 	public List<InOrbit> orbiting() {

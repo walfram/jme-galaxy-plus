@@ -21,4 +21,9 @@ public sealed interface Cargo permits Capital, Colonists, Materials, EmptyCargo 
 	 * Writes the {@code cargo} field of a ship group, or nothing if there is no cargo.
 	 */
 	void serializeTo(ObjectNode target);
+
+	/**
+	 * The given part of this cargo, such as 0.2 for a fifth of it.
+	 */
+	Cargo share(double fraction);
 }

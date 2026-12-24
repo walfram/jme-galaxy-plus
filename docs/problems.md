@@ -49,7 +49,7 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 
 All in [galaxy-battle](../galaxy-battle/src/main/java/galaxy/battle/BattleGenerator.java), compared with OpenGS's `StandartBattleGenerator` (`src/objects/battle`).
 
-- [ ] **Survivors keep the whole group's cargo** (from reading). `Survivors` resizes a group with `new ShipGroup(group, count)`, which copies the total cargo to the smaller group, so each surviving ship carries more than before and the group can exceed its capacity.
+- [x] **Survivors keep the whole group's cargo** (from reading). **Done:** `new ShipGroup(group, count)` and `ShipGroup.loseShips` keep only the share of the ships that are left, as in OpenGS, which stores cargo per ship. The rest is lost.
 - [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
 - [x] **Results are not compared with OpenGS.** **Done** (confirmed): OpenGS's `StandartBattleGenerator`, which `BatSim` runs, and our generator were given the same fleets and seeds, and every shot and every survivor matched. That covers 60,000 random battles of 2 to 5 races, with one-sided wars, unarmed ships, missing shields and loaded cargo, and the built-in fleets with 6 seeds, including the 3 in `BattleRegressionTest`. Not covered: groups that don't fight, `GUARD`, planets and the battle filters, which ours doesn't have (see below).
 - [ ] **Every group at the planet fights** (confirmed in OpenGS). OpenGS's `FightPhase` adds all groups at the planet, but only `IN_ORBIT` groups fight (`addGroup(group, inBattle)`); the others are listed as `Out_Battle`. Ours has no such flag. It matters once battles are connected to `CombatPhase`.
@@ -85,7 +85,7 @@ Added from earlier design notes (since removed from this folder), after checking
 
 - [x] **Population growth never runs.** **Done:** `ProductionPhase` grows the population of every owned planet after all productions, as in OpenGS. It is a hidden step, `PopulationGrowth`, that players can't order; it replaces `PopulationGrowProduction`.
 - [ ] **Planets without a production make nothing** (from reading). In OpenGS a colonized planet starts with capital (`Galaxy.DefaultProductionType=CAP`). Ours only grows its population until a production is ordered.
-- [ ] **Ship groups can't be removed.** `ShipGroups` has no remove method. Combat losses, joining and breaking up groups all need one.
+- [x] **Ship groups can't be removed.** **Done** for combat: `ShipGroups.lose` takes away destroyed ships and removes a group that has none left. Joining and breaking up groups will need their own transitions.
 - [x] **Ships in hyperspace can't move.** **Done:** `MovePhase` moves them by their speed on a wrap-around `GalaxyMap`, starting in the turn they are sent. The map's size is part of `GameContext` and of the save file (`map.size`).
 - [ ] **Ships can be sent any distance.** In OpenGS the destination must be within 40 (`Galaxy.MaxDistanceToSend`) times the race's engine level of one of its own planets (`Galaxy.canSendTo`).
 - [ ] **A launched group can't be redirected.** OpenGS lets a group be sent again, or recalled to its planet, until the turn runs (`ShipGroup.canSend`). `SendShipGroup` only accepts groups in orbit.
@@ -122,7 +122,7 @@ The others are for background and explanations:
 1. **Production** (done). `ProductionPhase` runs all productions, then grows population. Fix the owner check in `StartProduction`. *Done when* a planet builds a ship and grows in one turn.
 2. **Movement** (done). Distance and map size, launch, travel and arrival. Fix the origin check in `SendShipGroup`. *Done when* a test builds a ship, sends it and sees it arrive.
 3. **Saving** (done). `serializeTo`, the constructor changes, the loading gaps and the new shape of `InTransfer`. From then on, new state gets its `serializeTo` when it is written. *Done when* saving, loading and saving again gives the same JSON.
-4. **Combat.** Battles match OpenGS (done). Next, fix the survivors' cargo, remove destroyed groups, and connect `CombatPhase` and `BombingPhase`, with the planet, GUARD and orbit-only items. *Done when* a turn with a battle runs from start to finish.
+4. **Combat.** Battles match OpenGS (done). Losses can be applied to ship groups (done). Next, connect `CombatPhase` and `BombingPhase`, with the planet, GUARD and orbit-only items. *Done when* a turn with a battle runs from start to finish.
 5. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, science, quitting and victory. *Done when* a game can be played to the end without a UI.
 6. **UI.** Galaxy, planet and ship design views.
 

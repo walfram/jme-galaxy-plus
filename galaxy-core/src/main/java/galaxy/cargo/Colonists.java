@@ -21,4 +21,9 @@ public record Colonists(double quantity) implements Cargo {
 				.put("type", "COLONISTS")
 				.put("quantity", quantity);
 	}
+
+	@Override
+	public Colonists share(double fraction) {
+		return new Colonists(quantity * fraction);
+	}
 }

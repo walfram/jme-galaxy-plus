@@ -49,4 +49,9 @@ public record Materials(double quantity) implements Cargo {
 				.put("type", "MATERIALS")
 				.put("quantity", quantity);
 	}
+
+	@Override
+	public Materials share(double fraction) {
+		return new Materials(quantity * fraction);
+	}
 }

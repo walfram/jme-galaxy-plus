@@ -18,4 +18,9 @@ public record EmptyCargo() implements Cargo {
 	@Override
 	public void serializeTo(ObjectNode target) {
 	}
+
+	@Override
+	public EmptyCargo share(double fraction) {
+		return this;
+	}
 }

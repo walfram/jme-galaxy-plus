@@ -21,4 +21,9 @@ public record Capital(double quantity) implements Cargo {
 				.put("type", "CAPITAL")
 				.put("quantity", quantity);
 	}
+
+	@Override
+	public Capital share(double fraction) {
+		return new Capital(quantity * fraction);
+	}
 }
