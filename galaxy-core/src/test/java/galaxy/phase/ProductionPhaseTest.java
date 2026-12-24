@@ -1,6 +1,7 @@
 package galaxy.phase;
 
 import galaxy.Fixtures;
+import galaxy.GalaxyMap;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.Tech;
@@ -69,6 +70,7 @@ class ProductionPhaseTest {
 	void should_skip_planets_without_an_owner() {
 		Planet planet = halfPopulatedPlanet();
 		GameContext game = new GameContext(
+				new GalaxyMap(1000.0),
 				new Races(List.of(race)),
 				new Planets(List.of(planet)),
 				new ShipGroups(),
@@ -89,7 +91,7 @@ class ProductionPhaseTest {
 	}
 
 	private GameContext game(Planet... planets) {
-		return new GameContext(new Races(List.of(race)), new Planets(List.of(planets)), new ShipGroups(), new Productions());
+		return new GameContext(new GalaxyMap(1000.0), new Races(List.of(race)), new Planets(List.of(planets)), new ShipGroups(), new Productions());
 	}
 
 }

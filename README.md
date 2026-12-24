@@ -16,7 +16,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 ### How `galaxy-core` fits together
 
-- **`GameContext`** holds the whole game state: races, planets, ship groups and productions. `JsonGameContext` reads it from JSON.
+- **`GameContext`** holds the whole game state: the map, races, planets, ship groups and productions. `JsonGameContext` reads it from JSON.
 - **`Order`** is a player action applied to the context, such as `SendShipGroup` or `StartProduction`.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.

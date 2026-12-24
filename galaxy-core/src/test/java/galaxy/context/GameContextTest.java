@@ -2,6 +2,7 @@ package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import galaxy.GalaxyMap;
 import galaxy.cargo.Colonists;
 import galaxy.planet.PlanetId;
 import galaxy.ship.ShipGroup;
@@ -20,6 +21,8 @@ public class GameContextTest {
 		JsonNode root = mapper.readTree(getClass().getResourceAsStream("/sample-galaxy.json"));
 
 		GameContext context = assertDoesNotThrow(() -> new JsonGameContext(root).parse());
+
+		assertEquals(new GalaxyMap(320.0), context.map());
 
 		Races races = context.races();
 		assertNotNull(races);

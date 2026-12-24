@@ -1,4 +1,7 @@
 {
+  "map": {
+    "size": 320.0
+  },
   "factions": {
     "terran": {
       "techLevels": {

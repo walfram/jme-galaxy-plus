@@ -16,7 +16,7 @@ public class Fixtures {
 	 * A game with nothing in it but the given ship groups.
 	 */
 	public static GameContext context(ShipGroups shipGroups) {
-		return new GameContext(new Races(List.of()), new Planets(List.of()), shipGroups, new Productions());
+		return new GameContext(new GalaxyMap(1000.0), new Races(List.of()), new Planets(List.of()), shipGroups, new Productions());
 	}
 
 	/**

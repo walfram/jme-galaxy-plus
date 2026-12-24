@@ -42,7 +42,7 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 - [ ] **`StartProduction` can name two different planets** (from reading). The order and the production each hold a planet, and nothing checks that they are the same. A race could order its own planet to run a production made for another one.
 - [x] **A failed cargo load loses the cargo** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) takes it from the planet before the ship group checks capacity. **Done:** the order checks that the cargo fits and is of the same kind before taking it from the planet.
 - [ ] **Loading too many colonists fails** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) loads as much capital or materials as the planet has, but throws an exception when more colonists are asked for than it has. OpenGS loads what is there for every cargo type (`ShipGroup.load`). Our code that limits the amount is commented out.
-- [ ] **`SendShipGroup` ignores a wrong origin** (from reading). [SendShipGroup](../galaxy-core/src/main/java/galaxy/order/SendShipGroup.java) checks that the group is in orbit, but not that it orbits the given origin.
+- [x] **`SendShipGroup` ignores a wrong origin** (from reading). [SendShipGroup](../galaxy-core/src/main/java/galaxy/order/SendShipGroup.java) checks that the group is in orbit, but not that it orbits the given origin. **Done:** it checks the origin and, as in OpenGS, refuses ships without speed and leaves a group in orbit when it is sent to the planet it is already at.
 - [x] **`StandardTurn` drops phase results** (from reading). [StandardTurn](../galaxy-core/src/main/java/galaxy/phase/StandardTurn.java) passed the original `context` to every phase and ignored what the earlier ones returned. **Done:** phases change the game in place and `execute()` returns nothing, so there is no result to drop.
 
 ### Battles
@@ -73,7 +73,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] 11 of the 12 turn phases are empty; `ProductionPhase` works.
+- [ ] 9 of the 12 turn phases are empty; `SendShipGroupsPhase`, `MovePhase` and `ProductionPhase` work.
 - [ ] Combat isn't connected to `CombatPhase`.
 - [ ] `ResearchScienceProduction` is empty. Science splits the planet's effort between several techs by ratio.
 - [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit. The empty `ShipGroupUpgradeProduction` can then be removed.
@@ -86,7 +86,11 @@ Added from earlier design notes (since removed from this folder), after checking
 - [x] **Population growth never runs.** **Done:** `ProductionPhase` grows the population of every owned planet after all productions, as in OpenGS. It is a hidden step, `PopulationGrowth`, that players can't order; it replaces `PopulationGrowProduction`.
 - [ ] **Planets without a production make nothing** (from reading). In OpenGS a colonized planet starts with capital (`Galaxy.DefaultProductionType=CAP`). Ours only grows its population until a production is ordered.
 - [ ] **Ship groups can't be removed.** `ShipGroups` has no remove method. Combat losses, joining and breaking up groups all need one.
-- [ ] **Ships in hyperspace can't move.** `InHyperspace` has coordinates, but nothing updates them by speed each turn. `MovePhase` needs this. `galaxy-core` also has no distance calculation and doesn't know the map size; OpenGS uses a wrap-around map by default (`ToroidalMapGeometry`).
+- [x] **Ships in hyperspace can't move.** **Done:** `MovePhase` moves them by their speed on a wrap-around `GalaxyMap`, starting in the turn they are sent. The map's size is part of `GameContext` and of the save file (`map.size`).
+- [ ] **Ships can be sent any distance.** In OpenGS the destination must be within 40 (`Galaxy.MaxDistanceToSend`) times the race's engine level of one of its own planets (`Galaxy.canSendTo`).
+- [ ] **A launched group can't be redirected.** OpenGS lets a group be sent again, or recalled to its planet, until the turn runs (`ShipGroup.canSend`). `SendShipGroup` only accepts groups in orbit.
+- [ ] **Generated maps have no size.** The map generator returns planets around (0, 0) but no size for `GalaxyMap`, and it measures the distances between planets without wrapping around (`OccupiedPoints`). The size must leave enough room between planets at opposite edges.
+- [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored.
 - [ ] **Transfer and upgrade never finish.** There is no way back from `InUpgrade` to orbit or from `InTransfer` to launched, and a ship group's owner can't change. As decided below, `InTransfer` should hold an origin and a destination like `Launched`, without `from` and `to`; `ShipGroups.transfer()` should start from `Launched`, not `InOrbit`; and `ShipTransfer` should return the groups to `Launched`. `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this.
 - [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one.
@@ -116,10 +120,10 @@ The others are for background and explanations:
 ## Suggested order of work
 
 1. **Production** (done). `ProductionPhase` runs all productions, then grows population. Fix the owner check in `StartProduction`. *Done when* a planet builds a ship and grows in one turn.
-2. **Movement.** Distance and map size, launch, travel and arrival. Fix the origin check in `SendShipGroup`. *Done when* a test builds a ship, sends it and sees it arrive.
+2. **Movement** (done). Distance and map size, launch, travel and arrival. Fix the origin check in `SendShipGroup`. *Done when* a test builds a ship, sends it and sees it arrive.
 3. **Saving.** `serializeTo`, the constructor changes, the loading gaps and the new shape of `InTransfer`. From then on, new state gets its `serializeTo` when it is written. *Done when* saving, loading and saving again gives the same JSON.
 4. **Combat.** Compare battles with OpenGS's `BatSim` first, so a wrong battle isn't mistaken for a turn bug. Then fix the survivors' cargo, remove destroyed groups, and connect `CombatPhase` and `BombingPhase`, with the planet, GUARD and orbit-only items. *Done when* a turn with a battle runs from start to finish.
-5. **Remaining rules.** Upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, science, quitting and victory. *Done when* a game can be played to the end without a UI.
+5. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, science, quitting and victory. *Done when* a game can be played to the end without a UI.
 6. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels. Move the app's logging config out of `galaxy-battle` before the jME replay starts.

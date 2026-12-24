@@ -1,6 +1,7 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import galaxy.GalaxyMap;
 
 /**
  * Reads a saved game.
@@ -23,7 +24,7 @@ public final class JsonGameContext {
 		Productions productions = new Productions(
 				new JsonProductions(entities.path("productions"), planets, shipGroups).parse()
 		);
-		return new GameContext(races, planets, shipGroups, productions);
+		return new GameContext(new GalaxyMap(root.required("map")), races, planets, shipGroups, productions);
 	}
 
 }

@@ -7,6 +7,8 @@ package galaxy;
 public final class GalaxyConstants {
 	/** Speed of a ship that is nothing but engines, at tech level 1. */
 	public static final double SHIP_BASE_SPEED = 20.0;
+	/** A ship group with less than this left to travel has arrived; {@code Utils.HALFLIMIT}. */
+	public static final double ARRIVAL_DISTANCE = 0.005;
 	/** The bigger this is, the less a big cargo bay gains over several small ones. */
 	public static final double CARGO_MAGIC = 20.0;
 	/** Mass of a ship whose shields count at exactly their own strength. */

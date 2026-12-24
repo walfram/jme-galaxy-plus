@@ -1,5 +1,6 @@
 package galaxy.context;
 
+import galaxy.GalaxyMap;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.race.RaceId;
@@ -37,6 +38,18 @@ public final class ShipGroups {
 	public void enterHyperspace(ShipGroup group) {
 		Launched state = require(group, Launched.class);
 		states.put(group, new InHyperspace(group, state.origin(), state.destination(), state.origin().coordinates()));
+	}
+
+	/**
+	 * One turn of travel through hyperspace. The group goes into orbit if it reaches its destination.
+	 */
+	public void move(ShipGroup group, GalaxyMap map) {
+		InHyperspace state = require(group, InHyperspace.class);
+		if (state.arrivesThisTurn(map)) {
+			arrive(group);
+		} else {
+			states.put(group, state.moved(map));
+		}
 	}
 
 	public void arrive(ShipGroup group) {

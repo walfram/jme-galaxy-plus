@@ -28,10 +28,18 @@ public final class SendShipGroup implements Order {
 			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
 		}
 
-		Optional<Planet> check = context.shipGroups().findPlanet(shipGroup);
+		Optional<Planet> orbited = context.shipGroups().findPlanet(shipGroup);
 
-		if (check.isEmpty()) {
+		if (orbited.filter(origin::equals).isEmpty()) {
 			throw new IllegalStateException("Ship group %s is not in orbit of %s".formatted(shipGroup.shipGroupId(), origin.planetId()));
+		}
+
+		if (shipGroup.speed() <= 0.0) {
+			throw new IllegalStateException("Ship group %s cannot move, its speed is zero".formatted(shipGroup.shipGroupId()));
+		}
+
+		if (destination.equals(origin)) {
+			return; // already there, so it stays in orbit
 		}
 
 		context.shipGroups().launch(shipGroup, destination);
