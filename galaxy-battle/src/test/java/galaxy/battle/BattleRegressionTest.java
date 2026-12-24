@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Pins down whole battles for fixed seeds, so that restructuring the code can't change a battle
  * unnoticed. A failure means the random numbers are used in a different order, or a rule changed.
+ * These battles were compared with OpenGS's {@code StandartBattleGenerator} and matched shot by shot.
  */
 class BattleRegressionTest {
 
