@@ -53,6 +53,20 @@ class ProductionsTest {
 		assertEquals(returned, shipyard.materials().quantity());
 	}
 
+	@Test
+	void abandoned_production_should_return_no_materials() {
+		race.shipTypes().add(Fixtures.battleCruiser());
+		Planet shipyard = Fixtures.developedPlanet(race);
+		Productions productions = new Productions();
+		productions.start(shipyard, race, new ShipGroupBuildProduction(shipyard, Fixtures.battleCruiser(), new ShipGroups()));
+		productions.produce();
+
+		productions.abandon(shipyard);
+
+		assertTrue(productions.atPlanet(shipyard).isEmpty());
+		assertEquals(0.0, shipyard.materials().quantity());
+	}
+
 	private void shouldReplace(Production previous) {
 		Productions productions = new Productions();
 		productions.start(planet, race, previous);

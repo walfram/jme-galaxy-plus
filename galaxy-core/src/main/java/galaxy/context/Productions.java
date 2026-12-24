@@ -57,6 +57,14 @@ public final class Productions {
 		productions.put(planet, production);
 	}
 
+	/**
+	 * Ends the planet's production, if it has one, because nobody is left there. Unlike in
+	 * {@link #start}, materials of unfinished work are lost.
+	 */
+	public void abandon(Planet planet) {
+		productions.remove(planet);
+	}
+
 	public boolean isBuilding(Race race, ShipType shipType) {
 		return ownedBy(race).anyMatch(production ->
 				production instanceof ShipGroupBuildProduction build && build.builds(shipType));

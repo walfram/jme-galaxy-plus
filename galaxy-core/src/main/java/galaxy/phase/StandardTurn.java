@@ -21,7 +21,7 @@ public final class StandardTurn implements Phase {
 	public StandardTurn(RandomGenerator random) {
 		this(
 				List.of(
-						new ClearBattles(),
+						new ClearReports(),
 						new QuitBySleep(),
 						new QuitByNoPlanets(),
 						new ShipTransfer(),

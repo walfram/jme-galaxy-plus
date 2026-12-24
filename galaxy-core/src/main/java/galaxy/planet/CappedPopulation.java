@@ -52,6 +52,28 @@ public final class CappedPopulation implements Population {
 	}
 
 	/**
+	 * Whether anybody is left after bombing. Colonists count by their packed quantity, as in OpenGS.
+	 */
+	public boolean survives(double damage) {
+		return value() > damage || colonistsValue() > damage;
+	}
+
+	/**
+	 * Bombs kill colonists, up to the damage, and then as much of the population as well.
+	 */
+	public void kill(double damage) {
+		value -= Math.min(damage, colonistsValue()) * GalaxyConstants.COLONISTS_PACK_RATIO;
+		value -= Math.min(damage, value());
+	}
+
+	/**
+	 * Nobody is left.
+	 */
+	public void clear() {
+		value = 0.0;
+	}
+
+	/**
 	 * Writes the whole population, colonists included.
 	 */
 	public void serializeTo(ObjectNode target) {

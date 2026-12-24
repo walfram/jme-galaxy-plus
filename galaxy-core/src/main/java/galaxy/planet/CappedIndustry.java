@@ -2,6 +2,7 @@ package galaxy.planet;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.cargo.Capital;
+import galaxy.cargo.Materials;
 
 public final class CappedIndustry implements Industry {
 
@@ -41,6 +42,25 @@ public final class CappedIndustry implements Industry {
 		value -= requested.quantity();
 
 		return new Capital(requested.quantity());
+	}
+
+	/**
+	 * Bombs destroy industry in use, up to the damage. Capital waiting to be used is safe, but takes the
+	 * place of the industry lost.
+	 *
+	 * @return the materials left of what was destroyed
+	 */
+	public Materials destroy(double damage) {
+		double destroyed = Math.min(damage, value());
+		value -= destroyed;
+		return new Materials(destroyed);
+	}
+
+	/**
+	 * Nothing is left, not even capital.
+	 */
+	public void clear() {
+		value = 0.0;
 	}
 
 	/**

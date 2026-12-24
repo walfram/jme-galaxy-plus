@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. A turn now runs combat, production, population growth and movement, but most of its other phases are still empty. Bombing comes next, and filling in the missing rules should come before any further redesign.
+**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, production, population growth and movement, but half of its phases are still empty. Filling in the missing rules comes next, before any further redesign.
 
 ## What is good
 
@@ -46,10 +46,12 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] 7 of the 12 turn phases are empty; `ShipTransfer`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase` and `ProductionPhase` work.
+- [ ] 6 of the 12 turn phases are empty; `ShipTransfer`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase`, `BombingPhase` and `ProductionPhase` work.
 - [x] Combat isn't connected to `CombatPhase`.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
-- [ ] **Battle reports aren't saved.** `GameContext.battles()` keeps those of the current turn, and they are lost when the game is closed. OpenGS writes them to a separate file per turn.
+- [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn.
+- [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither.
+- [ ] **Only the default bombing rule** (from reading). A game of OpenGS can choose another one with `Galaxy.BombingGenerator`, such as siege, capture, or damage weakened by the owner's shields (`objects/bombing`).
 - [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit; until then there is no way back from `InUpgrade`.
 - [ ] Orders to split, join, break, gift and unload ship groups, and to name a planet. Joining and breaking up groups need their own transitions in `ShipGroups`.
 - [ ] **Tiny cargo loads are accepted** (from reading). OpenGS refuses an order for less than 0.01 per ship (`LoadShips`); ours has no minimum.
@@ -97,10 +99,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement and saving are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat and bombing are done. New state gets its `serializeTo` when it is written.
 
-1. **Combat.** Battles match OpenGS and are fought in `CombatPhase`. Next, `BombingPhase`. *Done when* a turn can bomb a planet after a battle.
-2. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
-3. **UI.** Galaxy, planet and ship design views.
+1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

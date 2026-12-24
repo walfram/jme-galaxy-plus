@@ -6,19 +6,20 @@ import galaxy.GalaxyMap;
 import java.util.List;
 
 /**
- * The whole state of a game. It hides nothing on purpose: it only keeps the map and the five
+ * The whole state of a game. It hides nothing on purpose: it only keeps the map and the six
  * collections together, and each of them guards its own rules. Take a single collection instead of the context
  * where that is enough.
  *
- * @param battles the battles of the current turn; not part of a saved game
+ * @param battles  the battles of the current turn; not part of a saved game
+ * @param bombings the bombings of the current turn; not part of a saved game
  */
-public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, Battles battles) {
+public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, Battles battles, Bombings bombings) {
 
 	/**
-	 * A game in which no battle has been fought this turn.
+	 * A game in which no battle has been fought and no planet bombed this turn.
 	 */
 	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions) {
-		this(map, races, planets, shipGroups, productions, new Battles());
+		this(map, races, planets, shipGroups, productions, new Battles(), new Bombings());
 	}
 
 	/**
@@ -29,8 +30,8 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 	}
 
 	/**
-	 * Writes the game in the form {@link JsonGameContext} reads. Leaves out the battles, whose reports are
-	 * large and not needed to play on.
+	 * Writes the game in the form {@link JsonGameContext} reads. Leaves out the battles and bombings,
+	 * which are not needed to play on.
 	 */
 	public void serializeTo(ObjectNode target) {
 		map.serializeTo(target.putObject("map"));

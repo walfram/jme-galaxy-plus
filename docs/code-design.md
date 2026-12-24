@@ -21,7 +21,7 @@ Open design questions are listed in [problems.md](problems.md), under "Decisions
 
 ## Specific to this project
 
-- **`GameContext` hides nothing:** it is a record that keeps the map, races, planets, ship groups, productions and the battles of the current turn together. Each of those guards its own rules, so an interface in front of them would only repeat them. Reading a saved game is separate, in `JsonGameContext`.
+- **`GameContext` hides nothing:** it is a record that keeps the map, races, planets, ship groups, productions and the battles and bombings of the current turn together. Each of those guards its own rules, so an interface in front of them would only repeat them. Reading a saved game is separate, in `JsonGameContext`.
 - **A turn changes the game in place:** `Phase.execute(GameContext)` returns nothing, and orders and productions change the existing objects too, as in OpenGS. Small values such as `TechLevels` and `Materials` stay immutable. A phase that fails halfway leaves the state half changed, so save the game before each turn.
 - **Domain classes read and write their own JSON:** the rules are tied to Jackson, and that is accepted.
   - Loading uses `JsonNode` constructors, with separate readers such as `JsonShipGroups` where parsing needs lookups or a choice of type.

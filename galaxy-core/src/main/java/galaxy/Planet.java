@@ -2,6 +2,7 @@ package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import galaxy.bombing.BombingResult;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
@@ -176,6 +177,23 @@ public final class Planet {
 
 		withdrawMaterials(stored);
 		return stored + extra * resources.value() / (effortPerUnit * resources.value() + 1.0);
+	}
+
+	/**
+	 * Bombs the planet by the rules of OpenGS's {@code DGBombingGenerator}. Destroyed industry becomes
+	 * materials. If nobody survives, everything but the materials is gone, and so is the owner.
+	 */
+	public BombingResult bomb(double damage) {
+		unloadMaterials(industry.destroy(damage));
+		if (population.survives(damage)) {
+			population.kill(damage);
+			return BombingResult.DAMAGED;
+		}
+
+		population.clear();
+		industry.clear();
+		owner = Optional.empty();
+		return BombingResult.WIPED;
 	}
 
 	public Optional<Race> owner() {

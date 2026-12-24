@@ -3,6 +3,7 @@ package galaxy.planet;
 import galaxy.Effort;
 import galaxy.Planet;
 import galaxy.Race;
+import galaxy.bombing.BombingResult;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
@@ -228,6 +229,62 @@ public class PlanetTest {
 
 		assertEquals(0.11, planet.manufacture(10.0));
 		assertEquals(0.0, planet.materials().quantity());
+	}
+
+	@Test
+	void bombs_should_turn_industry_into_materials() {
+		Planet planet = settled(1000.0, 800.0, 500.0);
+
+		assertEquals(BombingResult.DAMAGED, planet.bomb(200.0));
+
+		assertEquals(600.0, planet.population().value());
+		assertEquals(300.0, planet.industry().value());
+		assertEquals(0.0, planet.capital().quantity());
+		assertEquals(200.0, planet.materials().quantity());
+		assertTrue(planet.owner().isPresent());
+	}
+
+	@Test
+	void bombs_should_kill_colonists_and_population() {
+		Planet planet = settled(1000.0, 1080.0, 0.0);
+
+		assertEquals(BombingResult.DAMAGED, planet.bomb(100.0));
+
+		assertEquals(0.0, planet.colonists().quantity());
+		assertEquals(900.0, planet.population().value());
+		assertEquals(0.0, planet.materials().quantity());
+	}
+
+	@Test
+	void many_colonists_should_survive_more_damage_than_the_population() {
+		// size 10 with 90 colonists, who carry 8 people each
+		Planet planet = settled(10.0, 730.0, 0.0);
+
+		assertEquals(BombingResult.DAMAGED, planet.bomb(50.0));
+
+		// 50 colonists and 10 people are dead, and 320 are left
+		assertEquals(10.0, planet.population().value());
+		assertEquals(38.75, planet.colonists().quantity());
+	}
+
+	@Test
+	void damage_equal_to_the_population_should_wipe_out_the_planet() {
+		Planet planet = settled(1000.0, 500.0, 700.0);
+		planet.unloadMaterials(new Materials(30.0));
+
+		assertEquals(BombingResult.WIPED, planet.bomb(500.0));
+
+		assertEquals(0.0, planet.population().value());
+		assertEquals(0.0, planet.industry().value());
+		assertEquals(0.0, planet.capital().quantity());
+		assertEquals(530.0, planet.materials().quantity());
+		assertEquals(Optional.empty(), planet.owner());
+	}
+
+	private Planet settled(double size, double population, double industry) {
+		Planet planet = new Planet(new Coordinates(1, 2), new Size(size), new Resources(10.0), new PopulationOf(population), new IndustryOf(industry));
+		planet.changeOwner(new Race("test"));
+		return planet;
 	}
 
 }
