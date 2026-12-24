@@ -1,6 +1,6 @@
 # Problem list
 
-Started as a review of the active modules at commit `b0c9de1` (2026-12-04). Last checked against the code at `bc24eec` (2026-12-24). For what the project contains, see the [README](../README.md).
+Started as a review of the active modules at commit `b0c9de1` (2026-12-04). Last checked against the code at `5b2b6b2` (2026-12-24). For what the project contains, see the [README](../README.md).
 
 Tick items off as they are fixed; ticked items are removed in later clean-ups and stay in git history. Ticked decisions stay until they are built. Each problem is marked with how it was found:
 
@@ -17,15 +17,6 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **No UI dependency in the rules**, which makes them easy to test.
 
 ## Bugs
-
-### Orders and turns
-
-- [x] **`StartProduction` can name two different planets** (from reading). Every production now knows its planet, science included, and starting it at another one is refused.
-- [x] **Loading more cargo than there is fails** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) now loads what the planet has, for colonists too. Asking for more than fits is still refused, apart from a small allowance for rounding, as in OpenGS's `LoadShips` order. One difference on purpose: if the planet has none of the cargo, ours refuses the order, while OpenGS loads nothing without an error.
-- [x] **`StartProduction` doesn't check the ship type** (from reading). A ship type or science the race hasn't defined is now refused, as in OpenGS.
-- [x] **`DefineShipType` replaces a ship type of the same name** (from reading). A name already in use is now refused, as in OpenGS.
-- [x] **`DefineScience` replaces a science of the same name** (from reading). A name already in use is now refused, as in OpenGS.
-- [x] **Sciences and ship types can't be removed** (from reading). `RemoveScience` refuses while a planet of the race is researching it, and `RemoveShipType` while the race has such ships or is building them, as in OpenGS.
 
 ### Battles
 
@@ -56,9 +47,9 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 - [ ] 8 of the 12 turn phases are empty; `ShipTransfer`, `SendShipGroupsPhase`, `MovePhase` and `ProductionPhase` work.
 - [ ] Combat isn't connected to `CombatPhase`.
-- [x] `ResearchScienceProduction` splits the planet's effort between several techs by ratio, as in OpenGS. Only the proportions matter, and a science needs at least one ratio above 0.
-- [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit; until then there is no way back from `InUpgrade`. The empty `ShipGroupUpgradeProduction` has been removed.
+- [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit; until then there is no way back from `InUpgrade`.
 - [ ] Orders to split, join, break, gift and unload ship groups, and to name a planet. Joining and breaking up groups need their own transitions in `ShipGroups`.
+- [ ] **Tiny cargo loads are accepted** (from reading). OpenGS refuses an order for less than 0.01 per ship (`LoadShips`); ours has no minimum.
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
 
@@ -80,6 +71,11 @@ Added from earlier design notes (since removed from this folder), after checking
 - [ ] **Do destroyed ships leave materials and industry on the planet?** (confirmed in OpenGS) Ours leave nothing. OpenGS has this as an optional battle rule, `Splinters`, which is off unless a game turns it on (`Battle.UseSplinters` or `Battle.Options`). After the battle the planet gets materials, `(ship mass + cargo) / 2`, and industry, `ship mass / 10`, summed over all destroyed ships of every race. Ship mass is without cargo. Only capital and materials count as cargo; colonists are simply lost. Needs a planet in the battle. Options: always on, always off, or a setting per game.
 
 Already settled by the code: ship types and tech levels belong to the race; planets and ship groups belong to the context.
+
+## Differences from OpenGS on purpose
+
+- **Loading cargo the planet has none of** is refused with an error. OpenGS loads nothing and doesn't say so.
+- **A ship type and a science can have the same name**, or the name of a built-in production. OpenGS refuses this because its orders refer to all of them by name; ours use objects, and a saved game stores the kind of production separately.
 
 ## Map generator distances
 
