@@ -8,8 +8,8 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 | Module | Purpose |
 |---|---|
-| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, loading and saving state as JSON. Also small general helpers in the packages `common` (`Deferred`, `Settings`) and `random` |
-| `galaxy-battle` | Battles between fleets, in rounds as in OpenGS, with a full report that can be saved as JSON; uses `galaxy-core`. Includes a [console app](#battle-simulator) |
+| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, [battles](#how-battles-work), loading and saving state as JSON. Also small general helpers in the packages `common` (`Deferred`, `Settings`) and `random` |
+| `galaxy-battle` | The [battle simulator](#battle-simulator), a console app for trying out battles without a game, and its built-in fleets; uses `galaxy-core` |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
 | `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid) and UI images; not used by the other modules yet |
@@ -22,7 +22,9 @@ The project is currently a **game-rules library with tests, not a playable game*
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.
 - **`GalaxyConstants`** holds the fixed numbers of the rules, such as the cost of a tech level.
 
-### How `galaxy-battle` fits together
+### How battles work
+
+The battle rules are in `galaxy-core`, in the package `galaxy.battle`.
 
 - **`BattleGenerator`** fights one battle from the fleets and a seed, and returns a `BattleReport`. It doesn't change the fleets; `Survivors` works out what is left of them. The same fleets and seed always give the same battle.
 - **`BattleReport`** is plain data: the races, each group before and after, and every shot in order. It can be saved as JSON and loaded again with `BattleReportJson`.
@@ -39,7 +41,7 @@ The report is also meant for a future 3D replay, so keep these when changing it:
 - **It holds every shot.** Filtering by protocol level and merging identical lines happen only when printing.
 - **Shots refer to groups, not ship types,** because two groups of one type can differ in tech or cargo. Ships within a group aren't tracked one by one; a replay picks which one fires or explodes.
 - **A volley is one ship firing all its guns,** and names its round, so a replay can animate and pace the battle.
-- **The replay belongs in its own module** that depends on `galaxy-battle`, never the other way round.
+- **The replay belongs in its own module** that depends on `galaxy-core`, never the other way round.
 
 ## Build and test
 

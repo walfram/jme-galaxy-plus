@@ -1,6 +1,7 @@
-package galaxy.battle;
+package galaxy.battle.fleet;
 
 import galaxy.Race;
+import galaxy.battle.BattleGroup;
 import galaxy.ship.ShipGroup;
 import org.junit.jupiter.api.Test;
 

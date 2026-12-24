@@ -18,6 +18,7 @@ Java 21 reimplementation of the turn-based game Galaxy Plus. See [README.md](REA
 - `stash/` holds earlier designs, `v01/` to `v05/`, kept for historical reasons. Read them for reference, but don't change them.
 - Fixed numbers of the rules belong in `GalaxyConstants`.
 - Keep the rules free of UI code: `galaxy-core` and `galaxy-battle` must not depend on `jme-shared`.
+- Battle rules belong in `galaxy-core` (`galaxy.battle`). `galaxy-battle` holds only the battle simulator app and its fleets; `galaxy-core` must not depend on it, not even in tests.
 - When writing or changing code, follow these rules: SOLID, composition first, no getters or setters, no `null`, no static methods. See [docs/code-design.md](docs/code-design.md) for examples and project-specific exceptions.
 
 ## Problem list

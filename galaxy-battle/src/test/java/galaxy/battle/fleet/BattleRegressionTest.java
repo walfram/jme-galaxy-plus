@@ -1,6 +1,7 @@
-package galaxy.battle;
+package galaxy.battle.fleet;
 
 import galaxy.Race;
+import galaxy.battle.BattleGenerator;
 import galaxy.battle.report.BattleReport;
 import galaxy.battle.report.Shot;
 import galaxy.battle.report.Volley;

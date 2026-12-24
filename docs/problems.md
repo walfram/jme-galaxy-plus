@@ -47,7 +47,7 @@ Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at l
 
 ### Battles
 
-All in [galaxy-battle](../galaxy-battle/src/main/java/galaxy/battle/BattleGenerator.java), compared with OpenGS's `StandartBattleGenerator` (`src/objects/battle`).
+All in the package [galaxy.battle](../galaxy-core/src/main/java/galaxy/battle/BattleGenerator.java) of `galaxy-core`, compared with OpenGS's `StandartBattleGenerator` (`src/objects/battle`).
 
 - [x] **Survivors keep the whole group's cargo** (from reading). **Done:** `new ShipGroup(group, count)` and `ShipGroup.loseShips` keep only the share of the ships that are left, as in OpenGS, which stores cargo per ship. The rest is lost.
 - [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
@@ -55,7 +55,8 @@ All in [galaxy-battle](../galaxy-battle/src/main/java/galaxy/battle/BattleGenera
 - [ ] **Every group at the planet fights** (confirmed in OpenGS). OpenGS's `FightPhase` adds all groups at the planet, but only `IN_ORBIT` groups fight (`addGroup(group, inBattle)`); the others are listed as `Out_Battle`. Ours has no such flag. It matters once battles are connected to `CombatPhase`.
 - [ ] **No GUARD relation** (confirmed in OpenGS). Besides war and peace, OpenGS has `GUARD`: peace, except at the race's own planet, where it is at war (`Race.atWar(race, planet)`). Our `Diplomacy` has only `WAR` and `PEACE`, and a battle has no planet to check.
 - [ ] **Battles have no planet** (from reading). OpenGS adds the planet's owner to the battle even when it has no ships there, and names the planet in the report. Ours always prints `Unidentified_Planet`.
-- [ ] **Capture, splinters and containers are missing** (from reading). OpenGS's optional battle filters (`Battle.CAPTURE`, `Battle.SPLINTERS`, `Battle.CONTAINERS` in `game.properties`) aren't ported.
+- [ ] **Destroyed ships leave nothing on the planet** (confirmed in OpenGS). An optional battle rule in OpenGS, `Splinters`, which is off unless a game turns it on (`Battle.UseSplinters` or `Battle.Options`). After the battle the planet gets materials, `(ship mass + cargo) / 2`, and industry, `ship mass / 10`, summed over all destroyed ships of every race. Ship mass is without cargo. Only capital and materials count as cargo; colonists are simply lost. Needs a planet in the battle. Whether we use it is under "Decisions to make".
+- [ ] **Capture and containers are missing** (from reading). Two more optional battle filters of OpenGS (`Battle.CAPTURE` and `Battle.CONTAINERS` in `game.properties`) aren't ported.
 - [ ] **Fleet order changes the battle** (from reading). Ships are laid out in the order each fleet collection lists them, so a fleet passed as a `HashSet` can give a different battle for the same seed. Sort groups by `ShipGroupId`, or document that the order matters.
 
 ### Battle simulator
@@ -69,7 +70,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **Only three built-in fleets** (from reading). There is no way to describe your own ship types and groups. A fleet file, in `BatSim`'s text format (`Race Ships` / `Race Groups` sections) or in JSON, would allow exact comparisons with OpenGS.
 - [ ] **No tech levels** (from reading). Every ship has level 1 in all four techs. A setting such as `race.<name>.tech` is needed.
 - [ ] **The output is very long** (confirmed). The bundled config prints about 7,700 lines, mostly the group tables (256 groups per `system` fleet). Options: a short mode with groups added up per ship type, or writing the text report to a file.
-- [ ] **The app's `logback.xml` is in the library's jar** (from reading). `galaxy-battle/src/main/resources/logback.xml` sets up logging for the app, but every module that depends on `galaxy-battle`, such as a future jME replay, gets it too, and Logback uses whichever `logback.xml` it finds first. Moving the app to its own small module would fix this.
+- [x] **The app's `logback.xml` is in the library's jar** (from reading). **Done:** the battle rules moved to `galaxy-core`, so `galaxy-battle` is now only the app, and a jME replay doesn't need it.
 
 ## Missing pieces
 
@@ -103,6 +104,7 @@ Added from earlier design notes (since removed from this folder), after checking
 - [x] **When does a gifted ship group change owner?** **Decided:** at once, as in OpenGS (`GiftShips`, `TransferPhase`). A group in orbit, in upgrade or in hyperspace keeps its state under the new owner. Only a launched group gets the transfer state, so the new owner can't redirect it; the transfer phase, before the first combat, returns it to launched. If its destination is out of the new owner's range, it goes back to orbit instead.
 - [x] **Does a turn change the game state or return a new one?** **Decided:** it changes the existing one, as orders and productions already do, and as in OpenGS. `Phase.execute()` is now `void execute(GameContext)`. Small values such as `TechLevels` and `Materials` stay immutable. A phase that fails halfway leaves the state half changed, so save the game before each turn once saving exists.
 - [x] **Should domain classes parse JSON themselves?** **Decided:** yes, and they write it themselves too. Loading keeps the `JsonNode` constructors, with separate readers such as `JsonShipGroups` where parsing needs lookups or a choice of type. For saving, each object gets a `void serializeTo(ObjectNode target)` method, as in `stash/v03` ([Planet](../stash/v03/galaxy-domain/src/main/java/galaxy/Planet.java)), so private state can be saved without getters. There is no shared `Serializable` interface as in `stash/v02`; existing interfaces such as `Production` and `ShipGroupState` get the method themselves. Small values read and write their own key, as in `v03`: `new Size(planetJson)` reads `size` and `serializeTo` puts it back. `Materials` is the exception: `Planet` reads and writes its `materials`, because `Materials.serializeTo` writes a ship group's cargo. `CappedPopulation` and `CappedIndustry` write the keys that `PopulationOf` and `IndustryOf` read. The rules stay tied to Jackson; that is accepted. `stash/v04` tried separate JSON implementations of each domain interface.
+- [ ] **Do destroyed ships leave materials and industry on the planet?** OpenGS has this as an option, off by default (`Splinters`, see "Battles"). Options: always on, always off, or a setting per game.
 
 Already settled by the code: ship types and tech levels belong to the race; planets and ship groups belong to the context.
 
@@ -126,4 +128,4 @@ The others are for background and explanations:
 5. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, science, quitting and victory. *Done when* a game can be played to the end without a UI.
 6. **UI.** Galaxy, planet and ship design views.
 
-**Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels. Move the app's logging config out of `galaxy-battle` before the jME replay starts.
+**Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

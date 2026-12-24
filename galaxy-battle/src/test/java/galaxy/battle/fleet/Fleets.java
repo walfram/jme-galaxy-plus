@@ -1,8 +1,6 @@
-package galaxy.battle;
+package galaxy.battle.fleet;
 
 import galaxy.Race;
-import galaxy.battle.fleet.DronesFleet;
-import galaxy.battle.fleet.SystemFleet;
 import galaxy.ship.ShipGroup;
 
 import java.util.List;
