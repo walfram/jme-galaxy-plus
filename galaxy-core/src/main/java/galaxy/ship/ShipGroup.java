@@ -102,6 +102,33 @@ public final class ShipGroup {
 	}
 
 	/**
+	 * Whether every ship of both groups is the same: owner, type, tech levels and cargo.
+	 */
+	public boolean hasSameShipsAs(ShipGroup other) {
+		return owner.equals(other.owner)
+				&& type.equals(other.type)
+				&& techLevels.equals(other.techLevels)
+				&& cargo.combinedWith(other.cargo).isPresent()
+				&& Math.abs(cargoPerShip() - other.cargoPerShip()) < GalaxyConstants.ROUNDING_TOLERANCE;
+	}
+
+	/**
+	 * Takes in all ships of a group with the same ships, and their cargo. The other group must not be
+	 * used any more.
+	 */
+	public void join(ShipGroup other) {
+		if (other == this || !hasSameShipsAs(other)) {
+			throw new IllegalArgumentException("%s can't join %s, it isn't another group with the same ships".formatted(other, this));
+		}
+		cargo = cargo.combinedWith(other.cargo).orElseThrow();
+		groupSize += other.groupSize;
+	}
+
+	private double cargoPerShip() {
+		return cargo.quantity() / groupSize;
+	}
+
+	/**
 	 * Some ships leave with their cargo and form a new group. This one keeps the rest.
 	 */
 	public ShipGroup splitOff(int ships, ShipGroupId newId) {
@@ -139,8 +166,7 @@ public final class ShipGroup {
 			return type.mass();
 		}
 
-		double cargoMass = cargo.quantity() / groupSize;
-		return type.mass() + cargoMass / cargoTech;
+		return type.mass() + cargoPerShip() / cargoTech;
 	}
 
 	public double speed() {

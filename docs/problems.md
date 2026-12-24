@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, production, population growth and movement, but 6 of its 13 phases are still empty. Filling in the missing rules comes next, before any further redesign.
+**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, production, population growth and movement, but 5 of its 13 phases are still empty. Filling in the missing rules comes next, before any further redesign.
 
 ## What is good
 
@@ -46,7 +46,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] 6 of the 13 turn phases are empty; `ShipTransfer`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase`, `BombingPhase`, `EndUpgradePhase` and `ProductionPhase` work.
+- [ ] 5 of the 13 turn phases are empty; `ShipTransfer`, `JoinShipGroups`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase`, `BombingPhase`, `EndUpgradePhase` and `ProductionPhase` work.
 - [x] Combat isn't connected to `CombatPhase`.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
 - [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn.
@@ -55,7 +55,8 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [x] **Upgrading ship groups.** Fixed: the `UpgradeShipGroup` order spends the planet's effort, and `EndUpgradePhase` returns the groups to orbit before production. Levels and effort match OpenGS (confirmed): 1.2 million random orders gave the same result as its own `UpgradeShips`.
 - [x] **Splitting ship groups.** Fixed: the `SplitShipGroup` order, in any state. The other orders take no number of ships, unlike in OpenGS; split the group first.
 - [ ] **A fleet can't be upgraded as a whole** (from reading). OpenGS shares the effort evenly among its groups. Needs fleets.
-- [ ] Orders to join, gift and unload ship groups, and to name a planet. Joining groups needs its own transition in `ShipGroups`. The `JoinShipGroups` phase must not undo a split of the same turn: OpenGS joins equal groups only for races that sent no orders that turn (`Race.isAutoJoinGroups`).
+- [x] **Joining ship groups.** Fixed: the `JoinEqualShipGroups` order, and the `JoinShipGroups` phase for races that gave no orders. Matches OpenGS (confirmed): 200,000 random sets of groups, some of them split and in hyperspace, gave the same groups as its `Race.concateGroups`.
+- [ ] Orders to gift and unload ship groups, and to name a planet.
 - [ ] **Tiny cargo loads are accepted** (from reading). OpenGS refuses an order for less than 0.01 per ship (`LoadShips`); ours has no minimum.
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
@@ -67,7 +68,7 @@ Added from earlier design notes (since removed from this folder), after checking
 - [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this.
-- [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one.
+- [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one. Which races gave orders this turn is already known (`Race.hasGivenOrders`).
 - [ ] **Victory conditions** aren't defined anywhere, in the notes or the code.
 - [ ] **UI views:** galaxy (strategic), planet and ship design.
 
@@ -103,9 +104,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing, upgrading and splitting are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading, splitting and joining are done. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

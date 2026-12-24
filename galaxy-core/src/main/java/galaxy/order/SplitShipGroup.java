@@ -24,6 +24,11 @@ public final class SplitShipGroup implements Order {
 	}
 
 	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
 	public void applyTo(GameContext context) {
 		if (!shipGroup.owner().equals(race)) {
 			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));

@@ -15,6 +15,11 @@ public final class DefineShipType implements Order {
 	}
 
 	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
 	public void applyTo(GameContext context) {
 		race.shipTypes().add(shipType);
 	}

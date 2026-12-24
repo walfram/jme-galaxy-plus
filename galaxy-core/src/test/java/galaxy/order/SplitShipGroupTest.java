@@ -116,7 +116,8 @@ class SplitShipGroupTest {
 		Coordinates halfway = new Coordinates(16, 2);
 		GameContext game = game(new InHyperspace(group, home, away, halfway));
 
-		split(game, 3);
+		// given as a player would, so that the turn doesn't join the groups again
+		game.give(new SplitShipGroup(race, group, 3, newId));
 
 		assertEquals(List.of(new InHyperspace(group, home, away, halfway), new InHyperspace(separated(game), home, away, halfway)), game.shipGroups().inHyperspace());
 

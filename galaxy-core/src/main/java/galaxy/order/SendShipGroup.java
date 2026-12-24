@@ -23,6 +23,11 @@ public final class SendShipGroup implements Order {
 	}
 
 	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
 	public void applyTo(GameContext context) {
 		if (!Objects.equals(shipGroup.owner(), race)) {
 			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));

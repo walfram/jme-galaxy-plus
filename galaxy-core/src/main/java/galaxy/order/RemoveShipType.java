@@ -18,6 +18,11 @@ public final class RemoveShipType implements Order {
 	}
 
 	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
 	public void applyTo(GameContext context) {
 		if (context.shipGroups().contains(race, shipType)) {
 			throw new IllegalStateException("Cannot remove ship type %s, race %s still has such ships".formatted(shipType.name(), race.raceId()));

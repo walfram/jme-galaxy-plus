@@ -37,7 +37,8 @@ public final class StandardTurn implements Phase {
 						new ProductionPhase(),
 						new UnloadPhase(),
 						new JoinShipGroups(),
-						new VictoryCheck()
+						new VictoryCheck(),
+						new ForgetOrders()
 				)
 		);
 	}

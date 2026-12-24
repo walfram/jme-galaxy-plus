@@ -9,6 +9,8 @@ public final class GalaxyConstants {
 	public static final double SHIP_BASE_SPEED = 20.0;
 	/** A ship group with less than this left to travel has arrived; {@code Utils.HALFLIMIT}. */
 	public static final double ARRIVAL_DISTANCE = 0.005;
+	/** Cargo per ship and positions closer than this are the same; bigger than any rounding error. */
+	public static final double ROUNDING_TOLERANCE = 1e-9;
 	/** The bigger this is, the less a big cargo bay gains over several small ones. */
 	public static final double CARGO_MAGIC = 20.0;
 	/**

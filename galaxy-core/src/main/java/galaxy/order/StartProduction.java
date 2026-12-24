@@ -19,6 +19,11 @@ public final class StartProduction implements Order {
 	}
 
 	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
 	public void applyTo(GameContext context) {
 		if (planet.owner().filter(race::equals).isEmpty()) {
 			throw new IllegalStateException("Planet %s is not owned by %s, cannot start production".formatted(planet.planetId(), race.raceId()));

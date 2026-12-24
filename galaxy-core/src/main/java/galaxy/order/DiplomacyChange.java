@@ -17,6 +17,11 @@ public final class DiplomacyChange implements Order {
 	}
 
 	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
 	public void applyTo(GameContext context) {
 		race.declare(diplomacy, otherRace);
 	}

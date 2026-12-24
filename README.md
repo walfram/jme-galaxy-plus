@@ -17,7 +17,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 ### How `galaxy-core` fits together
 
 - **`GameContext`** holds the whole game state: the map, races, planets, ship groups, productions and the battles and bombings of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles and bombings.
-- **`Order`** is a player action applied to the context, such as `SendShipGroup` or `StartProduction`. Orders for ship groups apply to the whole group; to send, load or upgrade only some ships, split them off first with `SplitShipGroup`, which gives them the ID you choose.
+- **`Order`** is a player action, given with `GameContext.give`, which also notes that the race gave orders this turn. Examples are `SendShipGroup` and `StartProduction`. Orders for ship groups apply to the whole group; to send, load or upgrade only some ships, split them off first with `SplitShipGroup`, which gives them the ID you choose.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.
 - **`GalaxyConstants`** holds the fixed numbers of the rules, such as the cost of a tech level.
@@ -63,6 +63,13 @@ New ships get the tech levels of their race, and keep them until they are upgrad
 - **Cost:** for each ship, 10 effort per unit of mass rebuilt, which is `mass × (new level − old level) / new level` for each component. The planet's production gets the effort that is left.
 - **Too little effort:** the group gets the part of the upgrade the effort pays for.
 - **During the turn:** the new levels count at once, but the group can't fight, bomb or be sent. `EndUpgradePhase` returns it to orbit after bombing, just before production.
+
+### How joining works
+
+Ship groups of one race join when their ships are the same (type, tech levels and cargo per ship) and so are their state and place. The earliest group keeps its ID, and the IDs of the others are gone. As in OpenGS, there are two ways:
+
+- **By order:** `JoinEqualShipGroups` joins all equal groups of the race. There is no order for two chosen groups.
+- **By itself:** the `JoinShipGroups` phase, three times a turn, but only for races that gave no orders this turn. A player's splits are therefore not undone in the same turn, but they are in a later turn without orders if the groups are still equal.
 
 ## Build and test
 

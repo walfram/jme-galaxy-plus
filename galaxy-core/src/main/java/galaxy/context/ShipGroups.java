@@ -95,6 +95,28 @@ public final class ShipGroups {
 	}
 
 	/**
+	 * Joins the race's groups that have the same ships in the same place. Each joins the earliest such
+	 * group, which keeps its ID. Port of OpenGS's {@code Race.concateGroups}.
+	 */
+	public void joinEqual(Race owner) {
+		List<ShipGroupState> kept = new ArrayList<>();
+		for (ShipGroupState state : List.copyOf(states.values())) {
+			if (!state.group().owner().equals(owner)) {
+				continue;
+			}
+			Optional<ShipGroupState> equal = kept.stream()
+					.filter(earlier -> earlier.isSamePlaceAs(state) && earlier.group().hasSameShipsAs(state.group()))
+					.findFirst();
+			if (equal.isPresent()) {
+				equal.get().group().join(state.group());
+				states.remove(state.group());
+			} else {
+				kept.add(state);
+			}
+		}
+	}
+
+	/**
 	 * Ships destroyed in battle, which only groups in orbit take part in. A group that loses all its
 	 * ships is gone.
 	 */

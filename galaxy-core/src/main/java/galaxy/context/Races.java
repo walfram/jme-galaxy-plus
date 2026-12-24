@@ -46,6 +46,16 @@ public final class Races {
 		return races.size();
 	}
 
+	public List<Race> withoutOrders() {
+		return races.values().stream()
+				.filter(race -> !race.hasGivenOrders())
+				.toList();
+	}
+
+	public void forgetOrders() {
+		races.values().forEach(Race::forgetOrders);
+	}
+
 	public Race raceById(RaceId raceId) {
 		return Optional.ofNullable(races.get(raceId))
 				.orElseThrow(() -> new IllegalArgumentException("Unknown race %s".formatted(raceId.value())));

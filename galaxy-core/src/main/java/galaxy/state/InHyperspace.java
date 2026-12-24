@@ -25,6 +25,17 @@ public record InHyperspace(ShipGroup group, Planet origin, Planet destination, C
 		return new InHyperspace(other, origin, destination, coordinates);
 	}
 
+	/**
+	 * Groups that travel together can be a rounding error apart.
+	 */
+	@Override
+	public boolean isSamePlaceAs(ShipGroupState other) {
+		return other instanceof InHyperspace that
+				&& origin.equals(that.origin)
+				&& destination.equals(that.destination)
+				&& coordinates.isNear(that.coordinates);
+	}
+
 	@Override
 	public void serializeTo(ObjectNode target) {
 		group.serializeTo(target);

@@ -200,6 +200,25 @@ class SavedGameTest {
 	}
 
 	@Test
+	void should_keep_which_races_gave_orders() throws IOException {
+		terran.noteOrder();
+
+		Races loaded = reloaded(new Productions()).races();
+
+		assertEquals(List.of(krynn), loaded.withoutOrders());
+	}
+
+	@Test
+	void should_load_a_game_saved_before_orders_were_noted() throws IOException {
+		JsonNode saved = saved(new JsonGameContext(sample).parse());
+		JsonNode old = saved.deepCopy();
+		old.get("factions").forEach(race -> ((ObjectNode) race).remove("gaveOrders"));
+
+		assertNotEquals(saved, old);
+		assertEquals(saved, saved(new JsonGameContext(old).parse()));
+	}
+
+	@Test
 	void should_load_a_game_saved_before_effort_could_be_spent() throws IOException {
 		JsonNode saved = saved(new JsonGameContext(sample).parse());
 		JsonNode old = saved.deepCopy();

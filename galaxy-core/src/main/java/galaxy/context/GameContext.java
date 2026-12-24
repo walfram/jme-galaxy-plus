@@ -2,12 +2,13 @@ package galaxy.context;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyMap;
+import galaxy.Order;
 
 import java.util.List;
 
 /**
  * The whole state of a game. It hides nothing on purpose: it only keeps the map and the six
- * collections together, and each of them guards its own rules. Take a single collection instead of the context
+ * collections together and takes the players' orders, and each of them guards its own rules. Take a single collection instead of the context
  * where that is enough.
  *
  * @param battles  the battles of the current turn; not part of a saved game
@@ -27,6 +28,14 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 	 */
 	public GameContext() {
 		this(new GalaxyMap(1.0), new Races(List.of()), new Planets(List.of()), new ShipGroups(), new Productions());
+	}
+
+	/**
+	 * Carries out a player's order. Even a refused one counts as given, because it shows the player is there.
+	 */
+	public void give(Order order) {
+		order.race().noteOrder();
+		order.applyTo(this);
 	}
 
 	/**

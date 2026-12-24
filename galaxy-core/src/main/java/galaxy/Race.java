@@ -15,17 +15,19 @@ public final class Race {
 	private final Sciences sciences;
 
 	private TechLevels techLevels;
+	private boolean gaveOrders;
 
-	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations) {
+	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations, boolean gaveOrders) {
 		this.raceId = raceId;
 		this.techLevels = techLevels;
 		this.shipTypes = shipTypes;
 		this.sciences = sciences;
 		this.relations = relations;
+		this.gaveOrders = gaveOrders;
 	}
 
 	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes) {
-		this(raceId, techLevels, shipTypes, new Sciences(), new Relations());
+		this(raceId, techLevels, shipTypes, new Sciences(), new Relations(), false);
 	}
 
 	public Race(String raceId, JsonNode src) {
@@ -34,7 +36,8 @@ public final class Race {
 				new TechLevels(src.required("techLevels")),
 				new ShipTypes(src.required("shipTypes")),
 				new Sciences(src.path("sciences")),
-				new JsonRelations(src).parse()
+				new JsonRelations(src).parse(),
+				src.path("gaveOrders").asBoolean()
 		);
 	}
 
@@ -123,6 +126,21 @@ public final class Race {
 		declare(Diplomacy.WAR, other);
 	}
 
+	/**
+	 * Remembers that the race's player gave an order this turn.
+	 */
+	public void noteOrder() {
+		gaveOrders = true;
+	}
+
+	public void forgetOrders() {
+		gaveOrders = false;
+	}
+
+	public boolean hasGivenOrders() {
+		return gaveOrders;
+	}
+
 	public Sciences sciences() {
 		return sciences;
 	}
@@ -135,5 +153,6 @@ public final class Race {
 		relations.serializeTo(target);
 		shipTypes.serializeTo(target.putObject("shipTypes"));
 		sciences.serializeTo(target.putObject("sciences"));
+		target.put("gaveOrders", gaveOrders);
 	}
 }

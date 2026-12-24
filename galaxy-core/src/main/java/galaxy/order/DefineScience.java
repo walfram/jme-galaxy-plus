@@ -13,6 +13,11 @@ public final class DefineScience implements Order {
 	}
 
 	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
 	public void applyTo(GameContext context) {
 		race.sciences().add(science);
 	}

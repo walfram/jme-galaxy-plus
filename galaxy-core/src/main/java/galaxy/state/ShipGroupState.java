@@ -12,6 +12,13 @@ public interface ShipGroupState {
 	ShipGroupState sameFor(ShipGroup other);
 
 	/**
+	 * Whether the other group is in the same state, at the same place and on the same way.
+	 */
+	default boolean isSamePlaceAs(ShipGroupState other) {
+		return sameFor(other.group()).equals(other);
+	}
+
+	/**
 	 * Writes the ship group together with its state.
 	 */
 	void serializeTo(ObjectNode target);
