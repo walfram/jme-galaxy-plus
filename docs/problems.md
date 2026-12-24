@@ -84,7 +84,7 @@ Added from earlier design notes (since removed from this folder), after checking
 
 - [ ] **Population growth never runs.** The notes say it always runs in the background on populated planets. `PopulationGrowProduction` is only used in tests, and `Productions` allows one production per planet. It fits better as a step in `ProductionPhase`, after the other productions, as in OpenGS.
 - [ ] **Ship groups can't be removed.** `ShipGroups` has no remove method. Combat losses, joining and breaking up groups all need one.
-- [ ] **Ships in hyperspace can't move.** `InHyperspace` has coordinates, but nothing updates them by speed each turn. `MovePhase` needs this.
+- [ ] **Ships in hyperspace can't move.** `InHyperspace` has coordinates, but nothing updates them by speed each turn. `MovePhase` needs this. `galaxy-core` also has no distance calculation and doesn't know the map size; OpenGS uses a wrap-around map by default (`ToroidalMapGeometry`).
 - [ ] **Transfer and upgrade never finish.** There is no way back from `InUpgrade` to orbit or from `InTransfer` to launched, and a ship group's owner can't change. As decided below, `InTransfer` should hold an origin and a destination like `Launched`, without `from` and `to`; `ShipGroups.transfer()` should start from `Launched`, not `InOrbit`; and `ShipTransfer` should return the groups to `Launched`. `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this.
 - [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one.
@@ -113,7 +113,11 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-1. Run one real turn: build a ship, send it, move it, arrive, and grow population. Skip combat at first.
-2. Add saving, then test that a game survives save and load.
-3. Battles: compare results with OpenGS's `BatSim`; then add a repeat mode and statistics per ship type to the battle simulator; then fleet files and tech levels; and move the app's logging config out of `galaxy-battle` before the jME replay starts. The planet, GUARD and orbit-only items come with connecting battles to `CombatPhase`.
-4. Only then start on the UI.
+1. **Production.** `ProductionPhase` runs all productions, then grows population. Fix the owner check in `StartProduction`. *Done when* a planet builds a ship and grows in one turn.
+2. **Movement.** Distance and map size, launch, travel and arrival. Fix the origin check in `SendShipGroup`. *Done when* a test builds a ship, sends it and sees it arrive.
+3. **Saving.** `serializeTo`, the constructor changes, the loading gaps and the new shape of `InTransfer`. From then on, new state gets its `serializeTo` when it is written. *Done when* saving, loading and saving again gives the same JSON.
+4. **Combat.** Compare battles with OpenGS's `BatSim` first, so a wrong battle isn't mistaken for a turn bug. Then fix the survivors' cargo, remove destroyed groups, and connect `CombatPhase` and `BombingPhase`, with the planet, GUARD and orbit-only items. *Done when* a turn with a battle runs from start to finish.
+5. **Remaining rules.** Upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, science, quitting and victory. *Done when* a game can be played to the end without a UI.
+6. **UI.** Galaxy, planet and ship design views.
+
+**Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels. Move the app's logging config out of `galaxy-battle` before the jME replay starts.
