@@ -22,6 +22,11 @@ Open design questions are listed in [problems.md](problems.md), under "Decisions
 ## Specific to this project
 
 - **`GameContext` hides nothing:** it is a record that keeps the races, planets, ship groups and productions together. Each of those guards its own rules, so an interface in front of them would only repeat them. Reading a saved game is separate, in `JsonGameContext`.
+- **A turn changes the game in place:** `Phase.execute(GameContext)` returns nothing, and orders and productions change the existing objects too, as in OpenGS. Small values such as `TechLevels` and `Materials` stay immutable. A phase that fails halfway leaves the state half changed, so save the game before each turn.
+- **Domain classes read and write their own JSON:** the rules are tied to Jackson, and that is accepted.
+  - Loading uses `JsonNode` constructors, with separate readers such as `JsonShipGroups` where parsing needs lookups or a choice of type.
+  - Saving uses a `void serializeTo(ObjectNode target)` method on each object, so private state can be saved without getters. There is no shared `Serializable` interface; interfaces such as `Production` and `ShipGroupState` declare the method themselves.
+  - Small values read and write their own key: `new Size(planetJson)` reads `size` and `serializeTo` puts it back. `Materials` is the exception: `Planet` reads and writes its `materials`, because `Materials.serializeTo` writes a ship group's cargo. `CappedPopulation` and `CappedIndustry` write the keys that `PopulationOf` and `IndustryOf` read.
 - **Real objects in tests:** build a real `Planet`, `Race` or `GameContext` rather than a mock; `Fixtures` has ready-made ones. A mocked planet has no owner, so it can't show that an order forgot to check it.
 - **Rules don't depend on the UI:** `galaxy-core` and `galaxy-battle` must not depend on `jme-shared`.
 - **jMonkeyEngine:** inheritance is fine where the engine expects a subclass.

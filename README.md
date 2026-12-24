@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. Turns don't do anything yet; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs production, population growth and movement, but combat and most other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -52,7 +52,7 @@ You need JDK 21. With `JAVA_HOME` pointing to it:
 ./gradlew test
 ```
 
-`build.sh` and `test.sh` do the same, but set `JAVA_HOME` to a path on the author's machine. CI runs the build on pushes and pull requests to `master`.
+CI runs the build on pushes and pull requests to `master`.
 
 Library versions are in [gradle/libs.versions.toml](gradle/libs.versions.toml).
 
