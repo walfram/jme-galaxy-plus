@@ -54,7 +54,14 @@ public final class ShipTypes {
 		return shipTypes.size();
 	}
 
+	/**
+	 * @throws IllegalStateException if the name is already in use
+	 */
 	public void add(ShipType shipType) {
+		if (shipTypes.containsKey(shipType.name())) {
+			throw new IllegalStateException("Ship type %s is already defined".formatted(shipType.name()));
+		}
+
 		shipTypes.put(shipType.name(), shipType);
 	}
 

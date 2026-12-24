@@ -3,7 +3,6 @@ package galaxy.context;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import galaxy.GalaxyMap;
 import galaxy.Planet;
-import galaxy.race.RaceId;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
 import galaxy.state.*;
@@ -139,13 +138,6 @@ public final class ShipGroups {
 				.filter(type::isInstance)
 				.map(type::cast)
 				.toList();
-	}
-
-	public Optional<ShipGroup> findByOwnerAndName(RaceId raceId, String shipTypeName) {
-		return states.keySet().stream()
-				.filter(g -> Objects.equals(raceId, g.owner().raceId()))
-				.filter(g -> Objects.equals(shipTypeName, g.type().name()))
-				.findFirst();
 	}
 
 	public int size() {

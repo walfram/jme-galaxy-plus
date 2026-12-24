@@ -2,16 +2,8 @@ package galaxy.order;
 
 import galaxy.*;
 import galaxy.context.GameContext;
-import galaxy.context.ShipGroups;
-import galaxy.race.RaceId;
-import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
-import galaxy.ship.TechLevels;
-import galaxy.state.InOrbit;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,18 +24,22 @@ class DefineShipTypeTest {
 	}
 
 	@Test
-	void should_define_ship_type_with_same_name_if_no_ship_group_exists() {
-		ShipType drone = Fixtures.drone();
-		Race race = new Race(new RaceId("foo"), new TechLevels(), new ShipTypes(List.of(drone)));
+	void should_refuse_a_name_already_in_use() {
+		Race race = new Race("foo");
+		new DefineShipType(race, Fixtures.drone()).applyTo(new GameContext());
 
-		ShipGroup shipGroup = new ShipGroup(race, drone);
-		Planet planet = Fixtures.developedPlanet(race);
-		GameContext withDrones = Fixtures.context(new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))));
+		// also called "drone", but another design
+		Order duplicate = new DefineShipType(race, Fixtures.droneMk2());
 
-		Order order = new DefineShipType(race, drone);
-		assertThrows(IllegalStateException.class, () -> order.applyTo(withDrones));
+		assertThrows(IllegalStateException.class, () -> duplicate.applyTo(new GameContext()));
+		assertEquals(Fixtures.drone(), race.shipType("drone"));
+	}
 
-		assertDoesNotThrow(() -> order.applyTo(new GameContext()));
+	@Test
+	void should_allow_the_same_name_for_different_races() {
+		new DefineShipType(new Race("foo"), Fixtures.drone()).applyTo(new GameContext());
+
+		assertDoesNotThrow(() -> new DefineShipType(new Race("bar"), Fixtures.drone()).applyTo(new GameContext()));
 	}
 
 }
