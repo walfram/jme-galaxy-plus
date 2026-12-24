@@ -3,6 +3,7 @@ package galaxy.order;
 import galaxy.*;
 import galaxy.context.GameContext;
 import galaxy.production.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -16,6 +17,13 @@ class StartProductionTest {
 	private final Race race = new Race("foo");
 	private final Planet planet = Fixtures.developedPlanet(race);
 	private final GameContext context = new GameContext();
+	private final Science science = new Science("engines-only", Map.of(Tech.ENGINES, 1.0));
+
+	@BeforeEach
+	void defineShipTypeAndScience() {
+		race.shipTypes().add(Fixtures.drone());
+		race.sciences().add(science);
+	}
 
 	@Test
 	void should_start_production_ship() {
@@ -24,7 +32,7 @@ class StartProductionTest {
 
 	@Test
 	void should_start_production_science_research() {
-		shouldStart(new ResearchScienceProduction(planet, new Science("engines-only", Map.of(Tech.ENGINES, 1.0))));
+		shouldStart(new ResearchScienceProduction(planet, science));
 	}
 
 	@Test
@@ -57,10 +65,34 @@ class StartProductionTest {
 		Planet other = Fixtures.developedPlanet(race);
 
 		shouldRefuseAtPlanet(new ShipGroupBuildProduction(other, Fixtures.drone(), context.shipGroups()));
-		shouldRefuseAtPlanet(new ResearchScienceProduction(other, new Science("engines-only", Map.of(Tech.ENGINES, 1.0))));
+		shouldRefuseAtPlanet(new ResearchScienceProduction(other, science));
 		shouldRefuseAtPlanet(new ResearchTechProduction(other, Tech.ENGINES));
 		shouldRefuseAtPlanet(new CapitalProduction(other));
 		shouldRefuseAtPlanet(new MaterialsProduction(other));
+	}
+
+	@Test
+	void should_not_build_a_ship_type_the_race_has_not_defined() {
+		shouldRefuseAtPlanet(new ShipGroupBuildProduction(planet, Fixtures.cruiser(), context.shipGroups()));
+		// same name as the defined drone, but another design
+		shouldRefuseAtPlanet(new ShipGroupBuildProduction(planet, Fixtures.droneMk2(), context.shipGroups()));
+	}
+
+	@Test
+	void should_not_research_a_science_the_race_has_not_defined() {
+		shouldRefuseAtPlanet(new ResearchScienceProduction(planet, new Science("cargo-only", Map.of(Tech.CARGO, 1.0))));
+		shouldRefuseAtPlanet(new ResearchScienceProduction(planet, new Science("engines-only", Map.of(Tech.CARGO, 1.0))));
+	}
+
+	@Test
+	void should_keep_the_previous_production_when_refused() {
+		Production previous = new CapitalProduction(planet);
+		shouldStart(previous);
+
+		Order order = new StartProduction(race, planet, new ShipGroupBuildProduction(planet, Fixtures.cruiser(), context.shipGroups()));
+
+		assertThrows(IllegalArgumentException.class, () -> order.applyTo(context));
+		assertSame(previous, context.productions().atPlanet(planet).orElseThrow());
 	}
 
 	private void shouldRefuseAtPlanet(Production production) {

@@ -32,11 +32,16 @@ public final class Productions {
 	 * Replaces the planet's production. Materials of the previous one go back to the planet, so the
 	 * production can be changed any number of times before the turn runs.
 	 *
-	 * @throws IllegalArgumentException if the production was made for another planet
+	 * @throws IllegalArgumentException if the production was made for another planet, or needs a ship type or
+	 *         science the race hasn't defined
 	 */
 	public void start(Planet planet, Race race, Production production) {
 		if (!production.worksAt(planet)) {
 			throw new IllegalArgumentException("Production was made for another planet, cannot start it at planet %s".formatted(planet.planetId()));
+		}
+
+		if (!production.availableTo(race)) {
+			throw new IllegalArgumentException("Race %s hasn't defined what planet %s is to produce".formatted(race.raceId(), planet.planetId()));
 		}
 
 		if (productions.containsKey(planet)) {

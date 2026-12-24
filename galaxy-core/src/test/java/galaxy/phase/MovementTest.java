@@ -33,6 +33,7 @@ class MovementTest {
 
 	@Test
 	void should_build_a_ship_send_it_and_see_it_arrive() {
+		race.shipTypes().add(Fixtures.drone());
 		home.changeOwner(race);
 		// 75 away directly, but 25 across the edge
 		Planet colony = planetAt(35.0);

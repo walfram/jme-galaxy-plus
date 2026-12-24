@@ -35,6 +35,13 @@ public final class Sciences {
 				.orElseThrow(() -> new IllegalArgumentException("Unknown science %s".formatted(scienceName)));
 	}
 
+	/**
+	 * Whether exactly this science is defined, not just another one of the same name.
+	 */
+	public boolean contains(Science science) {
+		return science.equals(sciences.get(science.name()));
+	}
+
 	public int size() {
 		return sciences.size();
 	}

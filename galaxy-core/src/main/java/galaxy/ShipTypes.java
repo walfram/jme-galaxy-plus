@@ -43,6 +43,13 @@ public final class ShipTypes {
 				.orElseThrow(() -> new IllegalArgumentException("Unknown ship type %s".formatted(shipTypeName)));
 	}
 
+	/**
+	 * Whether exactly this ship type is defined, not just another one of the same name.
+	 */
+	public boolean contains(ShipType shipType) {
+		return shipType.equals(shipTypes.get(shipType.name()));
+	}
+
 	public int size() {
 		return shipTypes.size();
 	}

@@ -5,6 +5,7 @@ import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.ProductionStage;
+import galaxy.Race;
 import galaxy.Science;
 import galaxy.cargo.Materials;
 
@@ -27,6 +28,11 @@ public final class ResearchScienceProduction implements Production {
 	@Override
 	public boolean worksAt(Planet other) {
 		return planet.equals(other);
+	}
+
+	@Override
+	public boolean availableTo(Race race) {
+		return race.sciences().contains(science);
 	}
 
 	@Override

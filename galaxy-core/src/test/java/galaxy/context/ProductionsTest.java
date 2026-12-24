@@ -28,12 +28,14 @@ class ProductionsTest {
 	@Test
 	void should_replace_science_research() {
 		Science science = new Science("engines-only", Map.of(Tech.ENGINES, 1.0));
+		race.sciences().add(science);
 
 		shouldReplace(new ResearchScienceProduction(planet, science));
 	}
 
 	@Test
 	void should_return_materials_of_an_unfinished_ship_only_once() {
+		race.shipTypes().add(Fixtures.battleCruiser());
 		Planet shipyard = Fixtures.developedPlanet(race);
 		Production ships = new ShipGroupBuildProduction(shipyard, Fixtures.battleCruiser(), new ShipGroups());
 		Production capital = new CapitalProduction(shipyard);

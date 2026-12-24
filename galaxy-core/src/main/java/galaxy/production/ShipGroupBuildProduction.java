@@ -62,6 +62,11 @@ public final class ShipGroupBuildProduction implements Production {
 	}
 
 	@Override
+	public boolean availableTo(Race race) {
+		return race.shipTypes().contains(shipType);
+	}
+
+	@Override
 	public Materials cancel() {
 		Materials unfinished = new Materials(massFromPrevTurn);
 		massFromPrevTurn = 0.0;

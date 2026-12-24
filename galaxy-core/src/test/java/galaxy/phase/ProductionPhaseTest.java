@@ -29,6 +29,7 @@ class ProductionPhaseTest {
 
 	@Test
 	void should_build_ships_and_grow_population_in_one_turn() {
+		race.shipTypes().add(Fixtures.drone());
 		Planet planet = halfPopulatedPlanet();
 		planet.changeOwner(race);
 		GameContext game = game(planet);
@@ -43,6 +44,7 @@ class ProductionPhaseTest {
 
 	@Test
 	void should_not_use_research_of_the_same_turn_for_ships() {
+		race.shipTypes().add(Fixtures.drone());
 		Planet laboratory = Fixtures.developedPlanet(race);
 		Planet shipyard = Fixtures.developedPlanet(race);
 		GameContext game = game(laboratory, shipyard);

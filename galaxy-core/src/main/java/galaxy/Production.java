@@ -13,6 +13,14 @@ public interface Production {
 	boolean worksAt(Planet planet);
 
 	/**
+	 * Whether the race can run this production. Most are open to every race, but a ship type or a
+	 * science must be defined by the race first.
+	 */
+	default boolean availableTo(Race race) {
+		return true;
+	}
+
+	/**
 	 * Gives up the unfinished work and returns its materials. A cancelled production can be started
 	 * again, from nothing.
 	 */

@@ -22,7 +22,8 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 
 - [x] **`StartProduction` can name two different planets** (from reading). Every production now knows its planet, science included, and starting it at another one is refused.
 - [x] **Loading more cargo than there is fails** (from reading). [LoadShipGroup](../galaxy-core/src/main/java/galaxy/order/LoadShipGroup.java) now loads what the planet has, for colonists too. Asking for more than fits is still refused, apart from a small allowance for rounding, as in OpenGS's `LoadShips` order. One difference on purpose: if the planet has none of the cargo, ours refuses the order, while OpenGS loads nothing without an error.
-- [ ] **`StartProduction` doesn't check the ship type** (from reading). A race can start building a ship type it hasn't defined. OpenGS refuses this (`Production` order), and ours can't load a game saved with such a production.
+- [x] **`StartProduction` doesn't check the ship type** (from reading). A ship type or science the race hasn't defined is now refused, as in OpenGS.
+- [ ] **`DefineShipType` replaces a ship type of the same name** (from reading). Ours refuses it only when the race has ships of that type. OpenGS refuses any name already in use. In ours, a planet already building the old type keeps building it until the game is saved and loaded, and then switches to the new one.
 - [x] **`DefineScience` replaces a science of the same name** (from reading). A name already in use is now refused, as in OpenGS.
 - [ ] **A science can't be removed** (from reading). OpenGS's `DefineScience` removes one that no planet is researching; ours has no order for that.
 
