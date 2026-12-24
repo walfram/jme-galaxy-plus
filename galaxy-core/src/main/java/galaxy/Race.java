@@ -1,37 +1,31 @@
 package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipType;
 import galaxy.ship.TechLevels;
 
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 public final class Race {
 	private final RaceId raceId;
 	private final ShipTypes shipTypes;
-
-	/** Races this one is at peace with; it is at war with all others. */
-	private final Set<RaceId> alliances;
+	private final Relations relations;
 	private final Sciences sciences;
 
 	private TechLevels techLevels;
 
-	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, List<RaceId> alliances) {
+	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations) {
 		this.raceId = raceId;
 		this.techLevels = techLevels;
 		this.shipTypes = shipTypes;
 		this.sciences = sciences;
-		this.alliances = new LinkedHashSet<>(alliances);
+		this.relations = relations;
 	}
 
 	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes) {
-		this(raceId, techLevels, shipTypes, new Sciences(), List.of());
+		this(raceId, techLevels, shipTypes, new Sciences(), new Relations());
 	}
 
 	public Race(String raceId, JsonNode src) {
@@ -40,7 +34,7 @@ public final class Race {
 				new TechLevels(src.required("techLevels")),
 				new ShipTypes(src.required("shipTypes")),
 				new Sciences(src.path("sciences")),
-				src.path("alliances").valueStream().map(ally -> new RaceId(ally.asText())).toList()
+				new JsonRelations(src).parse()
 		);
 	}
 
@@ -91,15 +85,42 @@ public final class Race {
 	}
 
 	public Diplomacy statusWith(Race other) {
-		return alliances.contains(other.raceId()) ? Diplomacy.PEACE : Diplomacy.WAR;
+		return equals(other) ? Diplomacy.PEACE : relations.statusWith(other.raceId());
+	}
+
+	/**
+	 * Whether this race attacks the other away from any planet, where there is nothing to guard.
+	 */
+	public boolean atWarWith(Race other) {
+		return statusWith(other) == Diplomacy.WAR;
+	}
+
+	/**
+	 * Whether this race attacks the other at the planet. It guards only its own planets.
+	 */
+	public boolean atWarWith(Race other, Planet planet) {
+		return switch (statusWith(other)) {
+			case WAR -> true;
+			case PEACE -> false;
+			case GUARD -> planet.owner().filter(this::equals).isPresent();
+		};
+	}
+
+	/**
+	 * Changes how this race treats the other. Does nothing if the other is this race itself.
+	 */
+	public void declare(Diplomacy diplomacy, Race other) {
+		if (!equals(other)) {
+			relations.declare(other.raceId(), diplomacy);
+		}
 	}
 
 	public void declarePeaceTo(Race other) {
-		alliances.add(other.raceId());
+		declare(Diplomacy.PEACE, other);
 	}
 
 	public void declareWarTo(Race other) {
-		alliances.remove(other.raceId());
+		declare(Diplomacy.WAR, other);
 	}
 
 	public Sciences sciences() {
@@ -111,10 +132,7 @@ public final class Race {
 	 */
 	public void serializeTo(ObjectNode target) {
 		techLevels.serializeTo(target.putObject("techLevels"));
-
-		ArrayNode alliancesJson = target.putArray("alliances");
-		alliances.forEach(ally -> alliancesJson.add(ally.value()));
-
+		relations.serializeTo(target);
 		shipTypes.serializeTo(target.putObject("shipTypes"));
 		sciences.serializeTo(target.putObject("sciences"));
 	}

@@ -17,9 +17,11 @@ final class BattleRaces {
 	private static final Comparator<Race> BY_ID = Comparator.comparing(race -> race.raceId().value());
 
 	private final Map<Race, Collection<ShipGroup>> fleets;
+	private final Hostility hostility;
 
-	BattleRaces(Map<Race, Collection<ShipGroup>> fleets) {
+	BattleRaces(Map<Race, Collection<ShipGroup>> fleets, Hostility hostility) {
 		this.fleets = fleets;
+		this.hostility = hostility;
 	}
 
 	List<BattleRace> value() {
@@ -38,7 +40,7 @@ final class BattleRaces {
 				groups.add(new BattleGroup(index, group));
 				index++;
 			}
-			races.add(new BattleRace(race, groups));
+			races.add(new BattleRace(race, groups, hostility));
 		}
 		return List.copyOf(races);
 	}

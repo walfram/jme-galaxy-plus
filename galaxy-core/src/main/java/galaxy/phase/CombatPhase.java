@@ -2,6 +2,7 @@ package galaxy.phase;
 
 import galaxy.Phase;
 import galaxy.battle.BattleGenerator;
+import galaxy.battle.Hostility;
 import galaxy.battle.report.BattleReport;
 import galaxy.battle.report.GroupState;
 import galaxy.context.GameContext;
@@ -31,7 +32,8 @@ public final class CombatPhase implements Phase {
 	@Override
 	public void execute(GameContext context) {
 		new FleetsInOrbit(context.shipGroups()).value().forEach((planet, fleets) -> {
-			BattleReport report = new BattleGenerator(fleets, random.nextLong()).generate();
+			Hostility hostility = (race, other) -> race.atWarWith(other, planet);
+			BattleReport report = new BattleGenerator(fleets, random.nextLong(), hostility).generate();
 			if (report.fought()) {
 				removeLosses(report, context.shipGroups());
 				context.battles().add(new PlanetBattle(planet, report));

@@ -32,10 +32,19 @@ public final class BattleGenerator {
 
 	private final Map<Race, Collection<ShipGroup>> fleets;
 	private final long seed;
+	private final Hostility hostility;
 
+	/**
+	 * A battle away from any planet.
+	 */
 	public BattleGenerator(Map<Race, Collection<ShipGroup>> fleets, long seed) {
+		this(fleets, seed, Race::atWarWith);
+	}
+
+	public BattleGenerator(Map<Race, Collection<ShipGroup>> fleets, long seed, Hostility hostility) {
 		this.fleets = fleets;
 		this.seed = seed;
+		this.hostility = hostility;
 	}
 
 	/**
@@ -44,7 +53,7 @@ public final class BattleGenerator {
 	 * @return the report; it has 0 rounds when no battle took place, because nobody could hurt anybody
 	 */
 	public BattleReport generate() {
-		List<BattleRace> races = new BattleRaces(fleets).value();
+		List<BattleRace> races = new BattleRaces(fleets, hostility).value();
 		List<BattleRace> involved = new InvolvedRaces(races).value();
 		logger.info("Battle: {} races present, {} fighting", races.size(), involved.size());
 

@@ -37,4 +37,15 @@ class DiplomacyChangeTest {
 		assertEquals(Diplomacy.PEACE, race.statusWith(otherRace));
 	}
 
+	@Test
+	public void should_change_diplomacy_to_guard() {
+		Race race = new Race("foo");
+		Race otherRace = new Race("bar");
+
+		Order order = new DiplomacyChange(race, otherRace, Diplomacy.GUARD);
+		order.applyTo(context);
+
+		assertEquals(Diplomacy.GUARD, race.statusWith(otherRace));
+	}
+
 }

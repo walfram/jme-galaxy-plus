@@ -1,5 +1,6 @@
 package galaxy.phase;
 
+import galaxy.Diplomacy;
 import galaxy.Fixtures;
 import galaxy.GalaxyMap;
 import galaxy.Phase;
@@ -88,6 +89,44 @@ class CombatPhaseTest {
 		orbiting(green, Fixtures.destroyer(), 1, planet);
 
 		assertNoBattle();
+	}
+
+	@Test
+	void guard_should_attack_at_its_own_planet() {
+		guardMeetsPeacefulDrone();
+		planet.changeOwner(red);
+
+		combat.execute(game);
+
+		assertEquals(List.of("Red"), game.battles().at(planet).getFirst().report().winners());
+	}
+
+	@Test
+	void guard_should_not_attack_at_a_planet_of_the_other_race() {
+		guardMeetsPeacefulDrone();
+		planet.changeOwner(green);
+
+		assertNoBattle();
+	}
+
+	@Test
+	void guard_should_not_attack_at_a_free_planet() {
+		guardMeetsPeacefulDrone();
+
+		assertNoBattle();
+	}
+
+	@Test
+	void guard_should_fire_back_away_from_home() {
+		red.declare(Diplomacy.GUARD, green);
+		orbiting(red, Fixtures.destroyer(), 1, planet);
+		orbiting(green, Fixtures.fighter(), 1, planet);
+
+		combat.execute(game);
+
+		BattleReport report = game.battles().all().getFirst().report();
+		assertEquals(List.of("Green"), report.sides().getLast().enemies());
+		assertEquals(List.of("Green", "Red"), report.fighters());
 	}
 
 	@Test
@@ -194,6 +233,13 @@ class CombatPhaseTest {
 
 		turn.execute(game);
 		assertEquals(List.of(), game.battles().all());
+	}
+
+	private void guardMeetsPeacefulDrone() {
+		red.declare(Diplomacy.GUARD, green);
+		green.declarePeaceTo(red);
+		orbiting(red, Fixtures.destroyer(), 1, planet);
+		orbiting(green, Fixtures.drone(), 1, planet);
 	}
 
 	private void assertNoBattle() {

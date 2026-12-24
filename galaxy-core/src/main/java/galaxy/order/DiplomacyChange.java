@@ -18,10 +18,6 @@ public final class DiplomacyChange implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
-		if (diplomacy == Diplomacy.WAR) {
-			race.declareWarTo(otherRace);
-		} else {
-			race.declarePeaceTo(otherRace);
-		}
+		race.declare(diplomacy, otherRace);
 	}
 }

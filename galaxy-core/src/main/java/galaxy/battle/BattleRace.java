@@ -1,6 +1,5 @@
 package galaxy.battle;
 
-import galaxy.Diplomacy;
 import galaxy.Race;
 
 import java.util.List;
@@ -11,10 +10,12 @@ import java.util.List;
 final class BattleRace {
 	private final Race race;
 	private final List<BattleGroup> groups;
+	private final Hostility hostility;
 
-	BattleRace(Race race, List<BattleGroup> groups) {
+	BattleRace(Race race, List<BattleGroup> groups, Hostility hostility) {
 		this.race = race;
 		this.groups = List.copyOf(groups);
+		this.hostility = hostility;
 	}
 
 	String id() {
@@ -55,7 +56,7 @@ final class BattleRace {
 	}
 
 	private boolean atWarWith(BattleRace other) {
-		return race.statusWith(other.race) == Diplomacy.WAR;
+		return hostility.atWar(race, other.race);
 	}
 
 	@Override

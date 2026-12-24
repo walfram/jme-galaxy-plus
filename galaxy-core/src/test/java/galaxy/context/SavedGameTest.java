@@ -111,6 +111,34 @@ class SavedGameTest {
 	}
 
 	@Test
+	void should_keep_guard() throws IOException {
+		terran.declare(Diplomacy.GUARD, krynn);
+
+		Races loaded = reloaded(new Productions()).races();
+
+		assertEquals(Diplomacy.GUARD, loaded.raceById("terran").statusWith(krynn));
+	}
+
+	@Test
+	void should_load_a_game_saved_before_guard_existed() throws IOException {
+		JsonNode saved = saved(new JsonGameContext(sample).parse());
+		saved.get("factions").forEach(race -> ((ObjectNode) race).remove("guards"));
+
+		Races loaded = new JsonGameContext(saved).parse().races();
+
+		assertEquals(Diplomacy.PEACE, loaded.raceById("terran").statusWith(krynn));
+	}
+
+	@Test
+	void should_refuse_a_race_both_at_peace_and_guarded_against() {
+		((ObjectNode) sample.get("factions").get("terran")).putArray("guards").add("krynn");
+
+		Exception refused = assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(sample).parse());
+
+		assertTrue(refused.getMessage().contains("krynn"), refused.getMessage());
+	}
+
+	@Test
 	void should_keep_sciences_and_their_production() throws IOException {
 		Science science = new Science("fast-and-safe", Map.of(Tech.ENGINES, 0.75, Tech.SHIELDS, 0.25));
 		terran.sciences().add(science);

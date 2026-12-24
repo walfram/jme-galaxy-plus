@@ -32,7 +32,7 @@ The battle rules are in `galaxy-core`, in the package `galaxy.battle`.
 
 A battle follows OpenGS's `StandartBattleGenerator`:
 
-- **Who fights:** an armed race fires on the races it is at war with, and on armed races at war with it. A race with no enemies that is nobody's enemy only watches, as a witness.
+- **Who fights:** an armed race fires on the races it is at war with, and on armed races at war with it. A race that declared `GUARD` to another is at war with it only at its own planets. A race with no enemies that is nobody's enemy only watches, as a witness.
 - **Start:** a battle takes place only if at least one race can hurt an enemy. Otherwise the report has 0 rounds.
 - **Rounds:** each armed ship fires once per round, in random order with all races mixed. It fires all its guns, each at a random enemy ship, including ships it can't hurt. A destroyed ship is out at once.
 - **End:** a ship that can't hurt any remaining enemy stops firing for good. The battle ends when no ship is left to fire, by a win or a stalemate.
