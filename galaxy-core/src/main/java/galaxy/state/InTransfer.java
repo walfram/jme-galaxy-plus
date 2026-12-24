@@ -10,6 +10,11 @@ import galaxy.ship.ShipGroup;
 public record InTransfer(ShipGroup group, Planet origin, Planet destination) implements ShipGroupState {
 
 	@Override
+	public InTransfer sameFor(ShipGroup other) {
+		return new InTransfer(other, origin, destination);
+	}
+
+	@Override
 	public void serializeTo(ObjectNode target) {
 		group.serializeTo(target);
 		target.put("state", "TRANSFER");

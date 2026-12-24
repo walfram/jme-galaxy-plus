@@ -15,11 +15,13 @@ import galaxy.battle.report.BattleReport;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
+import galaxy.order.SplitShipGroup;
 import galaxy.order.UpgradeShipGroup;
 import galaxy.phase.StandardTurn;
 import galaxy.production.ResearchScienceProduction;
 import galaxy.production.ShipGroupBuildProduction;
 import galaxy.ship.ShipGroup;
+import galaxy.ship.ShipGroupId;
 import galaxy.upgrade.HighestLevels;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -180,6 +182,21 @@ class SavedGameTest {
 
 		assertEquals(500.0, loaded.planets().findById(planet.planetId()).effort().value());
 		assertEquals(2.0, loaded.shipGroups().upgrading().getFirst().group().techLevels().engines().value());
+	}
+
+	@Test
+	void should_keep_both_groups_after_a_split() throws IOException {
+		terran.shipTypes().add(Fixtures.drone());
+		ShipGroup drones = new ShipGroup(terran, Fixtures.drone(), 10);
+		ShipGroups shipGroups = new ShipGroups();
+		shipGroups.orbit(drones, planet);
+		GameContext game = new GameContext(new GalaxyMap(100.0), new Races(List.of(terran)), new Planets(List.of(planet)), shipGroups, new Productions());
+		new SplitShipGroup(terran, drones, 3, new ShipGroupId("new")).applyTo(game);
+
+		ShipGroups loaded = new JsonGameContext(saved(game)).parse().shipGroups();
+
+		assertEquals(3, loaded.findById(new ShipGroupId("new")).orElseThrow().groupSize());
+		assertEquals(7, loaded.findById(drones.shipGroupId()).orElseThrow().groupSize());
 	}
 
 	@Test

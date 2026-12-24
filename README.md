@@ -17,7 +17,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 ### How `galaxy-core` fits together
 
 - **`GameContext`** holds the whole game state: the map, races, planets, ship groups, productions and the battles and bombings of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles and bombings.
-- **`Order`** is a player action applied to the context, such as `SendShipGroup` or `StartProduction`.
+- **`Order`** is a player action applied to the context, such as `SendShipGroup` or `StartProduction`. Orders for ship groups apply to the whole group; to send, load or upgrade only some ships, split them off first with `SplitShipGroup`, which gives them the ID you choose.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.
 - **`GalaxyConstants`** holds the fixed numbers of the rules, such as the cost of a tech level.
@@ -58,7 +58,7 @@ The report is also meant for a future 3D replay, so keep these when changing it:
 
 New ships get the tech levels of their race, and keep them until they are upgraded. The `UpgradeShipGroup` order does that by the rules of OpenGS's `UpgradeShips`:
 
-- **Where:** at a planet of the group's own race, in orbit. The same group can be upgraded again in the same turn.
+- **Where:** at a planet of the group's own race, in orbit. The same group can be upgraded again in the same turn. To upgrade only some of its ships, split them off first.
 - **What:** all techs (`HighestLevels`), one tech (`HighestLevel`), or one tech to a chosen level (`ChosenLevel`), up to the levels of the race.
 - **Cost:** for each ship, 10 effort per unit of mass rebuilt, which is `mass × (new level − old level) / new level` for each component. The planet's production gets the effort that is left.
 - **Too little effort:** the group gets the part of the upgrade the effort pays for.

@@ -83,6 +83,18 @@ public final class ShipGroups {
 	}
 
 	/**
+	 * Some ships form a new group, in the same state and place as the group they leave.
+	 */
+	public void split(ShipGroup group, int ships, ShipGroupId newId) {
+		ShipGroupState state = require(group, ShipGroupState.class);
+		if (findById(newId).isPresent()) {
+			throw new IllegalArgumentException("There already is a ship group %s".formatted(newId));
+		}
+		ShipGroup separated = group.splitOff(ships, newId);
+		states.put(separated, state.sameFor(separated));
+	}
+
+	/**
 	 * Ships destroyed in battle, which only groups in orbit take part in. A group that loses all its
 	 * ships is gone.
 	 */

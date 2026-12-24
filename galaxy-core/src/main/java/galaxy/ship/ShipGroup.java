@@ -101,6 +101,18 @@ public final class ShipGroup {
 		groupSize = left;
 	}
 
+	/**
+	 * Some ships leave with their cargo and form a new group. This one keeps the rest.
+	 */
+	public ShipGroup splitOff(int ships, ShipGroupId newId) {
+		if (ships < 1 || ships >= groupSize) {
+			throw new IllegalArgumentException("Cannot split %d ships off %s, both groups need at least one".formatted(ships, this));
+		}
+		ShipGroup separated = new ShipGroup(newId, owner, type, ships, techLevels, cargo.share((double) ships / groupSize));
+		loseShips(ships);
+		return separated;
+	}
+
 	public ShipGroupId shipGroupId() {
 		return shipGroupId;
 	}

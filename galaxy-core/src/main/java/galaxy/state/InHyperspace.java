@@ -21,6 +21,11 @@ public record InHyperspace(ShipGroup group, Planet origin, Planet destination, C
 	}
 
 	@Override
+	public InHyperspace sameFor(ShipGroup other) {
+		return new InHyperspace(other, origin, destination, coordinates);
+	}
+
+	@Override
 	public void serializeTo(ObjectNode target) {
 		group.serializeTo(target);
 		target.put("state", "HYPERSPACE");

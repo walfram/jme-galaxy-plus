@@ -53,8 +53,9 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither.
 - [ ] **Only the default bombing rule** (from reading). A game of OpenGS can choose another one with `Galaxy.BombingGenerator`, such as siege, capture, or damage weakened by the owner's shields (`objects/bombing`).
 - [x] **Upgrading ship groups.** Fixed: the `UpgradeShipGroup` order spends the planet's effort, and `EndUpgradePhase` returns the groups to orbit before production. Levels and effort match OpenGS (confirmed): 1.2 million random orders gave the same result as its own `UpgradeShips`.
-- [ ] **Only a whole group can be upgraded** (from reading). OpenGS can upgrade some of its ships, which it first splits off as a new group, or a whole fleet, sharing the effort evenly. The first needs the split order, the second needs fleets.
-- [ ] Orders to split, join, break, gift and unload ship groups, and to name a planet. Joining and breaking up groups need their own transitions in `ShipGroups`.
+- [x] **Splitting ship groups.** Fixed: the `SplitShipGroup` order, in any state. The other orders take no number of ships, unlike in OpenGS; split the group first.
+- [ ] **A fleet can't be upgraded as a whole** (from reading). OpenGS shares the effort evenly among its groups. Needs fleets.
+- [ ] Orders to join, gift and unload ship groups, and to name a planet. Joining groups needs its own transition in `ShipGroups`. The `JoinShipGroups` phase must not undo a split of the same turn: OpenGS joins equal groups only for races that sent no orders that turn (`Race.isAutoJoinGroups`).
 - [ ] **Tiny cargo loads are accepted** (from reading). OpenGS refuses an order for less than 0.01 per ship (`LoadShips`); ours has no minimum.
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
@@ -81,6 +82,7 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 ## Differences from OpenGS on purpose
 
 - **Loading cargo the planet has none of** is refused with an error. OpenGS loads nothing and doesn't say so.
+- **Splitting off all ships of a group**, or more, is refused with an error. OpenGS leaves the group as it is and doesn't say so.
 - **The effort of every planet is restored** after production. OpenGS skips planets without an owner, so one that was wiped out keeps the effort it had spent, and its next owner starts with less.
 - **A ship type and a science can have the same name**, or the name of a built-in production. OpenGS refuses this because its orders refer to all of them by name; ours use objects, and a saved game stores the kind of production separately.
 
@@ -101,9 +103,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing and upgrading are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading and splitting are done. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting, splitting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

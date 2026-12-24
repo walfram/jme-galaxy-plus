@@ -7,6 +7,11 @@ public interface ShipGroupState {
 	ShipGroup group();
 
 	/**
+	 * The same state and place for another group, such as one split off from this one.
+	 */
+	ShipGroupState sameFor(ShipGroup other);
+
+	/**
 	 * Writes the ship group together with its state.
 	 */
 	void serializeTo(ObjectNode target);
