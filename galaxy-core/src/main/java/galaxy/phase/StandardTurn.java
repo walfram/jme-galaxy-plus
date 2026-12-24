@@ -4,24 +4,34 @@ import galaxy.context.GameContext;
 import galaxy.Phase;
 
 import java.util.List;
+import java.util.Random;
+import java.util.random.RandomGenerator;
 
 public final class StandardTurn implements Phase {
 
 	private final List<Phase> phases;
 
 	public StandardTurn() {
+		this(new Random());
+	}
+
+	/**
+	 * @param random decides the battles; the same game and seed always give the same turn
+	 */
+	public StandardTurn(RandomGenerator random) {
 		this(
 				List.of(
+						new ClearBattles(),
 						new QuitBySleep(),
 						new QuitByNoPlanets(),
 						new ShipTransfer(),
 						new JoinShipGroups(),
-						new CombatPhase(),
+						new CombatPhase(random),
 						new LoadCargo(),
 						new SendShipGroupsPhase(),
 						new MovePhase(),
 						new JoinShipGroups(),
-						new CombatPhase(),
+						new CombatPhase(random),
 						new BombingPhase(),
 						new ProductionPhase(),
 						new UnloadPhase(),

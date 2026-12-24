@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs production, population growth and movement, but combat and most other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, production, population growth and movement, but most other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -16,7 +16,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 ### How `galaxy-core` fits together
 
-- **`GameContext`** holds the whole game state: the map, races, planets, ship groups and productions. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it.
+- **`GameContext`** holds the whole game state: the map, races, planets, ship groups, productions and the battles of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles.
 - **`Order`** is a player action applied to the context, such as `SendShipGroup` or `StartProduction`.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.
@@ -26,6 +26,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 The battle rules are in `galaxy-core`, in the package `galaxy.battle`.
 
+- **`CombatPhase`** runs twice a turn, before departure and after arrival. It fights a battle at every planet where enemies are in orbit, removes the destroyed ships and adds the report to `GameContext.battles()`, which is emptied when the next turn starts. Launched groups have already left and don't fight. `StandardTurn` can be given a random generator, to repeat a turn exactly.
 - **`BattleGenerator`** fights one battle from the fleets and a seed, and returns a `BattleReport`. It doesn't change the fleets; `Survivors` works out what is left of them. The same fleets and seed always give the same battle.
 - **`BattleReport`** is plain data: the races, each group before and after, and every shot in order. It can be saved as JSON and loaded again with `BattleReportJson`.
 

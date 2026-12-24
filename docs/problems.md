@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. A turn now runs production, population growth and movement, but most of its other phases are still empty. Connecting combat comes next, and filling in the missing rules should come before any further redesign.
+**Summary:** the design is good and worth keeping. A turn now runs combat, production, population growth and movement, but most of its other phases are still empty. The GUARD relation and bombing come next, and filling in the missing rules should come before any further redesign.
 
 ## What is good
 
@@ -25,9 +25,10 @@ All in the package [galaxy.battle](../galaxy-core/src/main/java/galaxy/battle/Ba
 Results match OpenGS (confirmed): with the same fleets and seeds, every shot and every survivor was the same in 60,000 random battles of 2 to 5 races, and for the built-in fleets with 6 seeds. Not covered: groups that don't fight, `GUARD`, planets and the battle filters, which ours doesn't have (see below).
 
 - [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
-- [ ] **Every group at the planet fights** (confirmed in OpenGS). OpenGS's `FightPhase` adds all groups at the planet, but only `IN_ORBIT` groups fight (`addGroup(group, inBattle)`); the others are listed as `Out_Battle`. Ours has no such flag. It matters once battles are connected to `CombatPhase`.
-- [ ] **No GUARD relation** (confirmed in OpenGS). Besides war and peace, OpenGS has `GUARD`: peace, except at the race's own planet, where it is at war (`Race.atWar(race, planet)`). Our `Diplomacy` has only `WAR` and `PEACE`, and a battle has no planet to check.
-- [ ] **Battles have no planet** (from reading). OpenGS adds the planet's owner to the battle even when it has no ships there, and names the planet in the report. Ours always prints `Unidentified_Planet`.
+- [x] **Every group at the planet fights** (confirmed in OpenGS). Fixed: `CombatPhase` lets only groups in orbit fight.
+- [ ] **Groups in upgrade aren't in the battle report** (from reading). They don't fight, but OpenGS lists them as `Out_Battle` (`addGroup(group, inBattle)`), and their owner as a witness. Ours leaves them out. It matters once ship groups can be upgraded.
+- [ ] **No GUARD relation** (confirmed in OpenGS). Besides war and peace, OpenGS has `GUARD`: peace, except at the race's own planet, where it is at war (`Race.atWar(race, planet)`). Our `Diplomacy` has only `WAR` and `PEACE`, and `BattleGenerator` isn't given the planet to check.
+- [x] **Battles have no planet** (from reading). Fixed: `CombatPhase` adds the planet's owner to the battle, and `PlanetBattle` keeps the planet with its report. The battle simulator still prints `Unidentified_Planet`, because its battles have no planet.
 - [ ] **Capture and containers are missing** (from reading). Besides `Splinters` (see "Decisions to make"), two more optional battle filters of OpenGS (`Battle.CAPTURE` and `Battle.CONTAINERS` in `game.properties`) aren't ported.
 - [ ] **Fleet order changes the battle** (from reading). Ships are laid out in the order each fleet collection lists them, so a fleet passed as a `HashSet` can give a different battle for the same seed. Sort groups by `ShipGroupId`, or document that the order matters.
 
@@ -45,8 +46,9 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] 8 of the 12 turn phases are empty; `ShipTransfer`, `SendShipGroupsPhase`, `MovePhase` and `ProductionPhase` work.
-- [ ] Combat isn't connected to `CombatPhase`.
+- [ ] 7 of the 12 turn phases are empty; `ShipTransfer`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase` and `ProductionPhase` work.
+- [x] Combat isn't connected to `CombatPhase`.
+- [ ] **Battle reports aren't saved.** `GameContext.battles()` keeps those of the current turn, and they are lost when the game is closed. OpenGS writes them to a separate file per turn.
 - [ ] **Upgrading ship groups.** Decided: an order, as in OpenGS (see "Decisions to make"). It needs an `UpgradeShipGroup` order, the effort spent this turn on `Planet` (productions use what is left, and it is reset after production), and a phase before `ProductionPhase` that returns upgraded groups to orbit; until then there is no way back from `InUpgrade`.
 - [ ] Orders to split, join, break, gift and unload ship groups, and to name a planet. Joining and breaking up groups need their own transitions in `ShipGroups`.
 - [ ] **Tiny cargo loads are accepted** (from reading). OpenGS refuses an order for less than 0.01 per ship (`LoadShips`); ours has no minimum.
@@ -96,7 +98,7 @@ The others are for background and explanations:
 
 Production, movement and saving are done. New state gets its `serializeTo` when it is written.
 
-1. **Combat.** Battles match OpenGS and losses can be applied to ship groups. Next, connect `CombatPhase` and `BombingPhase`, with the planet, GUARD and orbit-only items. *Done when* a turn with a battle runs from start to finish.
+1. **Combat.** Battles match OpenGS and are fought in `CombatPhase`. Next, add the GUARD relation, then `BombingPhase`. *Done when* a turn can bomb a planet after a battle.
 2. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, upgrading, gifting, splitting, joining and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 3. **UI.** Galaxy, planet and ship design views.
 

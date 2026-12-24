@@ -11,6 +11,7 @@ import galaxy.Production;
 import galaxy.Race;
 import galaxy.Science;
 import galaxy.Tech;
+import galaxy.battle.report.BattleReport;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,15 +66,25 @@ class SavedGameTest {
 	@Test
 	void should_play_on_the_same_after_loading() throws IOException {
 		GameContext original = new JsonGameContext(sample).parse();
-		new StandardTurn().execute(original);
+		new StandardTurn(new Random(7)).execute(original);
 		GameContext loaded = new JsonGameContext(saved(original)).parse();
 
 		for (int turn = 0; turn < 3; turn++) {
-			new StandardTurn().execute(original);
-			new StandardTurn().execute(loaded);
+			new StandardTurn(new Random(turn)).execute(original);
+			new StandardTurn(new Random(turn)).execute(loaded);
 		}
 
 		assertEquals(withoutShipGroupIds(original), withoutShipGroupIds(loaded));
+	}
+
+	@Test
+	void should_not_save_battles() throws IOException {
+		GameContext game = new JsonGameContext(sample).parse();
+		JsonNode before = saved(game);
+
+		game.battles().add(new PlanetBattle(planet, new BattleReport(7, 0, List.of(), List.of(), List.of())));
+
+		assertEquals(before, saved(game));
 	}
 
 	@Test
