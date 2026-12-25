@@ -5,6 +5,10 @@ import java.util.Optional;
 
 public record Capital(double quantity) implements Cargo {
 
+	public Capital() {
+		this(0.0);
+	}
+
 	@Override
 	public Optional<Cargo> combinedWith(Cargo other) {
 		return switch (other) {

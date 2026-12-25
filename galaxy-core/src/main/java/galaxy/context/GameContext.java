@@ -8,19 +8,19 @@ import java.util.List;
 
 /**
  * The whole state of a game. It hides nothing on purpose: it only keeps the map, the
- * turn number, how the game is won and the six collections together and takes the players' orders, and each of them guards its
+ * turn number, how the game is won and the seven collections together and takes the players' orders, and each of them guards its
  * own rules. Take a single collection instead of the context where that is enough.
  *
  * @param battles  the battles of the current turn; not part of a saved game
  * @param bombings the bombings of the current turn; not part of a saved game
  */
-public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn, Victory victory, Battles battles, Bombings bombings) {
+public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, Routes routes, TurnCounter turn, Victory victory, Battles battles, Bombings bombings) {
 
 	/**
-	 * A game in which no battle has been fought and no planet bombed this turn.
+	 * A game without cargo routes, in which no battle has been fought and no planet bombed this turn.
 	 */
 	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn, Victory victory) {
-		this(map, races, planets, shipGroups, productions, turn, victory, new Battles(), new Bombings());
+		this(map, races, planets, shipGroups, productions, new Routes(), turn, victory, new Battles(), new Bombings());
 	}
 
 	/**
@@ -68,5 +68,6 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 		planets.serializeTo(entities.putArray("planets"));
 		shipGroups.serializeTo(entities.putArray("shipGroups"));
 		productions.serializeTo(entities.putArray("productions"));
+		routes.serializeTo(entities.putArray("routes"));
 	}
 }

@@ -5,6 +5,10 @@ import java.util.Optional;
 
 public record Colonists(double quantity) implements Cargo {
 
+	public Colonists() {
+		this(0.0);
+	}
+
 	@Override
 	public Optional<Cargo> combinedWith(Cargo other) {
 		return switch (other) {

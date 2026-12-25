@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, ship upgrades, production, unloading, population growth and movement, races can leave the game, and it can be won. One of its 13 phases is still empty. Filling in the missing rules comes next, before any further redesign.
+**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, ship upgrades, production, unloading, population growth, movement and cargo routes, races can leave the game, and it can be won. None of its phases is empty any more. Filling in the missing rules comes next, before any further redesign.
 
 ## What is good
 
@@ -46,7 +46,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] One of the 13 turn phases is empty: `LoadCargo`.
+- [x] One of the 13 turn phases is empty: `LoadCargo`. Fixed with cargo routes, see "Missing pieces".
 - [x] **Races never leave the game.** Fixed: `QuitBySleep` (silent players, and the `QuitGame` order) and `QuitByLostAll`. Matches OpenGS (confirmed): in 30,000 random games of 30 turns, every race left in the same turn as with its `QuitBySleepPhase`, `QuitByLostAllPhase` and `Race.quit`, with the same left of its planets and ships. How much an exploding planet loses is random in both, so only its limits were compared. One small difference: any order cancels an earlier `QuitGame`, while in OpenGS it takes a new list of orders.
 - [x] Combat isn't connected to `CombatPhase`.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
@@ -72,9 +72,9 @@ Added from earlier design notes (since removed from this folder), after checking
 - [x] **A generated map can't be started as a game.** Fixed: `NewGame` gives each race its home planets, and the map generator app can save the game. As in OpenGS, a race starts without ship types, because players design them on their first turn. In 400 random games of 20 turns, saving and loading halfway made no difference (confirmed).
 - [x] **A game doesn't know its turn number.** Fixed: `GameContext.turn()`, saved with the game. As in OpenGS (from reading), a new game is at turn 0, and running a turn adds 1 before anything else happens (`Galaxy.generate`).
 - [ ] **No app plays the game.** A saved game can only be loaded, given orders and run from code.
-- [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
+- [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again. Cargo routes must leave groups in a fleet alone (`LoadPhase`, `UnloadPhase`); until then they use every group in orbit that can fly and carry cargo.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
-- [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this. `UnloadPhase` must then also unload at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random.
+- [x] **Cargo routes.** There is no order to set a route. Fixed: `SetRoute` and `CancelRoute`, `Routes`, `LoadCargo`, and `UnloadPhase` at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random. Matches OpenGS (confirmed): 300,000 random games of 3 turns, half of them with races competing for a free planet, gave the same loads, launches, stocks and owners as its `LoadPhase` and `UnloadPhase`, apart from exact ties.
 - [ ] **Game settings.** Only the victory condition can be set per game so far, in the map generator's properties file. **Decided:** once there is a UI, the settings of a game come from an object such as `GameOptions`. After how many turns silent races leave is fixed (`GalaxyConstants`), and their planets always explode, while OpenGS has settings for both (`Quit.*`, `Galaxy.ExplodePlanets`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [x] **Victory conditions** aren't defined anywhere, in the notes or the code. **Decided:** by default one race or an alliance wins, with more than two thirds of all votes, and both can be configured. Fixed: `VictoryCheck`, the package `victory` and the `VoteFor` order. New games take the condition from the map generator's properties file and keep it. Matches OpenGS (confirmed): 600,000 random games ended the same way, with the same winners, as with its `AllianceVictory`, `SoleVictory` and `ElectionVictory`.
 - [ ] **Other ways to end a game** (from reading). OpenGS can also end it after a number of turns (`LimitedTurn`), at a random turn (`RandomTurn`), when one race is far enough ahead of the second (`Breakaway`), by an alliance that needs a smaller share the bigger it is (`ProgressiveAllianceVictory`), and for teams or species. Its game master can also continue a finished game.
@@ -117,7 +117,7 @@ The others are for background and explanations:
 
 Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, a game can be started from a generated map, races can leave it, and it can be won. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** Fleets, gifting ship groups and cargo routes. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** Fleets and gifting ship groups. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

@@ -1,14 +1,11 @@
 package galaxy.order;
 
 import galaxy.cargo.Cargo;
+import galaxy.cargo.EmptyCargo;
 import galaxy.GalaxyConstants;
 import galaxy.Order;
 import galaxy.Planet;
 import galaxy.Race;
-import galaxy.cargo.Capital;
-import galaxy.cargo.Colonists;
-import galaxy.cargo.EmptyCargo;
-import galaxy.cargo.Materials;
 import galaxy.context.GameContext;
 import galaxy.ship.ShipGroup;
 
@@ -47,33 +44,14 @@ public final class LoadShipGroup implements Order {
 			throw new IllegalStateException("Planet %s is not owned by %s, cannot load ship group".formatted(planet.planetId(), race.raceId()));
 		}
 
-		switch (cargo) {
-			case Colonists col -> loadColonists(planet);
-			case Capital cap -> loadCapital(planet);
-			case Materials mat -> loadMaterials(planet);
-			case EmptyCargo empty -> throw new IllegalStateException("No cargo to load was given for ship group %s".formatted(shipGroup.shipGroupId()));
+		if (cargo instanceof EmptyCargo) {
+			throw new IllegalStateException("No cargo to load was given for ship group %s".formatted(shipGroup.shipGroupId()));
 		}
-	}
 
-	private void loadMaterials(Planet planet) {
-		double quantity = quantityToLoad(planet.materials());
-
-		shipGroup.cargoAfterLoading(new Materials(quantity));
-		shipGroup.load(planet.withdrawMaterials(quantity));
-	}
-
-	private void loadCapital(Planet planet) {
-		double quantity = quantityToLoad(planet.capital());
-
-		shipGroup.cargoAfterLoading(new Capital(quantity));
-		shipGroup.load(planet.withdrawCapital(quantity));
-	}
-
-	private void loadColonists(Planet planet) {
-		double quantity = quantityToLoad(planet.colonists());
-
-		shipGroup.cargoAfterLoading(new Colonists(quantity));
-		shipGroup.load(planet.withdrawColonists(quantity));
+		double quantity = quantityToLoad(planet.stockOf(cargo));
+		// refuses another kind of cargo before anything is taken from the planet
+		shipGroup.cargoAfterLoading(cargo.share(0.0));
+		shipGroup.load(planet.withdraw(cargo, quantity));
 	}
 
 	/**

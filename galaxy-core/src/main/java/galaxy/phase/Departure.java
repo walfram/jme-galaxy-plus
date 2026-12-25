@@ -35,6 +35,7 @@ final class Departure {
 		for (Planet planet : game.planets().ownedBy(race)) {
 			end.accept(planet);
 			game.productions().abandon(planet);
+			game.routes().abandon(planet);
 		}
 		game.shipGroups().removeAllOf(race);
 		game.races().remove(race);

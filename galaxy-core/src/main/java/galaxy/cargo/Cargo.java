@@ -12,6 +12,13 @@ public sealed interface Cargo permits Capital, Colonists, Materials, EmptyCargo 
 	double quantity();
 
 	/**
+	 * Whether both are colonists, both are capital and so on, however much there is of each.
+	 */
+	default boolean isSameKindAs(Cargo other) {
+		return getClass() == other.getClass();
+	}
+
+	/**
 	 * Both cargoes in one hold, or empty if they are of different kinds, because a hold takes only
 	 * one. No cargo at all combines with every kind.
 	 */

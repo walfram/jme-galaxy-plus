@@ -14,7 +14,9 @@ import galaxy.Tech;
 import galaxy.battle.report.BattleReport;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
+import galaxy.cargo.EmptyCargo;
 import galaxy.cargo.Materials;
+import galaxy.order.SetRoute;
 import galaxy.order.SplitShipGroup;
 import galaxy.order.UpgradeShipGroup;
 import galaxy.phase.StandardTurn;
@@ -287,6 +289,40 @@ class SavedGameTest {
 
 		assertEquals(0, loaded.races().size());
 		assertEquals(saved(original), saved(loaded));
+	}
+
+	@Test
+	void should_keep_routes() throws IOException {
+		GameContext game = new JsonGameContext(sample).parse();
+		Planet source = game.planets().ownedBy(terran).getFirst();
+		game.give(new SetRoute(terran, source, new Materials(), source));
+		game.give(new SetRoute(terran, source, new EmptyCargo(), source));
+
+		GameContext loaded = new JsonGameContext(saved(game)).parse();
+
+		assertEquals(2, loaded.routes().from(source).size());
+		assertEquals(game.routes().from(source), loaded.routes().from(source));
+	}
+
+	@Test
+	void should_load_a_game_saved_before_there_were_routes() throws IOException {
+		ObjectNode saved = (ObjectNode) saved(new JsonGameContext(sample).parse());
+		((ObjectNode) saved.get("entities")).remove("routes");
+
+		GameContext loaded = new JsonGameContext(saved).parse();
+
+		assertTrue(loaded.planets().ownedBy(terran).stream().allMatch(source -> loaded.routes().from(source).isEmpty()));
+	}
+
+	@Test
+	void should_refuse_routes_with_unknown_planets_or_cargo() {
+		String home = sample.get("entities").get("planets").get(0).get("planetId").asText();
+		ObjectNode route = ((ObjectNode) sample.get("entities")).putArray("routes").addObject();
+
+		route.put("planetId", home).put("cargo", "GOLD").put("destinationId", home);
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(sample).parse());
+		route.put("cargo", "CAPITAL").put("destinationId", "nowhere");
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(sample).parse());
 	}
 
 	@Test

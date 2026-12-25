@@ -16,7 +16,7 @@ public final class StandardTurn implements Phase {
 	}
 
 	/**
-	 * @param random decides the battles and what is left of exploding planets; the same game and seed always give the same turn
+	 * @param random decides the battles, what is left of exploding planets and who settles a planet that several races reach with equally many colonists; the same game and seed always give the same turn
 	 */
 	public StandardTurn(RandomGenerator random) {
 		this(
@@ -36,7 +36,7 @@ public final class StandardTurn implements Phase {
 						new BombingPhase(),
 						new EndUpgradePhase(),
 						new ProductionPhase(),
-						new UnloadPhase(),
+						new UnloadPhase(random),
 						new JoinShipGroups(),
 						new VictoryCheck(),
 						new ForgetOrders()

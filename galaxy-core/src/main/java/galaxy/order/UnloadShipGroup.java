@@ -6,7 +6,7 @@ import galaxy.Planet;
 import galaxy.Race;
 import galaxy.cargo.Colonists;
 import galaxy.context.GameContext;
-import galaxy.production.CapitalProduction;
+import galaxy.context.NewColony;
 import galaxy.ship.ShipGroup;
 
 import java.util.OptionalDouble;
@@ -67,7 +67,7 @@ public final class UnloadShipGroup implements Order {
 		quantity.ifPresent(this::requirePossible);
 
 		if (colonists && planet.owner().isEmpty()) {
-			settle(planet, context);
+			new NewColony(planet, race).foundIn(context);
 		}
 		planet.unload(shipGroup.unload(quantity.orElse(shipGroup.cargo().quantity())));
 	}
@@ -82,13 +82,5 @@ public final class UnloadShipGroup implements Order {
 		if (requested > onBoard + GalaxyConstants.CARGO_ALLOWANCE * ships) {
 			throw new IllegalArgumentException("Ship group %s carries only %s, requested %s".formatted(shipGroup.shipGroupId(), onBoard, requested));
 		}
-	}
-
-	/**
-	 * A new colony makes capital until its owner orders something else.
-	 */
-	private void settle(Planet planet, GameContext context) {
-		planet.changeOwner(race);
-		context.productions().start(planet, race, new CapitalProduction(planet));
 	}
 }

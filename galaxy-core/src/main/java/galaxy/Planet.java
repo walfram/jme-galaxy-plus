@@ -170,6 +170,32 @@ public final class Planet {
 	}
 
 	/**
+	 * What the planet can give away of the same kind as the given cargo.
+	 */
+	public Cargo stockOf(Cargo wanted) {
+		return switch (wanted) {
+			case Colonists any -> colonists();
+			case Capital any -> capital();
+			case Materials any -> materials();
+			case EmptyCargo nothing -> nothing;
+		};
+	}
+
+	/**
+	 * Takes goods from the stock, to put them on board of a ship group.
+	 *
+	 * @param wanted what to take; its own quantity doesn't matter
+	 */
+	public Cargo withdraw(Cargo wanted, double quantity) {
+		return switch (wanted) {
+			case Colonists any -> withdrawColonists(quantity);
+			case Capital any -> withdrawCapital(quantity);
+			case Materials any -> withdrawMaterials(quantity);
+			case EmptyCargo nothing -> nothing;
+		};
+	}
+
+	/**
 	 * Spends the planet's effort on goods made of materials, such as capital or ships. Stored
 	 * materials are used first; effort left over after that goes into both mining more materials and
 	 * using them.
