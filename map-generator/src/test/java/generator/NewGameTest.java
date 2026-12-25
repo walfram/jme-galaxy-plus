@@ -29,6 +29,7 @@ class NewGameTest {
 	void should_give_each_race_a_homeworld_with_its_daughter_worlds() {
 		GameContext game = start();
 
+		assertEquals(0, game.turn().number());
 		assertSame(map.map(), game.map());
 		assertEquals(30, game.planets().size());
 		List<String> names = List.of("Red", "Green", "Blue");
@@ -86,6 +87,7 @@ class NewGameTest {
 		Planet home = map.homeworlds().getFirst().getFirst();
 
 		turn.execute(game);
+		assertEquals(1, game.turn().number());
 		double afterOneTurn = home.capital().quantity();
 		for (int i = 0; i < 9; i++) {
 			turn.execute(game);

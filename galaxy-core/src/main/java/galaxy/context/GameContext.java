@@ -7,20 +7,27 @@ import galaxy.Order;
 import java.util.List;
 
 /**
- * The whole state of a game. It hides nothing on purpose: it only keeps the map and the six
- * collections together and takes the players' orders, and each of them guards its own rules. Take a single collection instead of the context
- * where that is enough.
+ * The whole state of a game. It hides nothing on purpose: it only keeps the map, the
+ * turn number and the six collections together and takes the players' orders, and each of them guards its
+ * own rules. Take a single collection instead of the context where that is enough.
  *
  * @param battles  the battles of the current turn; not part of a saved game
  * @param bombings the bombings of the current turn; not part of a saved game
  */
-public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, Battles battles, Bombings bombings) {
+public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn, Battles battles, Bombings bombings) {
 
 	/**
 	 * A game in which no battle has been fought and no planet bombed this turn.
 	 */
+	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn) {
+		this(map, races, planets, shipGroups, productions, turn, new Battles(), new Bombings());
+	}
+
+	/**
+	 * A game at turn 0.
+	 */
 	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions) {
-		this(map, races, planets, shipGroups, productions, new Battles(), new Bombings());
+		this(map, races, planets, shipGroups, productions, new TurnCounter());
 	}
 
 	/**
@@ -43,6 +50,7 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 	 * which are not needed to play on.
 	 */
 	public void serializeTo(ObjectNode target) {
+		target.put("turn", turn.number());
 		map.serializeTo(target.putObject("map"));
 		races.serializeTo(target.putObject("factions"));
 

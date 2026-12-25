@@ -61,6 +61,7 @@ class SavedGameTest {
 	void should_save_everything_it_reads_from_the_sample() throws IOException {
 		JsonNode saved = saved(new JsonGameContext(sample).parse());
 
+		assertEquals(12, saved.get("turn").asInt());
 		assertEquals(sample.get("map"), saved.get("map"));
 		assertContains(sample.get("factions"), saved.get("factions"), "factions");
 		for (String entities : List.of("planets", "shipGroups", "productions")) {
@@ -80,6 +81,36 @@ class SavedGameTest {
 		}
 
 		assertEquals(withoutShipGroupIds(original), withoutShipGroupIds(loaded));
+	}
+
+	@Test
+	void should_go_on_counting_turns_after_loading() throws IOException {
+		GameContext loaded = new JsonGameContext(sample).parse();
+
+		new StandardTurn(new Random(7)).execute(loaded);
+
+		assertEquals(13, new JsonGameContext(saved(loaded)).parse().turn().number());
+	}
+
+	@Test
+	void should_load_a_game_saved_before_turns_were_counted() {
+		((ObjectNode) sample).remove("turn");
+
+		assertEquals(0, new JsonGameContext(sample).parse().turn().number());
+	}
+
+	@Test
+	void should_refuse_a_turn_that_is_not_a_whole_number_from_zero() {
+		ObjectNode game = (ObjectNode) sample;
+
+		game.put("turn", -1);
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(game).parse());
+		game.put("turn", 1.5);
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(game).parse());
+		game.put("turn", "twelve");
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(game).parse());
+		game.putNull("turn");
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(game).parse());
 	}
 
 	@Test

@@ -22,6 +22,18 @@ public class PhaseTest {
 	}
 
 	@Test
+	void should_count_one_turn_per_run() {
+		GameContext game = new GameContext();
+		Phase turn = new StandardTurn();
+
+		turn.execute(game);
+		assertEquals(1, game.turn().number());
+
+		turn.execute(game);
+		assertEquals(2, game.turn().number());
+	}
+
+	@Test
 	void should_run_phases_in_order_on_the_same_game() {
 		GameContext game = new GameContext();
 		List<String> executed = new ArrayList<>();

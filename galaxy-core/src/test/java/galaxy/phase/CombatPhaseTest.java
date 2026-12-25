@@ -30,8 +30,10 @@ import galaxy.ship.TechLevels;
 import galaxy.ship.Weapons;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.random.RandomGenerator;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -236,6 +238,22 @@ class CombatPhaseTest {
 
 		assertEquals(1, game.battles().at(planet).size());
 		assertFalse(shipGroups.atPlanet(planet).contains(drone));
+	}
+
+	@Test
+	void battles_should_belong_to_the_turn_being_run() {
+		orbiting(red, Fixtures.destroyer(), 1, planet);
+		orbiting(green, Fixtures.drone(), 1, planet);
+		List<Integer> turnsOfBattles = new ArrayList<>();
+		// each battle asks for a seed
+		RandomGenerator random = () -> {
+			turnsOfBattles.add(game.turn().number());
+			return SEED;
+		};
+
+		new StandardTurn(random).execute(game);
+
+		assertEquals(List.of(1), turnsOfBattles);
 	}
 
 	@Test
