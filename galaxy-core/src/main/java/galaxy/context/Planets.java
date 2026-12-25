@@ -73,6 +73,27 @@ public final class Planets {
 				.orElseThrow(() -> new IllegalArgumentException("Unknown planet %s".formatted(planetId.value())));
 	}
 
+	/**
+	 * Names a planet. Spaces around the name don't count.
+	 *
+	 * @throws IllegalArgumentException if the name is blank
+	 * @throws IllegalStateException if a planet already has this name, or another planet has it as its number
+	 */
+	public void rename(Planet planet, String newName) {
+		String name = newName.strip();
+		if (name.isEmpty()) {
+			throw new IllegalArgumentException("Planet %s needs a name".formatted(planet.planetId().value()));
+		}
+
+		PlanetId sameNumber = new PlanetId(name);
+		boolean isNumberOfAnother = planets.containsKey(sameNumber) && !planet.planetId().equals(sameNumber);
+		if (isNumberOfAnother || planets.values().stream().anyMatch(other -> other.isNamed(name))) {
+			throw new IllegalStateException("Planet name %s is already in use".formatted(name));
+		}
+
+		planet.rename(name);
+	}
+
 	public void serializeTo(ArrayNode target) {
 		planets.values().forEach(planet -> planet.serializeTo(target.addObject()));
 	}

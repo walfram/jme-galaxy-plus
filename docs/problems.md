@@ -58,8 +58,11 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [x] **A fleet can't be upgraded as a whole** (from reading). Fixed: `UpgradeFleet`. Every group gets the same part of its upgrade, as in OpenGS.
 - [x] **Joining ship groups.** Fixed: the `JoinEqualShipGroups` order, and the `JoinShipGroups` phase for races that gave no orders. Matches OpenGS (confirmed): 200,000 random sets of groups, some of them split and in hyperspace, gave the same groups as its `Race.concateGroups`.
 - [x] **Unloading ship groups and settling planets.** Fixed: the `UnloadShipGroup` order, and `UnloadPhase` for races that turned on automatic unloading (`ChangeAutoUnload`). Matches OpenGS (confirmed): 400,000 random groups and planets, with up to three orders or phases each, gave the same result as its `UnloadShips` and `UnloadPhase`.
-- [ ] An order to name a planet.
+- [x] **Naming planets.** The name was loaded and saved, but nobody could change it. Fixed: the `NamePlanet` order. Names are unique. Matches OpenGS (confirmed): 1,000,000 random orders, with names it accepts as they are, were accepted and refused alike (`NamePlanet`).
 - [x] **Tiny cargo loads are accepted** (from reading). Fixed: `LoadShipGroup` refuses less than 0.01 per ship, as OpenGS does (`LoadShips`).
+- [ ] **Ships can't be scrapped** (from reading). In OpenGS, a race can break up a group or fleet in orbit. The ships become materials at the planet, and partly industry if the owner's cargo level is above 1. Only the materials in the cargo are kept (`ScrapShipsToCapitals`).
+- [ ] **A ship type can't be renamed** (from reading). OpenGS has an order for it (`RenameShipType`).
+- [ ] **Orders can't be given for a later turn** (from reading). In OpenGS they can (`DeferredOrder`).
 - [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
@@ -96,6 +99,7 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 - **Loading cargo the planet has none of** is refused with an error. OpenGS loads nothing and doesn't say so.
 - **Splitting off all ships of a group**, or more, is refused with an error. OpenGS leaves the group as it is and doesn't say so.
 - **A ship type and a science can have the same name**, or the name of a built-in production. OpenGS refuses this because its orders refer to all of them by name; ours use objects, and a saved game stores the kind of production separately.
+- **Planet names can have any characters and any length.** OpenGS replaces characters it doesn't know with `_`, cuts names at 30, and refuses numbers and a few words, because its orders are text. Ours only refuse blank names, names in use and the number of another planet.
 
 ## Map generator distances
 
@@ -120,7 +124,8 @@ The others are for background and explanations:
 
 Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, a game can be started from a generated map, races can leave it, and it can be won. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** All orders and phases a game needs are there. *Done when* a game can be played to the end without a UI.
-2. **UI.** Galaxy, planet and ship design views.
+1. **Remaining orders.** Scrapping ships and renaming ship types.
+2. **Playing without a UI.** An app that loads a saved game, takes orders and runs the turn. *Done when* a game can be played to the end with it.
+3. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

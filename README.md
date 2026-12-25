@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won, but some rules, such as naming planets, are still missing; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won. What is missing is an app to play it with, and a few less important rules; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -22,6 +22,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 - **`SendingRange`** says where a race can send ships: up to 40 times its engine level away from any planet it owns, wherever the ships are. A race without planets can't send any.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.
+- **Names:** planets on a generated map are named after their numbers. `NamePlanet` gives a planet of the race another name, which no other planet may have, and it keeps that name when its owner changes. Two names that differ only in case are different.
 - **`GalaxyConstants`** holds the fixed numbers of the rules, such as the cost of a tech level.
 
 ### How battles work

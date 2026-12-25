@@ -17,6 +17,7 @@ import galaxy.cargo.Colonists;
 import galaxy.cargo.EmptyCargo;
 import galaxy.cargo.Materials;
 import galaxy.order.GiftShipGroup;
+import galaxy.order.NamePlanet;
 import galaxy.order.SetRoute;
 import galaxy.order.SplitShipGroup;
 import galaxy.order.UpgradeShipGroup;
@@ -299,6 +300,18 @@ class SavedGameTest {
 		assertEquals(List.of("3"), loaded.shipGroups().fleet(terran, "Logistics").stream().map(group -> group.shipGroupId().value()).toList());
 		assertTrue(loaded.shipGroups().hasFleet(new Race("zalthor"), "Strike"));
 		assertFalse(loaded.shipGroups().hasFleet(terran, "Strike"));
+	}
+
+	@Test
+	void should_keep_a_new_planet_name() throws IOException {
+		GameContext game = new JsonGameContext(sample).parse();
+		Race owner = game.races().raceById("terran");
+		Planet home = game.planets().ownedBy(owner).getFirst();
+		game.give(new NamePlanet(owner, home, "New Terra"));
+
+		GameContext loaded = new JsonGameContext(saved(game)).parse();
+
+		assertTrue(loaded.planets().findById(home.planetId()).isNamed("New Terra"));
 	}
 
 	@Test

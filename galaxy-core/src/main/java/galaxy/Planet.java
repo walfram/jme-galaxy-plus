@@ -94,6 +94,17 @@ public final class Planet {
 		return planetId;
 	}
 
+	public boolean isNamed(String name) {
+		return this.name.equals(name);
+	}
+
+	/**
+	 * To keep names unique, use {@link galaxy.context.Planets#rename}.
+	 */
+	public void rename(String newName) {
+		this.name = newName;
+	}
+
 	public Coordinates coordinates() {
 		return coordinates;
 	}
