@@ -13,7 +13,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
 | `full-game-test` | Tests only: automatic players play whole games, which are checked after every turn |
-| `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid) and UI images; not used by the other modules yet |
+| `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid), and the dark and light UI themes; not used by the other modules yet |
 
 ### How `galaxy-core` fits together
 
@@ -251,7 +251,7 @@ To add a fleet kind, implement `galaxy.battle.fleet.FleetKind` and list it in `F
 
 ## Other folders
 
-- **`docs/`**: the [problem list](docs/problems.md), the [code design examples and exceptions](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), and example [ship types](docs/ship-type.md).
+- **`docs/`**: the [problem list](docs/problems.md), the [code design examples and exceptions](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), example [ship types](docs/ship-type.md), and [how UI themes work](docs/lemur-themes.md).
 - **`stash/`**: earlier designs, `v01/` to `v05/`, kept for historical reasons. Not part of the build; see [History](#history).
 
 ## History

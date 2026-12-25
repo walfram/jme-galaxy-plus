@@ -28,9 +28,17 @@ dependencies {
     testImplementation platform(libs.junit.bom.platform)
     // Test dependencies (junit-jupiter gets its version from the BOM)
     testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform.launcher
     testImplementation libs.mockito.core
 }
 
 test {
     useJUnitPlatform()
+}
+
+tasks.register('themeDemo', JavaExec) {
+    group = 'application'
+    description = 'Shows the dark and light UI themes side by side'
+    mainClass = 'shared.jme.theme.ThemeDemo'
+    classpath = sourceSets.test.runtimeClasspath
 }

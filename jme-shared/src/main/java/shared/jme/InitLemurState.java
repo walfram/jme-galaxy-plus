@@ -3,17 +3,24 @@ package shared.jme;
 import com.jme3.app.Application;
 import com.jme3.app.state.BaseAppState;
 import com.simsilica.lemur.GuiGlobals;
-import com.simsilica.lemur.style.BaseStyles;
+import shared.jme.theme.GalaxyTheme;
 
 public class InitLemurState extends BaseAppState {
+
+	private final GalaxyTheme theme;
+
+	public InitLemurState() {
+		this(GalaxyTheme.DARK);
+	}
+
+	public InitLemurState(GalaxyTheme theme) {
+		this.theme = theme;
+	}
 
 	@Override
 	protected void initialize(Application application) {
 		GuiGlobals.initialize(application);
-
-		BaseStyles.loadGlassStyle();
-//		BaseStyles.loadStyleResources("glass-styles-extended.groovy");
-		GuiGlobals.getInstance().getStyles().setDefaultStyle(BaseStyles.GLASS);
+		theme.load();
 	}
 
 	@Override
