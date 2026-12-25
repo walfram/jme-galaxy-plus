@@ -214,6 +214,19 @@ public final class ShipGroup {
 		return attackValue() * type.weapons().guns() * groupSize * (1.0 + Math.sqrt(attackValue() / GalaxyConstants.BOMBING_MAGIC));
 	}
 
+	/**
+	 * Takes part of the cargo off, or all of it if hardly anything would stay on board.
+	 */
+	public Cargo unload(double quantity) {
+		if (cargo.quantity() <= quantity + GalaxyConstants.CARGO_REMAINDER * groupSize) {
+			return unload();
+		}
+		double fraction = quantity / cargo.quantity();
+		Cargo unloaded = cargo.share(fraction);
+		cargo = cargo.share(1.0 - fraction);
+		return unloaded;
+	}
+
 	public Cargo unload() {
 		Cargo unloaded = cargo;
 		this.cargo = new EmptyCargo();

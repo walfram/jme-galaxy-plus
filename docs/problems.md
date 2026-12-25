@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, production, population growth and movement, but 5 of its 13 phases are still empty. Filling in the missing rules comes next, before any further redesign.
+**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, ship upgrades, production, unloading, population growth and movement, but 4 of its 13 phases are still empty. Filling in the missing rules comes next, before any further redesign.
 
 ## What is good
 
@@ -46,7 +46,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] 5 of the 13 turn phases are empty; `ShipTransfer`, `JoinShipGroups`, `CombatPhase`, `SendShipGroupsPhase`, `MovePhase`, `BombingPhase`, `EndUpgradePhase` and `ProductionPhase` work.
+- [ ] 4 of the 13 turn phases are empty: `QuitBySleep`, `QuitByNoPlanets`, `LoadCargo` and `VictoryCheck`.
 - [x] Combat isn't connected to `CombatPhase`.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
 - [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn.
@@ -56,18 +56,20 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [x] **Splitting ship groups.** Fixed: the `SplitShipGroup` order, in any state. The other orders take no number of ships, unlike in OpenGS; split the group first.
 - [ ] **A fleet can't be upgraded as a whole** (from reading). OpenGS shares the effort evenly among its groups. Needs fleets.
 - [x] **Joining ship groups.** Fixed: the `JoinEqualShipGroups` order, and the `JoinShipGroups` phase for races that gave no orders. Matches OpenGS (confirmed): 200,000 random sets of groups, some of them split and in hyperspace, gave the same groups as its `Race.concateGroups`.
-- [ ] Orders to gift and unload ship groups, and to name a planet.
-- [ ] **Tiny cargo loads are accepted** (from reading). OpenGS refuses an order for less than 0.01 per ship (`LoadShips`); ours has no minimum.
+- [x] **Unloading ship groups and settling planets.** Fixed: the `UnloadShipGroup` order, and `UnloadPhase` for races that turned on automatic unloading (`ChangeAutoUnload`). Matches OpenGS (confirmed): 400,000 random groups and planets, with up to three orders or phases each, gave the same result as its `UnloadShips` and `UnloadPhase`.
+- [ ] Orders to gift ship groups and to name a planet.
+- [x] **Tiny cargo loads are accepted** (from reading). Fixed: `LoadShipGroup` refuses less than 0.01 per ship, as OpenGS does (`LoadShips`).
+- [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
 
-- [ ] **Planets without a production make nothing** (from reading). In OpenGS a colonized planet starts with capital (`Galaxy.DefaultProductionType=CAP`). Ours only grows its population until a production is ordered.
+- [ ] **Planets without a production make nothing** (from reading). In OpenGS a planet gets capital when it gets an owner (`Galaxy.DefaultProductionType=CAP`). Ours does this for newly settled planets, but a planet that has an owner and no production in a loaded or generated game only grows its population until one is ordered.
 - [ ] **Ships can be sent any distance.** In OpenGS the destination must be within 40 (`Galaxy.MaxDistanceToSend`) times the race's engine level of one of its own planets (`Galaxy.canSendTo`).
 - [ ] **A launched group can't be redirected.** OpenGS lets a group be sent again, or recalled to its planet, until the turn runs (`ShipGroup.canSend`). `SendShipGroup` only accepts groups in orbit.
 - [ ] **Generated maps have no size.** The map generator returns planets around (0, 0) but no size for `GalaxyMap`, and it measures the distances between planets without wrapping around (`OccupiedPoints`). The size must leave enough room between planets at opposite edges.
 - [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
-- [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this.
+- [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this. `UnloadPhase` must then also unload at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random.
 - [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one. Which races gave orders this turn is already known (`Race.hasGivenOrders`).
 - [ ] **Victory conditions** aren't defined anywhere, in the notes or the code.
 - [ ] **UI views:** galaxy (strategic), planet and ship design.
@@ -84,7 +86,6 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 
 - **Loading cargo the planet has none of** is refused with an error. OpenGS loads nothing and doesn't say so.
 - **Splitting off all ships of a group**, or more, is refused with an error. OpenGS leaves the group as it is and doesn't say so.
-- **The effort of every planet is restored** after production. OpenGS skips planets without an owner, so one that was wiped out keeps the effort it had spent, and its next owner starts with less.
 - **A ship type and a science can have the same name**, or the name of a built-in production. OpenGS refuses this because its orders refer to all of them by name; ours use objects, and a saved game stores the kind of production separately.
 
 ## Map generator distances
@@ -104,9 +105,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing, upgrading, splitting and joining are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading, splitting, joining and unloading are done. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting and unloading ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

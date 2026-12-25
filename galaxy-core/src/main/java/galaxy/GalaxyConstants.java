@@ -14,10 +14,14 @@ public final class GalaxyConstants {
 	/** The bigger this is, the less a big cargo bay gains over several small ones. */
 	public static final double CARGO_MAGIC = 20.0;
 	/**
-	 * How much more cargo than fits may be asked for, per ship, to allow for rounding. The excess
-	 * isn't loaded. {@code Utils.HALFLIMIT + EPSILON} in OpenGS's {@code LoadShips}.
+	 * How much more cargo than fits, or than is on board, may be asked for, per ship, to allow for
+	 * rounding. The excess isn't moved. {@code Utils.HALFLIMIT + EPSILON} in OpenGS's {@code LoadShips}.
 	 */
 	public static final double CARGO_ALLOWANCE = 0.0051;
+	/** The least cargo that can be loaded or unloaded by order, per ship; {@code Utils.LIMIT - EPSILON}. */
+	public static final double SMALLEST_CARGO = 0.0099;
+	/** Cargo per ship too small to stay on board when the rest is unloaded; {@code Utils.HALFLIMIT}. */
+	public static final double CARGO_REMAINDER = 0.005;
 	/** Mass of a ship whose shields count at exactly their own strength. */
 	public static final double DEFENCE_BASE_MASS = 30.0;
 	public static final double DEFENCE_MASS_DEGREE = 1.0 / 3.0;

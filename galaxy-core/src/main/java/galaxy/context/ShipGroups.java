@@ -153,6 +153,17 @@ public final class ShipGroups {
 						.findFirst());
 	}
 
+	/**
+	 * The planet the group can still exchange cargo with: also the one it is about to leave.
+	 */
+	public Optional<Planet> planetInReach(ShipGroup shipGroup) {
+		return stationedAt(shipGroup)
+				.or(() -> launched().stream()
+						.filter(state -> state.group().equals(shipGroup))
+						.map(Launched::origin)
+						.findFirst());
+	}
+
 	public List<ShipGroup> atPlanet(Planet planet) {
 		return all(InOrbit.class)
 				.stream()

@@ -209,10 +209,20 @@ class SavedGameTest {
 	}
 
 	@Test
+	void should_keep_automatic_unloading() throws IOException {
+		terran.changeAutoUnload(true);
+
+		Races loaded = reloaded(new Productions()).races();
+
+		assertTrue(loaded.raceById("terran").unloadsAutomatically());
+		assertFalse(loaded.raceById("krynn").unloadsAutomatically());
+	}
+
+	@Test
 	void should_load_a_game_saved_before_orders_were_noted() throws IOException {
 		JsonNode saved = saved(new JsonGameContext(sample).parse());
 		JsonNode old = saved.deepCopy();
-		old.get("factions").forEach(race -> ((ObjectNode) race).remove("gaveOrders"));
+		old.get("factions").forEach(race -> ((ObjectNode) race).remove(List.of("gaveOrders", "autoUnload")));
 
 		assertNotEquals(saved, old);
 		assertEquals(saved, saved(new JsonGameContext(old).parse()));

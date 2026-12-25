@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth and movement, but the other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement and unloading, but the other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -70,6 +70,15 @@ Ship groups of one race join when their ships are the same (type, tech levels an
 
 - **By order:** `JoinEqualShipGroups` joins all equal groups of the race. There is no order for two chosen groups.
 - **By itself:** the `JoinShipGroups` phase, three times a turn, but only for races that gave no orders this turn. A player's splits are therefore not undone in the same turn, but they are in a later turn without orders if the groups are still equal.
+
+### How cargo and settling work
+
+Ship groups carry colonists, capital or materials, one kind at a time. `LoadShipGroup` and `UnloadShipGroup` work at once, for groups in orbit, in upgrade, or launched but not yet gone.
+
+- **Loading:** only at a planet of the group's own race. Only colonists the planet has no room for and capital its people can't use yet can be taken away.
+- **Unloading:** capital and materials at any planet, even another race's. Colonists only at a planet of their own race or a free one.
+- **Settling:** colonists unloaded at a free planet make their race its owner. Each unit of colonists becomes a population of 8, and the planet makes capital until it is ordered to do something else.
+- **By itself:** a race can turn on automatic unloading with `ChangeAutoUnload`. `UnloadPhase`, after production, then unloads its groups in orbit of its own planets.
 
 ## Build and test
 

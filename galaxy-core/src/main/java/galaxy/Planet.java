@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.bombing.BombingResult;
 import galaxy.cargo.Capital;
+import galaxy.cargo.Cargo;
 import galaxy.cargo.Colonists;
+import galaxy.cargo.EmptyCargo;
 import galaxy.cargo.Materials;
 import galaxy.context.Races;
 import galaxy.planet.*;
@@ -151,6 +153,19 @@ public final class Planet {
 		Materials withdrawn = new Materials(quantity);
 		materials = materials.without(withdrawn);
 		return withdrawn;
+	}
+
+	/**
+	 * Stores what a ship group brought.
+	 */
+	public void unload(Cargo cargo) {
+		switch (cargo) {
+			case Colonists brought -> unloadColonists(brought);
+			case Capital brought -> unloadCapital(brought);
+			case Materials brought -> unloadMaterials(brought);
+			case EmptyCargo nothing -> {
+			}
+		}
 	}
 
 	/**

@@ -16,18 +16,20 @@ public final class Race {
 
 	private TechLevels techLevels;
 	private boolean gaveOrders;
+	private boolean autoUnload;
 
-	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations, boolean gaveOrders) {
+	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations, boolean gaveOrders, boolean autoUnload) {
 		this.raceId = raceId;
 		this.techLevels = techLevels;
 		this.shipTypes = shipTypes;
 		this.sciences = sciences;
 		this.relations = relations;
 		this.gaveOrders = gaveOrders;
+		this.autoUnload = autoUnload;
 	}
 
 	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes) {
-		this(raceId, techLevels, shipTypes, new Sciences(), new Relations(), false);
+		this(raceId, techLevels, shipTypes, new Sciences(), new Relations(), false, false);
 	}
 
 	public Race(String raceId, JsonNode src) {
@@ -37,7 +39,8 @@ public final class Race {
 				new ShipTypes(src.required("shipTypes")),
 				new Sciences(src.path("sciences")),
 				new JsonRelations(src).parse(),
-				src.path("gaveOrders").asBoolean()
+				src.path("gaveOrders").asBoolean(),
+				src.path("autoUnload").asBoolean()
 		);
 	}
 
@@ -141,6 +144,17 @@ public final class Race {
 		return gaveOrders;
 	}
 
+	/**
+	 * Whether the race's ship groups unload by themselves at its own planets.
+	 */
+	public boolean unloadsAutomatically() {
+		return autoUnload;
+	}
+
+	public void changeAutoUnload(boolean on) {
+		autoUnload = on;
+	}
+
 	public Sciences sciences() {
 		return sciences;
 	}
@@ -154,5 +168,6 @@ public final class Race {
 		shipTypes.serializeTo(target.putObject("shipTypes"));
 		sciences.serializeTo(target.putObject("sciences"));
 		target.put("gaveOrders", gaveOrders);
+		target.put("autoUnload", autoUnload);
 	}
 }

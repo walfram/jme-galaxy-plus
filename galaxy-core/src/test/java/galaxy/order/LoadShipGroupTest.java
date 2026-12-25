@@ -11,6 +11,7 @@ import galaxy.context.ShipGroups;
 import galaxy.planet.*;
 import galaxy.ship.ShipGroup;
 import galaxy.state.InOrbit;
+import galaxy.state.Launched;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -156,6 +157,31 @@ class LoadShipGroupTest {
 		assertEquals(new Colonists(15.0), shipGroup.cargo());
 		assertEquals(6.0, planet.colonists().quantity());
 		assertThrows(IllegalArgumentException.class, () -> load(shipGroup, planet, new Colonists(0.001)));
+	}
+
+	@Test
+	void should_refuse_less_than_the_smallest_amount_per_ship() {
+		Race race = new Race("foo");
+		Planet planet = stockedPlanet(race);
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.freighter(), 100);
+
+		assertThrows(IllegalArgumentException.class, () -> load(shipGroup, planet, new Materials(0.98)));
+		assertStockUntouched(planet);
+
+		load(shipGroup, planet, new Materials(1.0));
+		assertEquals(new Materials(1.0), shipGroup.cargo());
+	}
+
+	@Test
+	void should_load_a_group_that_is_about_to_leave() {
+		Race race = new Race("foo");
+		Planet planet = stockedPlanet(race);
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.freighter());
+		GameContext context = Fixtures.context(new ShipGroups(Map.of(shipGroup, new Launched(shipGroup, planet, Fixtures.emptyPlanet()))));
+
+		new LoadShipGroup(race, shipGroup, new Materials(5.0)).applyTo(context);
+
+		assertEquals(new Materials(5.0), shipGroup.cargo());
 	}
 
 	private void load(ShipGroup shipGroup, Planet planet, Cargo requested) {

@@ -36,8 +36,8 @@ public final class LoadShipGroup implements Order {
 			throw new IllegalStateException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
 		}
 
-		Planet planet = context.shipGroups().stationedAt(shipGroup)
-				.orElseThrow(() -> new IllegalStateException("Ship group %s is not in orbit or in upgrade".formatted(shipGroup.shipGroupId())));
+		Planet planet = context.shipGroups().planetInReach(shipGroup)
+				.orElseThrow(() -> new IllegalStateException("Ship group %s is not at a planet".formatted(shipGroup.shipGroupId())));
 
 		if (planet.owner().isEmpty()) {
 			throw new IllegalStateException("Planet %s is uninhabited, cannot load ship group".formatted(planet.planetId()));
@@ -85,6 +85,10 @@ public final class LoadShipGroup implements Order {
 
 		if (available <= 0.0) {
 			throw new IllegalArgumentException("Ship group %s has no free cargo space".formatted(shipGroup.shipGroupId()));
+		}
+
+		if (cargo.quantity() < GalaxyConstants.SMALLEST_CARGO * shipGroup.groupSize()) {
+			throw new IllegalArgumentException("Load at least 0.01 per ship, requested %s for %d ships".formatted(cargo.quantity(), shipGroup.groupSize()));
 		}
 
 		if (cargo.quantity() > available + GalaxyConstants.CARGO_ALLOWANCE * shipGroup.groupSize()) {
