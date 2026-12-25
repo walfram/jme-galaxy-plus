@@ -45,6 +45,15 @@ class DefineScienceTest {
 	}
 
 	@Test
+	void should_refuse_a_blank_name() {
+		Race race = new Race("foo");
+		Order nameless = new DefineScience(race, new Science(" ", Map.of(Tech.ENGINES, 1.0)));
+
+		assertThrows(IllegalArgumentException.class, () -> nameless.applyTo(new GameContext()));
+		assertEquals(0, race.sciences().size());
+	}
+
+	@Test
 	void should_allow_the_same_name_for_different_races() {
 		Science science = new Science("science-name", Map.of(Tech.ENGINES, 1.0));
 		new DefineScience(new Race("foo"), science).applyTo(new GameContext());

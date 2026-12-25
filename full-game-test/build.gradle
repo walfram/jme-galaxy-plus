@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform(libs.junit.bom.platform)
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform.launcher
+
+    testImplementation libs.jackson.databind
+
+    testImplementation project(':galaxy-core')
+    testImplementation project(':map-generator')
+}
+
+test {
+    useJUnitPlatform()
+
+    // print what happens in the games, and play them even if nothing has changed
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
+}

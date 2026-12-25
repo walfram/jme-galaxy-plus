@@ -208,6 +208,15 @@ class GiftShipsTest {
 	}
 
 	@Test
+	void should_refuse_a_group_that_is_gone_without_giving_its_type() {
+		game.give(new ScrapShipGroup(red, hauler));
+
+		refused(new GiftShipGroup(red, hauler, green));
+
+		assertEquals(0, green.shipTypes().size());
+	}
+
+	@Test
 	void gift_should_fight_for_its_new_owner() {
 		ShipGroup guns = orbiting(Fixtures.battleship(), 20, new ShipGroupId("guns"));
 

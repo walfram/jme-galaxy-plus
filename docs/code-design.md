@@ -1,6 +1,6 @@
 # Code design
 
-How the design rules apply in the active modules: `galaxy-core`, `galaxy-battle`, `map-generator`, `hex-grid` and `jme-shared`. It is about design, not formatting.
+How the design rules apply in the active modules: `galaxy-core`, `galaxy-battle`, `map-generator`, `hex-grid`, `jme-shared` and `full-game-test`. It is about design, not formatting.
 
 The rules in short: SOLID, composition first, immutable objects where possible, no getters or setters, no `null`, no static methods. The general rules are in the maintainer's personal `~/.claude/CLAUDE.md`, which is not in this repository. This file holds examples from the code and what is specific to this project.
 

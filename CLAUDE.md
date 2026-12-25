@@ -14,7 +14,7 @@ Java 21 reimplementation of the turn-based game Galaxy Plus. See [README.md](REA
 
 ## Code
 
-- Active modules: `galaxy-core`, `galaxy-battle`, `map-generator`, `hex-grid`, `jme-shared`.
+- Active modules: `galaxy-core`, `galaxy-battle`, `map-generator`, `hex-grid`, `jme-shared`, and `full-game-test`, which holds only tests.
 - `stash/` holds earlier designs, `v01/` to `v05/`, kept for historical reasons. Read them for reference, but don't change them.
 - Fixed numbers of the rules belong in `GalaxyConstants`.
 - Keep the rules free of UI code: `galaxy-core` and `galaxy-battle` must not depend on `jme-shared`.

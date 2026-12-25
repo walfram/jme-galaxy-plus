@@ -47,9 +47,13 @@ public final class Sciences {
 	}
 
 	/**
+	 * @throws IllegalArgumentException if the name is blank
 	 * @throws IllegalStateException if the name is already in use
 	 */
 	public void add(Science science) {
+		if (science.name().isBlank()) {
+			throw new IllegalArgumentException("A science needs a name");
+		}
 		if (sciences.containsKey(science.name())) {
 			throw new IllegalStateException("Science %s is already defined".formatted(science.name()));
 		}

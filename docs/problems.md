@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. The rules of a normal game are complete: a game can be started from a generated map, played and won. It can only be played from code so far, so a way to play it comes next.
+**Summary:** the design is good and worth keeping. The rules of a normal game are complete: a game can be started from a generated map, played and won. Automatic players do so in the `full-game-test` module. People can't play it yet, so the UI comes next.
 
 ## What is good
 
@@ -28,6 +28,13 @@ Results match OpenGS (confirmed): with the same fleets and seeds, every shot and
 - [ ] **Groups in upgrade aren't in the battle report** (from reading). They don't fight, but OpenGS lists them as `Out_Battle` (`addGroup(group, inBattle)`), and their owner as a witness. Ours leaves them out. It matters now that ship groups can be upgraded.
 - [ ] **Capture and containers are missing** (from reading). Besides `Splinters` (see "Decisions to make"), two more optional battle filters of OpenGS (`Battle.CAPTURE` and `Battle.CONTAINERS` in `game.properties`) aren't ported.
 - [ ] **Fleet order changes the battle** (from reading). Ships are laid out in the order each fleet collection lists them, so a fleet passed as a `HashSet` can give a different battle for the same seed. Sort groups by `ShipGroupId`, or document that the order matters.
+
+### Orders
+
+Found by the random orders of `full-game-test`.
+
+- [x] **Giving away a ship group that is gone** (confirmed) was refused, but the other race still got its ship type.
+- [x] **Ship types and sciences could be defined without a name** (confirmed), although renaming a ship type to a blank name was refused.
 
 ### Battle simulator
 
@@ -50,7 +57,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **Orders can't be given for a later turn** (from reading). In OpenGS they can (`DeferredOrder`).
 - [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
 - [ ] **Groups can't turn back in hyperspace or intercept others** (from reading). OpenGS has orders for both (`RecallShips`, `InterceptShips`), but its `game.properties` gives them no order letter, so a game with those settings can't use them.
-- [ ] **No app plays the game.** A saved game can only be loaded, given orders and run from code.
+- [ ] **People can't play the game yet.** A saved game can only be loaded, given orders and run from code, as `full-game-test` does. That comes with the UI.
 - [ ] **Planets can't be given away** (from reading). OpenGS has an order for it that is off by default (`GiftShipsOrPlanet`, `GiftPlanet`).
 - [ ] **Game settings.** Only the victory condition can be set per game so far, in the map generator's properties file. **Decided:** once there is a UI, the settings of a game come from an object such as `GameOptions`. After how many turns silent races leave is fixed (`GalaxyConstants`), and their planets always explode, while OpenGS has settings for both (`Quit.*`, `Galaxy.ExplodePlanets`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [ ] **Other ways to end a game** (from reading). OpenGS can also end it after a number of turns (`LimitedTurn`), at a random turn (`RandomTurn`), when one race is far enough ahead of the second (`Breakaway`), by an alliance that needs a smaller share the bigger it is (`ProgressiveAllianceVictory`), and for teams or species. Its game master can also continue a finished game.
@@ -58,7 +65,6 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Decisions to make
 
-- [ ] **How is a game played before there is a UI?** Options: a console app that reads orders from text files, or only an automatic test that plays whole games, and then straight on to the UI. The order text would be most of the work of the app, and the UI wouldn't need it.
 - [ ] **Do destroyed ships leave materials and industry on the planet?** (confirmed in OpenGS) Ours leave nothing. OpenGS has this as an optional battle rule, `Splinters`, which is off unless a game turns it on (`Battle.UseSplinters` or `Battle.Options`). After the battle the planet gets materials, `(ship mass + cargo) / 2`, and industry, `ship mass / 10`, summed over all destroyed ships of every race. Ship mass is without cargo. Only capital and materials count as cargo; colonists are simply lost. Needs a planet in the battle. Options: always on, always off, or a setting per game.
 
 Already settled by the code: ship types and tech levels belong to the race; planets and ship groups belong to the context.
@@ -96,6 +102,17 @@ These were compared by running the real OpenGS classes and ours on the same rand
 | Scrapping | `ScrapShipsToCapitals` | 60,000 games |
 | Naming | `NamePlanet`, `RenameShipType` | 1,000,000 orders and 48,000 games, with names OpenGS accepts as they are |
 
+## Whole games
+
+`full-game-test` plays whole games automatically. After every turn it checks the game and goes on with a saved and loaded copy, which must have played the turn the same way as the original.
+
+- **To the end:** three simple players settle, do research and attack until one wins by conquest, two allies win together, or only one race is left. Each game must end within 300 turns.
+- **Random orders:** of all 32 kinds, possible or not. A refused order must change nothing except that it counts as given.
+
+Besides the seeds in the tests, more than 800 games between simple players on maps for 2, 3 and 5 races were played once, and all of them had a winner, after 14 to 124 turns.
+
+Not covered: cargo routes, sciences, upgrades and gifts are only used by random orders, not as part of a plan to win.
+
 ## Map generator distances
 
 Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at least 30 apart, daughter worlds 5 to 10 from their homeworld, and the distances per planet type in [ClassicPlanetDistribution](../map-generator/src/main/java/generator/classic/ClassicPlanetDistribution.java). OpenGS reads these from settings, and its copy has no values for them. An older copy had a `mapgen.properties` that only set `Planets.Distance.Min=20`, which would rule out such daughter worlds. As in OpenGS, a new planet keeps its own type's distance from every planet already placed.
@@ -119,7 +136,6 @@ The others are for background and explanations:
 
 New state gets its `serializeTo` when it is written.
 
-1. **Playing without a UI**, see "Decisions to make". *Done when* a whole game has been played to the end.
-2. **UI.** Galaxy, planet and ship design views.
+1. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

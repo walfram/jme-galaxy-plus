@@ -36,6 +36,15 @@ class DefineShipTypeTest {
 	}
 
 	@Test
+	void should_refuse_a_blank_name() {
+		Race race = new Race("foo");
+		Order nameless = new DefineShipType(race, Fixtures.drone().renamed(" "));
+
+		assertThrows(IllegalArgumentException.class, () -> nameless.applyTo(new GameContext()));
+		assertEquals(0, race.shipTypes().size());
+	}
+
+	@Test
 	void should_allow_the_same_name_for_different_races() {
 		new DefineShipType(new Race("foo"), Fixtures.drone()).applyTo(new GameContext());
 

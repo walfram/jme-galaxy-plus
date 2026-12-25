@@ -31,6 +31,10 @@ public final class GiftShipGroup implements Order {
 			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
 		}
 
+		if (!context.shipGroups().contains(shipGroup)) {
+			throw new IllegalStateException("Ship group %s is no longer in the game".formatted(shipGroup.shipGroupId()));
+		}
+
 		Gift gift = new Gift(race, recipient);
 		gift.requirePossible(context);
 		gift.handOver(shipGroup, context);

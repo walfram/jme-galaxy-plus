@@ -12,6 +12,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 | `galaxy-battle` | The [battle simulator](#battle-simulator), a console app for trying out battles without a game, and its built-in fleets; uses `galaxy-core` |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
+| `full-game-test` | Tests only: automatic players play whole games, which are checked after every turn |
 | `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid) and UI images; not used by the other modules yet |
 
 ### How `galaxy-core` fits together
@@ -169,6 +170,8 @@ You need JDK 21. With `JAVA_HOME` pointing to it:
 ./gradlew build
 ./gradlew test
 ```
+
+`./gradlew :full-game-test:test` only plays the whole games. It prints how each game starts and ends, and the main events of those with seed 1. If a game fails, the message names the seed and the turn.
 
 CI runs the build on pushes and pull requests to `master`.
 

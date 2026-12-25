@@ -55,9 +55,13 @@ public final class ShipTypes {
 	}
 
 	/**
+	 * @throws IllegalArgumentException if the name is blank
 	 * @throws IllegalStateException if the name is already in use
 	 */
 	public void add(ShipType shipType) {
+		if (shipType.name().isBlank()) {
+			throw new IllegalArgumentException("A ship type needs a name");
+		}
 		if (shipTypes.containsKey(shipType.name())) {
 			throw new IllegalStateException("Ship type %s is already defined".formatted(shipType.name()));
 		}

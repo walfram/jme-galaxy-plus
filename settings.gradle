@@ -8,3 +8,5 @@ include 'map-generator'
 include 'galaxy-core'
 
 include 'galaxy-battle'
+
+include 'full-game-test'

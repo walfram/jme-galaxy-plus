@@ -332,6 +332,13 @@ public final class ShipGroups {
 	}
 
 	/**
+	 * Whether exactly this group is in the game, not one that is already gone.
+	 */
+	public boolean contains(ShipGroup group) {
+		return states.containsKey(group);
+	}
+
+	/**
 	 * Whether the race has any ships, wherever they are.
 	 */
 	public boolean containsAnyOf(Race owner) {
