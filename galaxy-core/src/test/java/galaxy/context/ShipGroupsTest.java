@@ -6,6 +6,8 @@ import galaxy.Race;
 import galaxy.ship.ShipGroup;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -63,6 +65,26 @@ public class ShipGroupsTest {
 
 		assertTrue(groups.stationedAt(group).isEmpty());
 		assertThrows(IllegalStateException.class, () -> groups.upgrade(group));
+	}
+
+	@Test
+	void should_keep_the_place_in_the_list_when_the_launch_changes() {
+		ShipGroups groups = new ShipGroups();
+		Race race = new Race("test");
+		ShipGroup first = new ShipGroup(race, Fixtures.drone());
+		ShipGroup second = new ShipGroup(race, Fixtures.drone());
+		Planet planet = Fixtures.emptyPlanet();
+		Planet destination = Fixtures.emptyPlanet();
+		groups.orbit(first, planet);
+		groups.orbit(second, planet);
+
+		groups.launch(first, Fixtures.emptyPlanet());
+		groups.launch(first, destination);
+		assertEquals(destination, groups.launched().getFirst().destination());
+		assertEquals(planet, groups.departurePlanet(first).orElseThrow());
+
+		groups.cancelLaunch(first);
+		assertEquals(List.of(first, second), groups.atPlanet(planet));
 	}
 
 	@Test

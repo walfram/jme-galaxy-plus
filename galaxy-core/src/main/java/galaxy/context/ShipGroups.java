@@ -31,9 +31,18 @@ public final class ShipGroups {
 		}
 	}
 
+	/**
+	 * A group already launched gets the new destination instead.
+	 */
 	public void launch(ShipGroup group, Planet destination) {
-		InOrbit state = require(group, InOrbit.class);
-		states.put(group, new Launched(group, state.planet(), destination));
+		states.put(group, new Launched(group, requireDeparturePlanet(group), destination));
+	}
+
+	/**
+	 * The group stays in orbit after all. Changes nothing if it wasn't launched.
+	 */
+	public void cancelLaunch(ShipGroup group) {
+		states.put(group, new InOrbit(group, requireDeparturePlanet(group)));
 	}
 
 	public void enterHyperspace(ShipGroup group) {
@@ -157,11 +166,21 @@ public final class ShipGroups {
 	 * The planet the group can still exchange cargo with: also the one it is about to leave.
 	 */
 	public Optional<Planet> planetInReach(ShipGroup shipGroup) {
-		return stationedAt(shipGroup)
-				.or(() -> launched().stream()
-						.filter(state -> state.group().equals(shipGroup))
-						.map(Launched::origin)
-						.findFirst());
+		return stationedAt(shipGroup).or(() -> launchedFrom(shipGroup));
+	}
+
+	/**
+	 * The planet the group starts from if it is sent: it orbits this planet, or was launched there this turn.
+	 */
+	public Optional<Planet> departurePlanet(ShipGroup shipGroup) {
+		return findPlanet(shipGroup).or(() -> launchedFrom(shipGroup));
+	}
+
+	private Optional<Planet> launchedFrom(ShipGroup shipGroup) {
+		return launched().stream()
+				.filter(state -> state.group().equals(shipGroup))
+				.map(Launched::origin)
+				.findFirst();
 	}
 
 	public List<ShipGroup> atPlanet(Planet planet) {
@@ -189,6 +208,11 @@ public final class ShipGroups {
 	}
 
 	// --- helpers -----------------------------------------------------------
+
+	private Planet requireDeparturePlanet(ShipGroup group) {
+		return departurePlanet(group)
+				.orElseThrow(() -> new IllegalStateException("Ship group %s must be in orbit or launched".formatted(group)));
+	}
 
 	private <T extends ShipGroupState> T require(ShipGroup group, Class<T> type) {
 		ShipGroupState current = states.get(group);

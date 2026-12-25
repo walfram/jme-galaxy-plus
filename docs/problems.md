@@ -65,7 +65,8 @@ Added from earlier design notes (since removed from this folder), after checking
 
 - [ ] **Planets without a production make nothing** (from reading). In OpenGS a planet gets capital when it gets an owner (`Galaxy.DefaultProductionType=CAP`). Ours does this for newly settled planets, but a planet that has an owner and no production in a loaded or generated game only grows its population until one is ordered.
 - [x] **Ships can be sent any distance.** Fixed: `SendingRange`, checked by `SendShipGroup`. The destination must be within 40 times the race's engine level of one of its own planets. Matches OpenGS (confirmed): 1,000,000 random cases, half of them close to the limit, gave the same answer as its `Galaxy.canSendTo`.
-- [ ] **A launched group can't be redirected.** OpenGS lets a group be sent again, or recalled to its planet, until the turn runs (`ShipGroup.canSend`). `SendShipGroup` only accepts groups in orbit.
+- [x] **A launched group can't be redirected.** Fixed: until the turn runs, `SendShipGroup` can send it somewhere else, or back to the planet it starts from, which cancels the launch. Matches OpenGS (confirmed): 300,000 random games with four orders each gave the same result as its `SendShips`.
+- [ ] **Groups can't turn back in hyperspace or intercept others** (from reading). OpenGS has orders for both (`RecallShips`, `InterceptShips`), but its `game.properties` gives them no order letter, so a game with those settings can't use them.
 - [ ] **Generated maps have no size.** The map generator returns planets around (0, 0) but no size for `GalaxyMap`, and it measures the distances between planets without wrapping around (`OccupiedPoints`). The size must leave enough room between planets at opposite edges.
 - [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
@@ -105,9 +106,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading and the sending range are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** Redirecting launched groups, a map size for generated maps, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** A map size for generated maps, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

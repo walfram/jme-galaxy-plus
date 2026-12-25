@@ -1,25 +1,31 @@
 package galaxy.order;
 
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.Fixtures;
 import galaxy.GalaxyMap;
 import galaxy.Order;
 import galaxy.Planet;
 import galaxy.Race;
+import galaxy.Tech;
 import galaxy.context.GameContext;
 import galaxy.context.Planets;
 import galaxy.context.Productions;
 import galaxy.context.Races;
 import galaxy.context.ShipGroups;
+import galaxy.phase.StandardTurn;
 import galaxy.planet.Coordinates;
 import galaxy.planet.Resources;
 import galaxy.planet.Size;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.TechLevels;
-import galaxy.state.InOrbit;
+import galaxy.state.*;
+import galaxy.upgrade.HighestLevels;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -92,6 +98,88 @@ class SendShipGroupTest {
 		assertEquals(home, context.shipGroups().findPlanet(shipGroup).orElseThrow());
 	}
 
+	@Test
+	void should_change_the_destination_until_the_turn_runs() {
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
+		Planet alsoNear = planetAt(21.0);
+		GameContext context = orbiting(shipGroup, home);
+
+		new SendShipGroup(race, shipGroup, home, near).applyTo(context);
+		new SendShipGroup(race, shipGroup, home, alsoNear).applyTo(context);
+		assertEquals(List.of(new Launched(shipGroup, home, alsoNear)), context.shipGroups().launched());
+
+		new SendShipGroup(race, shipGroup, home, near).applyTo(context);
+		assertEquals(List.of(new Launched(shipGroup, home, near)), context.shipGroups().launched());
+	}
+
+	@Test
+	void should_cancel_the_launch_when_sent_back() {
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
+		race.research(Tech.ENGINES, 0.1);
+		GameContext context = orbiting(shipGroup, home);
+
+		new SendShipGroup(race, shipGroup, home, near).applyTo(context);
+		new SendShipGroup(race, shipGroup, home, home).applyTo(context);
+
+		assertEquals(List.of(new InOrbit(shipGroup, home)), context.shipGroups().orbiting());
+		assertDoesNotThrow(() -> new UpgradeShipGroup(race, shipGroup, new HighestLevels()).applyTo(context));
+	}
+
+	@Test
+	void refused_change_should_keep_the_destination() {
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
+		Launched launched = new Launched(shipGroup, home, near);
+
+		shouldRefuse(launched, new SendShipGroup(race, shipGroup, home, far));
+		shouldRefuse(launched, new SendShipGroup(race, shipGroup, near, home));
+		shouldRefuse(launched, new SendShipGroup(new Race("bar"), shipGroup, home, home));
+	}
+
+	@Test
+	void should_not_cancel_a_launch_from_a_planet_out_of_range() {
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
+
+		shouldRefuse(new Launched(shipGroup, far, home), new SendShipGroup(race, shipGroup, far, far));
+	}
+
+	@Test
+	void should_not_send_a_group_in_upgrade_transfer_or_hyperspace() {
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.hauler());
+
+		shouldRefuse(new InUpgrade(shipGroup, home), new SendShipGroup(race, shipGroup, home, near));
+		shouldRefuse(new InTransfer(shipGroup, home, near), new SendShipGroup(race, shipGroup, home, home));
+		shouldRefuse(new InHyperspace(shipGroup, home, near, home.coordinates()), new SendShipGroup(race, shipGroup, home, home));
+	}
+
+	@Test
+	void should_arrive_only_at_the_last_destination() {
+		ShipGroup shipGroup = new ShipGroup(race, Fixtures.drone());
+		Planet close = planetAt(11.0);
+		Planet alsoClose = planetAt(-9.0);
+		GameContext context = orbiting(shipGroup, home);
+		new SendShipGroup(race, shipGroup, home, close).applyTo(context);
+		new SendShipGroup(race, shipGroup, home, alsoClose).applyTo(context);
+
+		new StandardTurn(new Random(1)).execute(context);
+
+		assertEquals(List.of(new InOrbit(shipGroup, alsoClose)), context.shipGroups().orbiting());
+	}
+
+	private void shouldRefuse(ShipGroupState state, Order order) {
+		GameContext context = game(state);
+		ObjectNode before = saved(context);
+
+		assertThrows(RuntimeException.class, () -> order.applyTo(context));
+
+		assertEquals(before, saved(context));
+	}
+
+	private ObjectNode saved(GameContext context) {
+		ObjectNode json = JsonNodeFactory.instance.objectNode();
+		context.serializeTo(json);
+		return json;
+	}
+
 	private void shouldRefuse(ShipGroup shipGroup, Planet orbited, Planet origin, Planet destination) {
 		GameContext context = orbiting(shipGroup, orbited);
 
@@ -102,8 +190,12 @@ class SendShipGroupTest {
 	}
 
 	private GameContext orbiting(ShipGroup shipGroup, Planet planet) {
+		return game(new InOrbit(shipGroup, planet));
+	}
+
+	private GameContext game(ShipGroupState state) {
 		return new GameContext(new GalaxyMap(1000.0), new Races(List.of(race)), new Planets(List.of(home, near, far)),
-				new ShipGroups(Map.of(shipGroup, new InOrbit(shipGroup, planet))), new Productions());
+				new ShipGroups(Map.of(state.group(), state)), new Productions());
 	}
 
 	/**

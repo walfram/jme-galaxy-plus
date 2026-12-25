@@ -225,6 +225,20 @@ class CombatPhaseTest {
 	}
 
 	@Test
+	void group_should_fight_if_its_launch_was_cancelled() {
+		orbiting(red, Fixtures.destroyer(), 1, planet);
+		ShipGroup drone = orbiting(green, Fixtures.drone(), 1, planet);
+		planet.changeOwner(green);
+		new SendShipGroup(green, drone, planet, nearby).applyTo(game);
+		new SendShipGroup(green, drone, planet, planet).applyTo(game);
+
+		new StandardTurn(new Random(SEED)).execute(game);
+
+		assertEquals(1, game.battles().at(planet).size());
+		assertFalse(shipGroups.atPlanet(planet).contains(drone));
+	}
+
+	@Test
 	void next_turn_should_forget_the_battles() {
 		orbiting(red, Fixtures.destroyer(), 1, planet);
 		orbiting(green, Fixtures.drone(), 1, planet);

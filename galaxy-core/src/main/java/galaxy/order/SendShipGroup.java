@@ -10,6 +10,10 @@ import galaxy.ship.ShipGroup;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Sends a ship group to another planet. Until the turn runs, it can be sent somewhere else instead, or
+ * back to the planet it starts from, which cancels the launch.
+ */
 public final class SendShipGroup implements Order {
 	private final Race race;
 	private final ShipGroup shipGroup;
@@ -34,10 +38,10 @@ public final class SendShipGroup implements Order {
 			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
 		}
 
-		Optional<Planet> orbited = context.shipGroups().findPlanet(shipGroup);
+		Optional<Planet> departure = context.shipGroups().departurePlanet(shipGroup);
 
-		if (orbited.filter(origin::equals).isEmpty()) {
-			throw new IllegalStateException("Ship group %s is not in orbit of %s".formatted(shipGroup.shipGroupId(), origin.planetId()));
+		if (departure.filter(origin::equals).isEmpty()) {
+			throw new IllegalStateException("Ship group %s can't start from %s".formatted(shipGroup.shipGroupId(), origin.planetId()));
 		}
 
 		if (shipGroup.speed() <= 0.0) {
@@ -49,10 +53,10 @@ public final class SendShipGroup implements Order {
 		}
 
 		if (destination.equals(origin)) {
-			return; // already there, so it stays in orbit
+			context.shipGroups().cancelLaunch(shipGroup);
+		} else {
+			context.shipGroups().launch(shipGroup, destination);
 		}
-
-		context.shipGroups().launch(shipGroup, destination);
 	}
 
 }
