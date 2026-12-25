@@ -7,7 +7,10 @@ import galaxy.context.Planets;
 import galaxy.context.Productions;
 import galaxy.context.Races;
 import galaxy.context.ShipGroups;
+import galaxy.context.TurnCounter;
+import galaxy.context.Victory;
 import galaxy.production.CapitalProduction;
+import galaxy.victory.VictoryCondition;
 
 import java.util.List;
 
@@ -18,13 +21,16 @@ import java.util.List;
 public final class NewGame {
 	private final List<String> raceNames;
 	private final GeneratedPlanets generated;
+	private final VictoryCondition victory;
 
 	/**
 	 * @param raceNames one name per homeworld; the first race gets the first homeworld, and so on
+	 * @param victory   how the game is won; saved with it
 	 */
-	public NewGame(List<String> raceNames, GeneratedPlanets generated) {
+	public NewGame(List<String> raceNames, GeneratedPlanets generated, VictoryCondition victory) {
 		this.raceNames = List.copyOf(raceNames);
 		this.generated = generated;
+		this.victory = victory;
 	}
 
 	/**
@@ -37,7 +43,7 @@ public final class NewGame {
 		List<Race> races = raceNames.stream().map(Race::new).toList();
 		List<List<Planet>> homeworlds = generated.homeworlds();
 		GameContext game = new GameContext(generated.map(), new Races(races), new Planets(generated.allPlanets()),
-				new ShipGroups(), new Productions());
+				new ShipGroups(), new Productions(), new TurnCounter(), new Victory(victory));
 
 		if (races.size() != homeworlds.size()) {
 			throw new IllegalArgumentException("The map has %d homeworlds, but there are %d races".formatted(homeworlds.size(), races.size()));

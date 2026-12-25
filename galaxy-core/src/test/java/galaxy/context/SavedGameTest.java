@@ -24,6 +24,7 @@ import galaxy.race.QuitCountdown;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
 import galaxy.upgrade.HighestLevels;
+import galaxy.victory.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -286,6 +287,58 @@ class SavedGameTest {
 
 		assertEquals(0, loaded.races().size());
 		assertEquals(saved(original), saved(loaded));
+	}
+
+	@Test
+	void should_keep_votes() throws IOException {
+		terran.voteFor(krynn);
+
+		Races loaded = reloaded(new Productions()).races();
+
+		assertEquals(krynn.raceId(), loaded.raceById("terran").votesFor());
+		assertEquals(krynn.raceId(), loaded.raceById("krynn").votesFor());
+	}
+
+	@Test
+	void should_keep_how_the_game_is_won_and_by_whom() throws IOException {
+		RequiredShare share = new RequiredShare(0.6);
+		for (VictoryCondition condition : List.of(new AllianceVictory(share), new SingleVictory(share), new ElectedVictory(share), new NoVictory())) {
+			Victory won = new Victory(condition, true, List.of(terran.raceId(), krynn.raceId()));
+			ObjectNode saved = mapper.createObjectNode();
+			won.serializeTo(saved);
+
+			Victory loaded = new Victory(saved);
+
+			ObjectNode again = mapper.createObjectNode();
+			loaded.serializeTo(again);
+			assertEquals(saved, again);
+			assertTrue(loaded.isOver());
+			assertEquals(List.of(terran.raceId(), krynn.raceId()), loaded.winners());
+		}
+	}
+
+	@Test
+	void should_load_a_game_saved_before_it_could_be_won() throws IOException {
+		ObjectNode saved = (ObjectNode) saved(new JsonGameContext(sample).parse());
+		saved.remove("victory");
+		saved.get("factions").forEach(race -> ((ObjectNode) race).remove("votesFor"));
+
+		GameContext loaded = new JsonGameContext(saved).parse();
+
+		assertFalse(loaded.victory().isOver());
+		assertEquals(terran.raceId(), loaded.races().raceById("terran").votesFor());
+	}
+
+	@Test
+	void should_refuse_an_unknown_condition_or_a_bad_share() {
+		ObjectNode victory = ((ObjectNode) sample).putObject("victory");
+
+		victory.put("condition", "strongest").put("share", 0.5);
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(sample).parse());
+		victory.put("condition", "alliance").put("share", 2.0);
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(sample).parse());
+		victory.put("share", "most");
+		assertThrows(IllegalArgumentException.class, () -> new JsonGameContext(sample).parse());
 	}
 
 	@Test

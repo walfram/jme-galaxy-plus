@@ -1,6 +1,10 @@
 package galaxy;
 
 import galaxy.context.GameContext;
+import galaxy.context.Planets;
+import galaxy.context.Productions;
+import galaxy.context.Races;
+import galaxy.context.ShipGroups;
 import galaxy.phase.StandardTurn;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +27,9 @@ public class PhaseTest {
 
 	@Test
 	void should_count_one_turn_per_run() {
-		GameContext game = new GameContext();
+		Race race = new Race("Red");
+		Planet home = Fixtures.developedPlanet(race);
+		GameContext game = new GameContext(new GalaxyMap(100.0), new Races(List.of(race)), new Planets(List.of(home)), new ShipGroups(), new Productions());
 		Phase turn = new StandardTurn();
 
 		turn.execute(game);

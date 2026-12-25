@@ -1,5 +1,6 @@
 package generator.app;
 
+import galaxy.victory.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -96,6 +97,29 @@ public class MapConfigTest {
 
 		String file = MapConfig.load(write("game.properties", "game.file=games/one.json")).gameFile().orElseThrow().toString();
 		assertEquals(Path.of("games/one.json").toAbsolutePath().toString(), file);
+	}
+
+	@Test
+	void should_read_how_a_game_is_won() throws IOException {
+		assertInstanceOf(AllianceVictory.class, MapConfig.load().victory());
+		assertInstanceOf(AllianceVictory.class, victory("victory.winners=alliance"));
+		assertInstanceOf(SingleVictory.class, victory("victory.winners=single"));
+		assertInstanceOf(ElectedVictory.class, victory("victory.winners=elected\nvictory.share=0.5"));
+		assertInstanceOf(NoVictory.class, victory("victory.winners=none"));
+	}
+
+	@Test
+	void should_reject_a_bad_victory() {
+		assertThrows(IllegalArgumentException.class, () -> victory("victory.winners=strongest"));
+		assertThrows(IllegalArgumentException.class, () -> victory("victory.winners="));
+		assertThrows(IllegalArgumentException.class, () -> victory("victory.share=1.5"));
+
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> victory("victory.share=2/3"));
+		assertTrue(e.getMessage().contains("victory.share"));
+	}
+
+	private VictoryCondition victory(String settings) throws IOException {
+		return MapConfig.load(write("victory.properties", settings)).victory();
 	}
 
 	private List<String> races(String names) throws IOException {

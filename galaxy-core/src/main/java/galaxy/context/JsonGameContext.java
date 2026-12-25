@@ -24,7 +24,15 @@ public final class JsonGameContext {
 		Productions productions = new Productions(
 				new JsonProductions(entities.path("productions"), planets, shipGroups).parse()
 		);
-		return new GameContext(new GalaxyMap(root.required("map")), races, planets, shipGroups, productions, turn());
+		return new GameContext(new GalaxyMap(root.required("map")), races, planets, shipGroups, productions, turn(), victory());
+	}
+
+	/**
+	 * Games saved before they could be won go on without a winner.
+	 */
+	private Victory victory() {
+		JsonNode victory = root.path("victory");
+		return victory.isMissingNode() ? new Victory() : new Victory(victory);
 	}
 
 	/**

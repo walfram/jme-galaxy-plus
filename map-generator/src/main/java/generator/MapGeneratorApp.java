@@ -1,5 +1,6 @@
 package generator;
 
+import galaxy.victory.VictoryCondition;
 import generator.app.AsciiMap;
 import generator.app.GameFile;
 import generator.app.MapConfig;
@@ -33,12 +34,14 @@ public final class MapGeneratorApp {
 		long seed;
 		int mapWidth;
 		List<String> races;
+		VictoryCondition victory;
 		Optional<GameFile> gameFile;
 		try {
 			config = MapConfig.fromArgs(args);
 			seed = config.seed();
 			mapWidth = config.mapWidth();
 			races = config.races();
+			victory = config.victory();
 			gameFile = config.gameFile();
 		} catch (IllegalArgumentException e) {
 			log.error(e.getMessage());
@@ -60,7 +63,7 @@ public final class MapGeneratorApp {
 
 		gameFile.ifPresent(file -> {
 			try {
-				file.create(new NewGame(races, map).start());
+				file.create(new NewGame(races, map, victory).start());
 			} catch (FileAlreadyExistsException e) {
 				log.error("There is already a file {}; choose another game.file, or remove it first", file);
 				System.exit(1);

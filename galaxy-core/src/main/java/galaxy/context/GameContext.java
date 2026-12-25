@@ -8,26 +8,26 @@ import java.util.List;
 
 /**
  * The whole state of a game. It hides nothing on purpose: it only keeps the map, the
- * turn number and the six collections together and takes the players' orders, and each of them guards its
+ * turn number, how the game is won and the six collections together and takes the players' orders, and each of them guards its
  * own rules. Take a single collection instead of the context where that is enough.
  *
  * @param battles  the battles of the current turn; not part of a saved game
  * @param bombings the bombings of the current turn; not part of a saved game
  */
-public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn, Battles battles, Bombings bombings) {
+public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn, Victory victory, Battles battles, Bombings bombings) {
 
 	/**
 	 * A game in which no battle has been fought and no planet bombed this turn.
 	 */
-	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn) {
-		this(map, races, planets, shipGroups, productions, turn, new Battles(), new Bombings());
+	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn, Victory victory) {
+		this(map, races, planets, shipGroups, productions, turn, victory, new Battles(), new Bombings());
 	}
 
 	/**
-	 * A game at turn 0.
+	 * A game at turn 0 that nobody can win. It ends only when no race is left.
 	 */
 	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions) {
-		this(map, races, planets, shipGroups, productions, new TurnCounter());
+		this(map, races, planets, shipGroups, productions, new TurnCounter(), new Victory());
 	}
 
 	/**
@@ -40,9 +40,12 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 	/**
 	 * Carries out a player's order. Even a refused one counts as given, because it shows the player is there.
 	 *
-	 * @throws IllegalStateException if the race has left the game, or the order can't be carried out now
+	 * @throws IllegalStateException if the game is over, the race has left it, or the order can't be carried out now
 	 */
 	public void give(Order order) {
+		if (victory.isOver()) {
+			throw new IllegalStateException("The game is over");
+		}
 		if (races.hasQuit(order.race())) {
 			throw new IllegalStateException("Race %s has left the game".formatted(order.race().raceId().value()));
 		}
@@ -56,6 +59,7 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 	 */
 	public void serializeTo(ObjectNode target) {
 		target.put("turn", turn.number());
+		victory.serializeTo(target.putObject("victory"));
 		map.serializeTo(target.putObject("map"));
 		races.serializeTo(target.putObject("factions"));
 		races.serializeQuitTo(target.putArray("quitRaces"));

@@ -42,6 +42,9 @@ public final class GalaxyConstants {
 	/** Share of the population added each turn; {@code Galaxy.PIP}, which is 8 percent. */
 	public static final double POPULATION_GROWTH = 0.08;
 
+	/** Population that gives a race one vote; {@code VOTE_SCALE}. */
+	public static final double POPULATION_PER_VOTE = 1000.0;
+
 	/** Share of a planet's effort that comes from its industry; the rest comes from its population. */
 	public static final double INDUSTRY_EFFORT = 0.75;
 	public static final double POPULATION_EFFORT = 0.25;

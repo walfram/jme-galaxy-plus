@@ -1,6 +1,9 @@
 package generator.app;
 
 import common.Settings;
+import galaxy.victory.RequiredShare;
+import galaxy.victory.VictoryCondition;
+import galaxy.victory.VictoryConditions;
 
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -99,6 +102,18 @@ public final class MapConfig {
 			}
 		}
 		return names;
+	}
+
+	/**
+	 * How a new game is won.
+	 */
+	public VictoryCondition victory() {
+		String share = settings.required("victory.share");
+		try {
+			return new VictoryConditions().named(settings.required("victory.winners"), new RequiredShare(Double.parseDouble(share)));
+		} catch (NumberFormatException e) {
+			throw new IllegalArgumentException("victory.share must be a number, but is '" + share + "'");
+		}
 	}
 
 	/**

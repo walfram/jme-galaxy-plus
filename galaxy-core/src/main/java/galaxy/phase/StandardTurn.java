@@ -48,8 +48,14 @@ public final class StandardTurn implements Phase {
 		this.phases = phases;
 	}
 
+	/**
+	 * @throws IllegalStateException if the game is over
+	 */
 	@Override
 	public void execute(GameContext context) {
+		if (context.victory().isOver()) {
+			throw new IllegalStateException("The game is over");
+		}
 		for (Phase phase : phases) {
 			phase.execute(context);
 		}

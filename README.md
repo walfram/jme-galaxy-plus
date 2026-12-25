@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement and unloading, and races can leave the game, but the other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement and unloading, races can leave the game, and it can be won, but loading for cargo routes is still missing; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -16,7 +16,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 ### How `galaxy-core` fits together
 
-- **`GameContext`** holds the whole game state: the turn number, map, races, planets, ship groups, productions and the battles and bombings of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles and bombings. A new game is at turn 0, and each run of `StandardTurn` starts by adding 1.
+- **`GameContext`** holds the whole game state: the turn number, how the game is won, the map, races, planets, ship groups, productions and the battles and bombings of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles and bombings. A new game is at turn 0, and each run of `StandardTurn` starts by adding 1.
 - **`Order`** is a player action, given with `GameContext.give`, which also notes that the race gave orders this turn. Examples are `SendShipGroup` and `StartProduction`. Orders for ship groups apply to the whole group; to send, load or upgrade only some ships, split them off first with `SplitShipGroup`, which gives them the ID you choose.
 - **`SendShipGroup`** can be given again until the turn runs: the last destination counts, and sending a group back to the planet it starts from cancels the launch. The range is checked each time, so a launch from a planet out of range can't be cancelled, only redirected.
 - **`SendingRange`** says where a race can send ships: up to 40 times its engine level away from any planet it owns, wherever the ships are. A race without planets can't send any.
@@ -94,6 +94,21 @@ At the start of a turn, before anything else, races can leave the game for good:
 
 All its ships are gone. Its planets become free, without population, industry or production, but keep their materials. Planets of a race that was just silent also explode: each loses a random part of its size, at most as much as its effort. **This also happens in games you run from code:** give each race an order now and then, or call `Race.noteOrder()`.
 
+### How a game is won
+
+A race has one vote per 1,000 population on its planets. It votes for itself until its player gives the votes to another race with `VoteFor`. At the end of each turn, `VictoryCheck` looks for winners. Who can win is set per game:
+
+| Condition | Who wins, with more than the needed share of all votes |
+|---|---|
+| `alliance` | A race that votes for itself, or a ring of races that vote for each other (A for B and B for A). They win together |
+| `single` | One race that votes for itself, with its own votes only |
+| `elected` | One race that votes for itself, with its own votes and those given to it by races it has declared peace to |
+| `none` | Nobody, the game goes on |
+
+The default for new games is `alliance` with a share of two thirds; see the settings of the [map generator](#map-generator). The condition is saved with the game. The game also ends when no race is left. Once it is over, `GameContext.victory()` has the winners, and further orders and turns are refused.
+
+Games created in code without a condition, and games saved before there was one, use `none`.
+
 ## Build and test
 
 You need JDK 21. With `JAVA_HOME` pointing to it:
@@ -125,6 +140,8 @@ Settings come from [map-generator/src/main/resources/conf.properties](map-genera
 | `seed` | `1337` | Random seed; the same seed always gives the same map |
 | `races` | ten names | The races, separated by commas. Each gets a homeworld, so their number decides how many there are |
 | `map.width` | `100` | Width of the ASCII map in characters; the height follows from the map's shape |
+| `victory.winners` | `alliance` | [Who can win](#how-a-game-is-won): `alliance`, `single`, `elected` or `none`. With a single race, use `none`, or it wins in the first turn |
+| `victory.share` | `0.6667` | The share of all votes the winners must have more than, above 0 and below 1 |
 | `game.file` | empty | Where to save a new game on this map as JSON; empty for no file. An existing file is never overwritten |
 
 For example, a `map-generator/my-galaxy.properties` with this line generates a different galaxy:

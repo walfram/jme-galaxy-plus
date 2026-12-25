@@ -195,13 +195,16 @@ class QuitPhasesTest {
 	}
 
 	@Test
-	void turn_should_run_when_nobody_is_left() {
-		for (int i = 0; i < 8; i++) {
+	void game_should_be_over_when_nobody_is_left() {
+		for (int i = 0; i < 7; i++) {
+			assertFalse(game.victory().isOver());
 			turn.execute(game);
 		}
 
 		assertEquals(0, game.races().size());
-		assertDoesNotThrow(() -> turn.execute(game));
+		assertTrue(game.victory().isOver());
+		assertEquals(List.of(), game.victory().winners());
+		assertThrows(IllegalStateException.class, () -> turn.execute(game));
 	}
 
 	private void play(int turns) {

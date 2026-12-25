@@ -9,10 +9,14 @@ import galaxy.context.SendingRange;
 import galaxy.order.DefineShipType;
 import galaxy.order.SendShipGroup;
 import galaxy.order.StartProduction;
+import galaxy.order.VoteFor;
 import galaxy.phase.StandardTurn;
 import galaxy.production.CapitalProduction;
 import galaxy.production.ShipGroupBuildProduction;
 import galaxy.ship.*;
+import galaxy.victory.AllianceVictory;
+import galaxy.victory.RequiredShare;
+import galaxy.victory.VictoryCondition;
 import generator.classic.ClassicGeneratedPlanets;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class NewGameTest {
 
 	private final GeneratedPlanets map = new ClassicGeneratedPlanets(3, 10, 1337);
+	private final VictoryCondition victory = new AllianceVictory(new RequiredShare(2.0 / 3.0));
 	private final Phase turn = new StandardTurn();
 
 	@Test
@@ -77,7 +82,7 @@ class NewGameTest {
 	void should_start_only_one_game_on_the_same_planets() {
 		GameContext game = start();
 
-		assertThrows(IllegalStateException.class, () -> new NewGame(List.of("A", "B", "C"), map).start());
+		assertThrows(IllegalStateException.class, () -> new NewGame(List.of("A", "B", "C"), map, victory).start());
 		assertEquals(3, game.planets().ownedBy(game.races().raceById("Red")).size());
 	}
 
@@ -122,12 +127,31 @@ class NewGameTest {
 		assertTrue(game.shipGroups().atPlanet(daughter).contains(scouts));
 	}
 
+	@Test
+	void should_be_won_by_the_given_condition() {
+		GameContext game = start();
+		Race red = game.races().raceById("Red");
+		Race green = game.races().raceById("Green");
+		Race blue = game.races().raceById("Blue");
+
+		game.give(new VoteFor(red, green));
+		game.give(new VoteFor(green, red));
+		turn.execute(game);
+		// two of three equal races have exactly two thirds, which is not more
+		assertFalse(game.victory().isOver());
+
+		game.give(new VoteFor(green, blue));
+		game.give(new VoteFor(blue, red));
+		turn.execute(game);
+		assertEquals(3, game.victory().winners().size());
+	}
+
 	private void shouldRefuse(List<String> names) {
-		assertThrows(IllegalArgumentException.class, () -> new NewGame(names, map).start());
+		assertThrows(IllegalArgumentException.class, () -> new NewGame(names, map, victory).start());
 		assertTrue(map.allPlanets().stream().allMatch(planet -> planet.owner().isEmpty()));
 	}
 
 	private GameContext start() {
-		return new NewGame(List.of("Red", "Green", "Blue"), map).start();
+		return new NewGame(List.of("Red", "Green", "Blue"), map, victory).start();
 	}
 }

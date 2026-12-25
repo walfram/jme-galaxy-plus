@@ -19,8 +19,9 @@ public final class Race {
 	private boolean gaveOrders;
 	private boolean autoUnload;
 	private QuitCountdown quitCountdown;
+	private RaceId votesFor;
 
-	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations, boolean gaveOrders, boolean autoUnload, QuitCountdown quitCountdown) {
+	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations, boolean gaveOrders, boolean autoUnload, QuitCountdown quitCountdown, RaceId votesFor) {
 		this.raceId = raceId;
 		this.techLevels = techLevels;
 		this.shipTypes = shipTypes;
@@ -29,10 +30,11 @@ public final class Race {
 		this.gaveOrders = gaveOrders;
 		this.autoUnload = autoUnload;
 		this.quitCountdown = quitCountdown;
+		this.votesFor = votesFor;
 	}
 
 	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes) {
-		this(raceId, techLevels, shipTypes, new Sciences(), new Relations(), false, false, new QuitCountdown());
+		this(raceId, techLevels, shipTypes, new Sciences(), new Relations(), false, false, new QuitCountdown(), raceId);
 	}
 
 	public Race(String raceId, JsonNode src) {
@@ -44,7 +46,8 @@ public final class Race {
 				new JsonRelations(src).parse(),
 				src.path("gaveOrders").asBoolean(),
 				src.path("autoUnload").asBoolean(),
-				new QuitCountdown(src)
+				new QuitCountdown(src),
+				new RaceId(src.path("votesFor").asText(raceId))
 		);
 	}
 
@@ -181,6 +184,17 @@ public final class Race {
 		autoUnload = on;
 	}
 
+	/**
+	 * The race this one gives its votes to, which is itself unless its player decides otherwise.
+	 */
+	public RaceId votesFor() {
+		return votesFor;
+	}
+
+	public void voteFor(Race other) {
+		votesFor = other.raceId();
+	}
+
 	public Sciences sciences() {
 		return sciences;
 	}
@@ -196,5 +210,6 @@ public final class Race {
 		target.put("gaveOrders", gaveOrders);
 		target.put("autoUnload", autoUnload);
 		quitCountdown.serializeTo(target);
+		target.put("votesFor", votesFor.value());
 	}
 }

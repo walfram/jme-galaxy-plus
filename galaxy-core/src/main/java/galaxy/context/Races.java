@@ -81,13 +81,16 @@ public final class Races {
 	}
 
 	/**
-	 * The race leaves the game for good.
+	 * The race leaves the game for good. Races that voted for it vote for themselves again.
 	 */
 	public void remove(Race race) {
 		if (races.remove(race.raceId()) == null) {
 			throw new IllegalArgumentException("Race %s isn't in the game".formatted(race.raceId().value()));
 		}
 		quit.add(race.raceId());
+		races.values().stream()
+				.filter(voter -> voter.votesFor().equals(race.raceId()))
+				.forEach(voter -> voter.voteFor(voter));
 	}
 
 	public boolean hasQuit(Race race) {

@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.context.GameContext;
 import galaxy.context.JsonGameContext;
+import galaxy.victory.AllianceVictory;
+import galaxy.victory.RequiredShare;
 import generator.NewGame;
 import generator.classic.ClassicGeneratedPlanets;
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class GameFileTest {
 
 	private final ObjectMapper mapper = new ObjectMapper();
-	private final GameContext game = new NewGame(List.of("Red", "Žalia"), new ClassicGeneratedPlanets(2, 5, 7)).start();
+	private final GameContext game = new NewGame(List.of("Red", "Žalia"), new ClassicGeneratedPlanets(2, 5, 7),
+			new AllianceVictory(new RequiredShare(2.0 / 3.0))).start();
 
 	@TempDir
 	Path dir;
