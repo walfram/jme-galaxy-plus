@@ -58,7 +58,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [x] **A fleet can't be upgraded as a whole** (from reading). Fixed: `UpgradeFleet`. Every group gets the same part of its upgrade, as in OpenGS.
 - [x] **Joining ship groups.** Fixed: the `JoinEqualShipGroups` order, and the `JoinShipGroups` phase for races that gave no orders. Matches OpenGS (confirmed): 200,000 random sets of groups, some of them split and in hyperspace, gave the same groups as its `Race.concateGroups`.
 - [x] **Unloading ship groups and settling planets.** Fixed: the `UnloadShipGroup` order, and `UnloadPhase` for races that turned on automatic unloading (`ChangeAutoUnload`). Matches OpenGS (confirmed): 400,000 random groups and planets, with up to three orders or phases each, gave the same result as its `UnloadShips` and `UnloadPhase`.
-- [ ] Orders to gift ship groups and to name a planet.
+- [ ] An order to name a planet.
 - [x] **Tiny cargo loads are accepted** (from reading). Fixed: `LoadShipGroup` refuses less than 0.01 per ship, as OpenGS does (`LoadShips`).
 - [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
 
@@ -73,7 +73,10 @@ Added from earlier design notes (since removed from this folder), after checking
 - [x] **A game doesn't know its turn number.** Fixed: `GameContext.turn()`, saved with the game. As in OpenGS (from reading), a new game is at turn 0, and running a turn adds 1 before anything else happens (`Galaxy.generate`).
 - [ ] **No app plays the game.** A saved game can only be loaded, given orders and run from code.
 - [x] **Fleets.** Groups couldn't travel together, and `fleetId` in the save file was ignored. Fixed: `Fleets`, kept by `ShipGroups`, and the orders `JoinFleet`, `LeaveFleet`, `MergeFleets`, `RenameFleet`, `DisbandFleet`, `SendFleet`, `UpgradeFleet`, `LoadFleet` and `UnloadFleet`. Cargo routes and automatic unloading leave fleets alone. Matches OpenGS (confirmed): in 300,000 random games of up to 6 turns, its orders and phases gave the same fleets, places, levels, cargo and planets, apart from rounding errors: ours ignores them when it compares cargo and places, OpenGS doesn't.
-- [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
+- [x] **Ship groups can't change owner.** Fixed: the `GiftShipGroup` and `GiftFleet` orders. `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, with the same ID; the new owner also gets a copy of the ship type. Matches OpenGS (confirmed): 180,000 random games with gifts between two races gave the same owners, ship types, states, fleets and cargo as its `GiftShips` and `TransferPhase`, apart from rounding errors and the two differences below.
+  - The groups of a fleet are handed over in the order they joined the game, in OpenGS in the order they joined the fleet. It only matters when two new ship types get numbers: which one is `_2` and which `_3`.
+  - A launched group and one in transfer can't be in the same fleet until the turn runs, even with the same destination. OpenGS allows it.
+- [ ] **Planets can't be given away** (from reading). OpenGS has an order for it that is off by default (`GiftShipsOrPlanet`, `GiftPlanet`).
 - [x] **Cargo routes.** There is no order to set a route. Fixed: `SetRoute` and `CancelRoute`, `Routes`, `LoadCargo`, and `UnloadPhase` at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random. Matches OpenGS (confirmed): 300,000 random games of 3 turns, half of them with races competing for a free planet, gave the same loads, launches, stocks and owners as its `LoadPhase` and `UnloadPhase`, apart from exact ties.
 - [ ] **Game settings.** Only the victory condition can be set per game so far, in the map generator's properties file. **Decided:** once there is a UI, the settings of a game come from an object such as `GameOptions`. After how many turns silent races leave is fixed (`GalaxyConstants`), and their planets always explode, while OpenGS has settings for both (`Quit.*`, `Galaxy.ExplodePlanets`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [x] **Victory conditions** aren't defined anywhere, in the notes or the code. **Decided:** by default one race or an alliance wins, with more than two thirds of all votes, and both can be configured. Fixed: `VictoryCheck`, the package `victory` and the `VoteFor` order. New games take the condition from the map generator's properties file and keep it. Matches OpenGS (confirmed): 600,000 random games ended the same way, with the same winners, as with its `AllianceVictory`, `SoleVictory` and `ElectionVictory`.
@@ -117,7 +120,7 @@ The others are for background and explanations:
 
 Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, a game can be started from a generated map, races can leave it, and it can be won. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** Gifting ship groups and fleets. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** All orders and phases a game needs are there. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

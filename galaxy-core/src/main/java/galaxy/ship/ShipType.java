@@ -41,6 +41,13 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 		this(name, new Engines(), new Weapons(), new Shields(), cargoBay);
 	}
 
+	/**
+	 * The same design under another name.
+	 */
+	public ShipType renamed(String newName) {
+		return new ShipType(newName, engines, weapons, shields, cargoBay);
+	}
+
 	public double speed() {
 		return GalaxyConstants.SHIP_BASE_SPEED * engines.size() / mass();
 	}

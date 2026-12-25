@@ -16,6 +16,7 @@ import galaxy.cargo.Capital;
 import galaxy.cargo.Colonists;
 import galaxy.cargo.EmptyCargo;
 import galaxy.cargo.Materials;
+import galaxy.order.GiftShipGroup;
 import galaxy.order.SetRoute;
 import galaxy.order.SplitShipGroup;
 import galaxy.order.UpgradeShipGroup;
@@ -298,6 +299,24 @@ class SavedGameTest {
 		assertEquals(List.of("3"), loaded.shipGroups().fleet(terran, "Logistics").stream().map(group -> group.shipGroupId().value()).toList());
 		assertTrue(loaded.shipGroups().hasFleet(new Race("zalthor"), "Strike"));
 		assertFalse(loaded.shipGroups().hasFleet(terran, "Strike"));
+	}
+
+	@Test
+	void should_keep_a_gift_in_transfer() throws IOException {
+		GameContext game = new JsonGameContext(sample).parse();
+		Planet home = game.planets().ownedBy(terran).getFirst();
+		Race owner = game.races().raceById("terran");
+		ShipGroup group = new ShipGroup(owner, owner.shipType("freighter"), 2);
+		game.shipGroups().orbit(group, home);
+		game.shipGroups().launch(group, game.planets().ownedBy(krynn).getFirst());
+		game.give(new GiftShipGroup(owner, group, game.races().raceById("krynn")));
+
+		JsonNode saved = saved(game);
+
+		GameContext loaded = new JsonGameContext(saved).parse();
+		assertEquals(saved, saved(loaded));
+		assertTrue(loaded.shipGroups().transferring().stream().anyMatch(state ->
+				state.group().shipGroupId().equals(group.shipGroupId()) && state.group().owner().equals(krynn)));
 	}
 
 	@Test

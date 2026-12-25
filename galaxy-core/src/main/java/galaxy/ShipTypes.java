@@ -66,6 +66,21 @@ public final class ShipTypes {
 	}
 
 	/**
+	 * Takes over the design of another race's ship type. If its name belongs to a different design here, the
+	 * new one gets a number, such as {@code Drone_2}. Port of OpenGS's {@code ShipType.cloneShipType}.
+	 *
+	 * @return the ship type with this design, under its name here
+	 */
+	public ShipType adopt(ShipType foreign) {
+		ShipType wanted = foreign;
+		for (int number = 2; shipTypes.containsKey(wanted.name()) && !contains(wanted); number++) {
+			wanted = foreign.renamed(foreign.name() + "_" + number);
+		}
+		shipTypes.putIfAbsent(wanted.name(), wanted);
+		return wanted;
+	}
+
+	/**
 	 * @throws IllegalArgumentException if exactly this one isn't defined
 	 */
 	public void remove(ShipType shipType) {

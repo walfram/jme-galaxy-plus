@@ -109,6 +109,15 @@ public final class ShipGroups {
 	}
 
 	/**
+	 * Another group takes the place of this one, in the same state but in no fleet.
+	 */
+	public void replace(ShipGroup group, ShipGroup replacement) {
+		ShipGroupState state = require(group, ShipGroupState.class);
+		remove(group);
+		states.put(replacement, state.sameFor(replacement));
+	}
+
+	/**
 	 * Joins the race's groups that have the same ships in the same place and fleet. Each joins the earliest such
 	 * group, which keeps its ID. Port of OpenGS's {@code Race.concateGroups}.
 	 */

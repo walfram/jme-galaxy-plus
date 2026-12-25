@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won, but some rules, such as gifting ships, are still missing; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won, but some rules, such as naming planets, are still missing; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -90,6 +90,14 @@ Ship groups at the same place can form a fleet, which travels at the speed of it
 | `UnloadFleet` | Unloads everything, or nothing if one group can't unload there |
 
 A group can still be given orders of its own. If it is sent with `SendShipGroup`, it leaves the fleet; otherwise it stays. Ships split off are in no fleet, and equal groups are joined only within the same fleet. A fleet ends with its last group. In a saved game, `fleetId` of a ship group is the name of its fleet.
+
+### How gifts work
+
+A race can give ships to any other race still in the game, with `GiftShipGroup` or `GiftFleet`. The other race isn't asked. The ships change owner at once and keep their tech levels, cargo and IDs.
+
+- **Where they are:** in orbit, in upgrade or in hyperspace, nothing changes but the owner. Launched ships go into the transfer state: the new owner can't redirect them, and they leave when the turn runs. If their destination is out of the new owner's [sending range](#how-galaxy-core-fits-together), they stay in orbit instead.
+- **Ship types:** the new owner gets the design too. If the name already belongs to another design of theirs, the new one is called `Drone_2`, and so on.
+- **Fleets:** a group given alone leaves its fleet. A whole fleet stays together and is named after the giver, such as `Red_Strike`.
 
 ### How cargo and settling work
 

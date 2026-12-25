@@ -156,6 +156,16 @@ public final class ShipGroup {
 		return separated;
 	}
 
+	/**
+	 * The same ships with their cargo as a group of another race. It takes the place of this one, which must
+	 * not be used any more, and keeps its ID.
+	 *
+	 * @param sameType this group's ship type, as the new owner calls it
+	 */
+	public ShipGroup givenTo(Race newOwner, ShipType sameType) {
+		return new ShipGroup(shipGroupId, newOwner, sameType, groupSize, techLevels, cargo);
+	}
+
 	public ShipGroupId shipGroupId() {
 		return shipGroupId;
 	}
