@@ -81,6 +81,28 @@ public final class ShipTypes {
 	}
 
 	/**
+	 * Gives a ship type another name. Spaces around the name don't count. If the same design already has this
+	 * name, the two become one.
+	 *
+	 * @return the ship type under its new name
+	 * @throws IllegalArgumentException if exactly this one isn't defined, or the name is blank
+	 * @throws IllegalStateException if a different design has this name
+	 */
+	public ShipType rename(ShipType shipType, String newName) {
+		ShipType renamed = shipType.renamed(newName.strip());
+		if (renamed.name().isEmpty()) {
+			throw new IllegalArgumentException("Ship type %s needs a name".formatted(shipType.name()));
+		}
+		if (shipTypes.containsKey(renamed.name()) && !contains(renamed)) {
+			throw new IllegalStateException("Ship type %s is already defined with a different design".formatted(renamed.name()));
+		}
+
+		remove(shipType);
+		shipTypes.put(renamed.name(), renamed);
+		return renamed;
+	}
+
+	/**
 	 * @throws IllegalArgumentException if exactly this one isn't defined
 	 */
 	public void remove(ShipType shipType) {

@@ -22,7 +22,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 - **`SendingRange`** says where a race can send ships: up to 40 times its engine level away from any planet it owns, wherever the ships are. A race without planets can't send any.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
 - **`Production`** is what a planet is working on: capital, materials, technology or ships. Each one is given what it needs when it is created, such as the ship groups to add new ships to.
-- **Names:** planets on a generated map are named after their numbers. `NamePlanet` gives a planet of the race another name, which no other planet may have, and it keeps that name when its owner changes. Two names that differ only in case are different.
+- **Names:** planets on a generated map are named after their numbers. `NamePlanet` gives a planet of the race another name, which no other planet may have, and it keeps that name when its owner changes. Two names that differ only in case are different. `NameShipType` gives a ship type and all its ships a new name, unless it is being built. If the race already has the same design under that name, the two types become one.
 - **`GalaxyConstants`** holds the fixed numbers of the rules, such as the cost of a tech level.
 
 ### How battles work

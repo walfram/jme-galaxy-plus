@@ -61,7 +61,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [x] **Naming planets.** The name was loaded and saved, but nobody could change it. Fixed: the `NamePlanet` order. Names are unique. Matches OpenGS (confirmed): 1,000,000 random orders, with names it accepts as they are, were accepted and refused alike (`NamePlanet`).
 - [x] **Tiny cargo loads are accepted** (from reading). Fixed: `LoadShipGroup` refuses less than 0.01 per ship, as OpenGS does (`LoadShips`).
 - [x] **Ships can't be scrapped.** Fixed: the `ScrapShipGroup` and `ScrapFleet` orders. The ships become materials at the planet, and partly capital if the race's cargo level is above 1. Capital and materials on board become materials, colonists are lost. Matches OpenGS (confirmed): 60,000 random games with scrapped groups and fleets gave the same planets and ships as its `ScrapShipsToCapitals`, apart from rounding errors.
-- [ ] **A ship type can't be renamed** (from reading). OpenGS has an order for it (`RenameShipType`).
+- [x] **A ship type can't be renamed.** Fixed: the `NameShipType` order, which also renames all ships of the type. If the race already has the same design under the new name, the two types become one. Matches OpenGS (confirmed): 48,000 random games gave the same ship types and ships as its `RenameShipType`, apart from rounding errors.
 - [ ] **Orders can't be given for a later turn** (from reading). In OpenGS they can (`DeferredOrder`).
 - [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
 
@@ -124,8 +124,7 @@ The others are for background and explanations:
 
 Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, a game can be started from a generated map, races can leave it, and it can be won. New state gets its `serializeTo` when it is written.
 
-1. **Remaining orders.** Renaming ship types.
-2. **Playing without a UI.** An app that loads a saved game, takes orders and runs the turn. *Done when* a game can be played to the end with it.
-3. **UI.** Galaxy, planet and ship design views.
+1. **Playing without a UI.** An app that loads a saved game, takes orders and runs the turn. *Done when* a game can be played to the end with it.
+2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

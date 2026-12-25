@@ -346,6 +346,15 @@ public final class ShipGroups {
 				.anyMatch(group -> group.owner().equals(owner) && group.type().equals(type));
 	}
 
+	/**
+	 * The race has given a ship type another name, which counts for all its ships of this type.
+	 */
+	public void renameType(Race owner, ShipType type, String newName) {
+		states.keySet().stream()
+				.filter(group -> group.owner().equals(owner) && group.type().equals(type))
+				.forEach(group -> group.renameType(newName));
+	}
+
 	public int size() {
 		return states.size();
 	}

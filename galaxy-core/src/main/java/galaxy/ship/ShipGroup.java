@@ -11,7 +11,7 @@ public final class ShipGroup {
 
 	private final ShipGroupId shipGroupId;
 	private final Race owner;
-	private final ShipType type;
+	private ShipType type;
 
 	private int groupSize;
 	private TechLevels techLevels;
@@ -172,6 +172,13 @@ public final class ShipGroup {
 
 	public Race owner() {
 		return owner;
+	}
+
+	/**
+	 * The race has given its ship type another name.
+	 */
+	public void renameType(String newName) {
+		type = type.renamed(newName);
 	}
 
 	public ShipType type() {

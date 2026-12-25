@@ -18,6 +18,7 @@ import galaxy.cargo.EmptyCargo;
 import galaxy.cargo.Materials;
 import galaxy.order.GiftShipGroup;
 import galaxy.order.NamePlanet;
+import galaxy.order.NameShipType;
 import galaxy.order.SetRoute;
 import galaxy.order.SplitShipGroup;
 import galaxy.order.UpgradeShipGroup;
@@ -300,6 +301,20 @@ class SavedGameTest {
 		assertEquals(List.of("3"), loaded.shipGroups().fleet(terran, "Logistics").stream().map(group -> group.shipGroupId().value()).toList());
 		assertTrue(loaded.shipGroups().hasFleet(new Race("zalthor"), "Strike"));
 		assertFalse(loaded.shipGroups().hasFleet(terran, "Strike"));
+	}
+
+	@Test
+	void should_keep_a_new_ship_type_name() throws IOException {
+		GameContext game = new JsonGameContext(sample).parse();
+		Race owner = game.races().raceById("terran");
+		ShipGroup group = new ShipGroup(owner, owner.shipType("freighter"), 2);
+		game.shipGroups().orbit(group, game.planets().ownedBy(owner).getFirst());
+		game.give(new NameShipType(owner, group.type(), "truck"));
+
+		GameContext loaded = new JsonGameContext(saved(game)).parse();
+
+		assertEquals(group.type(), loaded.races().raceById("terran").shipType("truck"));
+		assertEquals("truck", loaded.shipGroups().findById(group.shipGroupId()).orElseThrow().type().name());
 	}
 
 	@Test
