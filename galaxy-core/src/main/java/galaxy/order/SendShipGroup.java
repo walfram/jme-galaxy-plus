@@ -4,6 +4,7 @@ import galaxy.Order;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.SendingRange;
 import galaxy.ship.ShipGroup;
 
 import java.util.Objects;
@@ -41,6 +42,10 @@ public final class SendShipGroup implements Order {
 
 		if (shipGroup.speed() <= 0.0) {
 			throw new IllegalStateException("Ship group %s cannot move, its speed is zero".formatted(shipGroup.shipGroupId()));
+		}
+
+		if (!new SendingRange(race, context.planets(), context.map()).covers(destination)) {
+			throw new IllegalStateException("Planet %s is too far from the planets of %s".formatted(destination.planetId(), race.raceId()));
 		}
 
 		if (destination.equals(origin)) {

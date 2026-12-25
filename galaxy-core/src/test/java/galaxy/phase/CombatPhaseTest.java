@@ -202,6 +202,7 @@ class CombatPhaseTest {
 	void arriving_group_should_fight_in_the_same_turn() {
 		ShipGroup destroyer = orbiting(red, Fixtures.destroyer(), 1, planet);
 		orbiting(green, Fixtures.drone(), 1, nearby);
+		planet.changeOwner(red);
 		new SendShipGroup(red, destroyer, planet, nearby).applyTo(game);
 
 		new StandardTurn(new Random(SEED)).execute(game);
@@ -214,6 +215,7 @@ class CombatPhaseTest {
 	void launched_group_should_escape_the_battle_before_departure() {
 		orbiting(red, Fixtures.destroyer(), 1, planet);
 		ShipGroup drone = orbiting(green, Fixtures.drone(), 1, planet);
+		planet.changeOwner(green);
 		new SendShipGroup(green, drone, planet, nearby).applyTo(game);
 
 		new StandardTurn(new Random(SEED)).execute(game);

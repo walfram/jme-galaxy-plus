@@ -175,6 +175,7 @@ class BombingPhaseTest {
 		new StartProduction(green, planet, new CapitalProduction(planet)).applyTo(game);
 		orbiting(green, Fixtures.drone(), 1);
 		ShipGroup fleet = new ShipGroup(red, Fixtures.destroyer(), 100);
+		nearby.changeOwner(red);
 		shipGroups.orbit(fleet, nearby);
 		new SendShipGroup(red, fleet, nearby, planet).applyTo(game);
 		Phase turn = new StandardTurn(new Random(1337));

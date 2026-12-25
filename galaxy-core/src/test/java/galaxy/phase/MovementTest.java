@@ -67,7 +67,24 @@ class MovementTest {
 		assertEquals(2, turnsToTravel(20.006));
 	}
 
+	@Test
+	void should_arrive_even_if_the_planet_in_range_is_lost_on_the_way() {
+		home.changeOwner(race);
+		Planet destination = planetAt(-10.0);
+		GameContext game = game(destination);
+		ShipGroup drones = new ShipGroup(race, Fixtures.drone());
+		game.shipGroups().orbit(drones, home);
+		new SendShipGroup(race, drones, home, destination).applyTo(game);
+
+		turn.execute(game);
+		home.changeOwner(new Race("other"));
+		turn.execute(game);
+
+		assertEquals(List.of(drones), game.shipGroups().atPlanet(destination));
+	}
+
 	private int turnsToTravel(double distance) {
+		home.changeOwner(race);
 		Planet destination = planetAt(-40.0 + distance);
 		GameContext game = game(destination);
 		ShipGroup drones = new ShipGroup(race, Fixtures.drone());

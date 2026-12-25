@@ -3,6 +3,7 @@ package galaxy.context;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import galaxy.Planet;
+import galaxy.Race;
 import galaxy.planet.PlanetId;
 
 import java.util.LinkedHashMap;
@@ -59,6 +60,12 @@ public final class Planets {
 	 */
 	public void restoreEffort() {
 		planets.values().forEach(Planet::restoreEffort);
+	}
+
+	public List<Planet> ownedBy(Race race) {
+		return planets.values().stream()
+				.filter(planet -> planet.owner().filter(race::equals).isPresent())
+				.toList();
 	}
 
 	public Planet findById(PlanetId planetId) {

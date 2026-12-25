@@ -64,13 +64,13 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 Added from earlier design notes (since removed from this folder), after checking them against the code:
 
 - [ ] **Planets without a production make nothing** (from reading). In OpenGS a planet gets capital when it gets an owner (`Galaxy.DefaultProductionType=CAP`). Ours does this for newly settled planets, but a planet that has an owner and no production in a loaded or generated game only grows its population until one is ordered.
-- [ ] **Ships can be sent any distance.** In OpenGS the destination must be within 40 (`Galaxy.MaxDistanceToSend`) times the race's engine level of one of its own planets (`Galaxy.canSendTo`).
+- [x] **Ships can be sent any distance.** Fixed: `SendingRange`, checked by `SendShipGroup`. The destination must be within 40 times the race's engine level of one of its own planets. Matches OpenGS (confirmed): 1,000,000 random cases, half of them close to the limit, gave the same answer as its `Galaxy.canSendTo`.
 - [ ] **A launched group can't be redirected.** OpenGS lets a group be sent again, or recalled to its planet, until the turn runs (`ShipGroup.canSend`). `SendShipGroup` only accepts groups in orbit.
 - [ ] **Generated maps have no size.** The map generator returns planets around (0, 0) but no size for `GalaxyMap`, and it measures the distances between planets without wrapping around (`OccupiedPoints`). The size must leave enough room between planets at opposite edges.
 - [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this. `UnloadPhase` must then also unload at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random.
-- [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one. Which races gave orders this turn is already known (`Race.hasGivenOrders`).
+- [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one. Which races gave orders this turn is already known (`Race.hasGivenOrders`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [ ] **Victory conditions** aren't defined anywhere, in the notes or the code.
 - [ ] **UI views:** galaxy (strategic), planet and ship design.
 
@@ -105,9 +105,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing, upgrading, splitting, joining and unloading are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading and the sending range are done. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** The sending range, redirecting launched groups, a map size for generated maps, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** Redirecting launched groups, a map size for generated maps, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

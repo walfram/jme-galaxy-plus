@@ -7,6 +7,8 @@ package galaxy;
 public final class GalaxyConstants {
 	/** Speed of a ship that is nothing but engines, at tech level 1. */
 	public static final double SHIP_BASE_SPEED = 20.0;
+	/** How far from its own planets a race can send ships, per engine level; {@code Galaxy.MaxDistanceToSend}. */
+	public static final double SENDING_RANGE = 40.0;
 	/** A ship group with less than this left to travel has arrived; {@code Utils.HALFLIMIT}. */
 	public static final double ARRIVAL_DISTANCE = 0.005;
 	/** Cargo per ship and positions closer than this are the same; bigger than any rounding error. */
