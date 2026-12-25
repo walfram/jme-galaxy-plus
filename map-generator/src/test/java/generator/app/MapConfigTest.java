@@ -6,6 +6,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -73,6 +74,32 @@ public class MapConfigTest {
 	void should_reject_bad_map_width() throws IOException {
 		assertThrows(IllegalArgumentException.class, () -> MapConfig.load(write("w1.properties", "map.width=wide")).mapWidth());
 		assertThrows(IllegalArgumentException.class, () -> MapConfig.load(write("w2.properties", "map.width=5")).mapWidth());
+	}
+
+	@Test
+	void should_read_races() throws IOException {
+		assertEquals(10, MapConfig.load().races().size());
+		assertEquals(List.of("Red", "Dark-Blue", "Žalia_2"), races("Red, Dark-Blue ,, Žalia_2"));
+	}
+
+	@Test
+	void should_reject_bad_races() {
+		assertThrows(IllegalArgumentException.class, () -> races(""));
+		assertThrows(IllegalArgumentException.class, () -> races(" , "));
+		assertThrows(IllegalArgumentException.class, () -> races("Red, Dark Blue"));
+		assertThrows(IllegalArgumentException.class, () -> races("Red, Blue, Red"));
+	}
+
+	@Test
+	void should_save_a_game_only_if_asked() throws IOException {
+		assertTrue(MapConfig.load().gameFile().isEmpty());
+
+		String file = MapConfig.load(write("game.properties", "game.file=games/one.json")).gameFile().orElseThrow().toString();
+		assertEquals(Path.of("games/one.json").toAbsolutePath().toString(), file);
+	}
+
+	private List<String> races(String names) throws IOException {
+		return MapConfig.load(write("races.properties", "races=" + names)).races();
 	}
 
 	@Test

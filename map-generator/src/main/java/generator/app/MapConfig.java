@@ -3,7 +3,12 @@ package generator.app;
 import common.Settings;
 
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Map generator settings. The bundled {@value #DEFAULTS} is always read first; a custom
@@ -11,6 +16,8 @@ import java.util.List;
  */
 public final class MapConfig {
 	static final String DEFAULTS = "conf.properties";
+
+	private static final Pattern RACE_NAME = Pattern.compile("[\\p{L}\\p{N}_-]+");
 
 	private final Settings settings;
 
@@ -68,6 +75,37 @@ public final class MapConfig {
 			throw new IllegalArgumentException("map.width must be at least 10, but is " + width);
 		}
 		return width;
+	}
+
+	/**
+	 * The names of the races, one homeworld each.
+	 */
+	public List<String> races() {
+		List<String> names = Arrays.stream(settings.required("races").split(","))
+				.map(String::trim)
+				.filter(name -> !name.isEmpty())
+				.toList();
+		if (names.isEmpty()) {
+			throw new IllegalArgumentException("races must list at least one race");
+		}
+
+		Set<String> unique = new HashSet<>();
+		for (String name : names) {
+			if (!RACE_NAME.matcher(name).matches()) {
+				throw new IllegalArgumentException("race name '" + name + "' may only contain letters, digits, '_' and '-'");
+			}
+			if (!unique.add(name)) {
+				throw new IllegalArgumentException("race '" + name + "' is listed twice in races");
+			}
+		}
+		return names;
+	}
+
+	/**
+	 * Where to save the new game, or empty to save none.
+	 */
+	public Optional<GameFile> gameFile() {
+		return settings.value("game.file").map(Path::of).map(GameFile::new);
 	}
 
 	/**

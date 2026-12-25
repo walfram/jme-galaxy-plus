@@ -111,13 +111,24 @@ Settings come from [map-generator/src/main/resources/conf.properties](map-genera
 | Key | Default | Meaning |
 |---|---|---|
 | `seed` | `1337` | Random seed; the same seed always gives the same map |
+| `races` | ten names | The races, separated by commas. Each gets a homeworld, so their number decides how many there are |
 | `map.width` | `100` | Width of the ASCII map in characters; the height follows from the map's shape |
+| `game.file` | empty | Where to save a new game on this map as JSON; empty for no file. An existing file is never overwritten |
 
 For example, a `map-generator/my-galaxy.properties` with this line generates a different galaxy:
 
 ```properties
 seed=42
 ```
+
+And with these it also starts a game for three races and saves it:
+
+```properties
+races=Red, Green, Blue
+game.file=games/first.json
+```
+
+In a new game (`NewGame`) each race owns a homeworld and its two daughter worlds, which make capital until they get other orders. All races are at war, with technology levels of 1 and without ships or ship types, which players design on their first turn. `JsonGameContext` loads the file.
 
 ## Battle simulator
 

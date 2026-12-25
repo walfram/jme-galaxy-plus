@@ -1,14 +1,20 @@
 package generator;
 
 import generator.app.AsciiMap;
+import generator.app.GameFile;
 import generator.app.MapConfig;
 import generator.app.MapStatistics;
 import generator.classic.ClassicGeneratedPlanets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
+import java.util.List;
+import java.util.Optional;
+
 /**
- * Generates a map and logs it.
+ * Generates a map and logs it. Saves a new game on this map if {@code game.file} is set.
  * <p>
  * Settings come from the bundled {@code conf.properties}; pass the path of another
  * properties file to lay its values over them:
@@ -17,7 +23,6 @@ import org.slf4j.LoggerFactory;
 public final class MapGeneratorApp {
 	private static final Logger log = LoggerFactory.getLogger(MapGeneratorApp.class);
 
-	private static final int RACE_COUNT = 10;
 	private static final int PLANET_RATIO = 10;
 
 	private MapGeneratorApp() {
@@ -27,10 +32,14 @@ public final class MapGeneratorApp {
 		MapConfig config;
 		long seed;
 		int mapWidth;
+		List<String> races;
+		Optional<GameFile> gameFile;
 		try {
 			config = MapConfig.fromArgs(args);
 			seed = config.seed();
 			mapWidth = config.mapWidth();
+			races = config.races();
+			gameFile = config.gameFile();
 		} catch (IllegalArgumentException e) {
 			log.error(e.getMessage());
 			log.error("Usage: map-generator [properties-file]");
@@ -40,7 +49,7 @@ public final class MapGeneratorApp {
 
 		log.info("Config: {}", String.join(", then ", config.sources()));
 
-		GeneratedPlanets map = new ClassicGeneratedPlanets(RACE_COUNT, PLANET_RATIO, seed);
+		GeneratedPlanets map = new ClassicGeneratedPlanets(races.size(), PLANET_RATIO, seed);
 		for (String line : new AsciiMap(map, mapWidth).lines()) {
 			log.info(line);
 		}
@@ -48,5 +57,19 @@ public final class MapGeneratorApp {
 		for (String line : new MapStatistics(seed, map).lines()) {
 			log.info(line);
 		}
+
+		gameFile.ifPresent(file -> {
+			try {
+				file.create(new NewGame(races, map).start());
+			} catch (FileAlreadyExistsException e) {
+				log.error("There is already a file {}; choose another game.file, or remove it first", file);
+				System.exit(1);
+			} catch (IOException e) {
+				log.error("Cannot save the game to {}: {}", file, e.getMessage());
+				System.exit(1);
+			}
+			log.info("");
+			log.info("New game saved to {}", file);
+		});
 	}
 }

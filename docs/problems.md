@@ -63,12 +63,14 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 Added from earlier design notes (since removed from this folder), after checking them against the code:
 
-- [ ] **Planets without a production make nothing** (from reading). In OpenGS a planet gets capital when it gets an owner (`Galaxy.DefaultProductionType=CAP`). Ours does this for newly settled planets, but a planet that has an owner and no production in a loaded or generated game only grows its population until one is ordered.
+- [x] **Planets without a production make nothing** (from reading). In OpenGS a planet gets capital when it gets an owner (`Galaxy.DefaultProductionType=CAP`). Fixed: ours does this for newly settled planets and for the home planets of a new game. OpenGS has a separate setting for home planets (`HomePlanets.Production`), but its copy has no value for it, so capital is our choice. Only a hand-written game file can still have an owned planet without a production.
 - [x] **Ships can be sent any distance.** Fixed: `SendingRange`, checked by `SendShipGroup`. The destination must be within 40 times the race's engine level of one of its own planets. Matches OpenGS (confirmed): 1,000,000 random cases, half of them close to the limit, gave the same answer as its `Galaxy.canSendTo`.
 - [x] **A launched group can't be redirected.** Fixed: until the turn runs, `SendShipGroup` can send it somewhere else, or back to the planet it starts from, which cancels the launch. Matches OpenGS (confirmed): 300,000 random games with four orders each gave the same result as its `SendShips`.
 - [ ] **Groups can't turn back in hyperspace or intercept others** (from reading). OpenGS has orders for both (`RecallShips`, `InterceptShips`), but its `game.properties` gives them no order letter, so a game with those settings can't use them.
 - [x] **Generated maps have no size.** Fixed: `GeneratedPlanets.map()`. `FittedMap` makes the map as wide as the area with planets plus the largest minimum distance, so planets at opposite edges are never too close, and moves the planets to the middle. In 6,000 random maps every minimum distance held across the edges too (confirmed).
-- [ ] **A generated map can't be started as a game.** Nothing gives the homeworlds to races with ship types and first productions, and saves the result as a game.
+- [x] **A generated map can't be started as a game.** Fixed: `NewGame` gives each race its home planets, and the map generator app can save the game. As in OpenGS, a race starts without ship types, because players design them on their first turn. In 400 random games of 20 turns, saving and loading halfway made no difference (confirmed).
+- [ ] **A game doesn't know its turn number.** OpenGS starts at turn 0 and counts (`Galaxy.turn`). Reports will need it.
+- [ ] **No app plays the game.** A saved game can only be loaded, given orders and run from code.
 - [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this. `UnloadPhase` must then also unload at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random.
@@ -111,9 +113,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, and generated maps have a size. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, and a game can be started from a generated map. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** Starting a game from a generated map, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** Fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.
