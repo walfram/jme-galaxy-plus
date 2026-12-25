@@ -56,7 +56,7 @@ class JsonShipGroupsTest {
 				}]
 				""".formatted(planet.planetId().value(), cargoField);
 		return new JsonShipGroups(new ObjectMapper().readTree(json), new Races(List.of(race)), new Planets(List.of(planet)))
-				.parse().keySet().iterator().next().cargo();
+				.parse().orbiting().getFirst().group().cargo();
 	}
 
 }

@@ -18,7 +18,7 @@ import java.util.random.RandomGenerator;
 
 /**
  * Unloads all cargo of ship groups at the end of a cargo route of their race, and at any planet of their own
- * race if it wants that. Colonists settle a free planet. Port of OpenGS's {@code UnloadPhase}.
+ * race if it wants that. Colonists settle a free planet. Groups in a fleet keep their cargo. Port of OpenGS's {@code UnloadPhase}.
  */
 public final class UnloadPhase implements Phase {
 	private final RandomGenerator random;
@@ -47,6 +47,7 @@ public final class UnloadPhase implements Phase {
 		Race race = state.group().owner();
 		Cargo cargo = state.group().cargo();
 		return !(cargo instanceof EmptyCargo)
+				&& context.shipGroups().fleetOf(state.group()).isEmpty()
 				&& (race.unloadsAutomatically() && isAtOwnPlanet(state) || context.routes().lead(race, cargo, state.planet()));
 	}
 

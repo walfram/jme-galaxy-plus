@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won, but some rules, such as fleets, are still missing; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won, but some rules, such as gifting ships, are still missing; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -73,6 +73,24 @@ Ship groups of one race join when their ships are the same (type, tech levels an
 - **By order:** `JoinEqualShipGroups` joins all equal groups of the race. There is no order for two chosen groups.
 - **By itself:** the `JoinShipGroups` phase, three times a turn, but only for races that gave no orders this turn. A player's splits are therefore not undone in the same turn, but they are in a later turn without orders if the groups are still equal.
 
+### How fleets work
+
+Ship groups at the same place can form a fleet, which travels at the speed of its slowest group, so that all arrive together. The speed is worked out anew each turn. Fleets don't change how battles and bombing work.
+
+| Order | What it does |
+|---|---|
+| `JoinFleet` | Adds a group, and starts the fleet if there is none with this name. The group leaves the fleet it was in |
+| `LeaveFleet` | Takes a group out |
+| `MergeFleets` | Moves all groups to another fleet |
+| `RenameFleet` | Gives the fleet a name the race doesn't use yet |
+| `DisbandFleet` | Ends the fleet, its groups go on separately |
+| `SendFleet` | Sends all groups, or none if one can't leave |
+| `UpgradeFleet` | Upgrades all groups. If the effort isn't enough, each gets the same part of its upgrade |
+| `LoadFleet` | Loads as much of one kind of cargo as fits or is in stock, shared by free space. Groups with other cargo are left out |
+| `UnloadFleet` | Unloads everything, or nothing if one group can't unload there |
+
+A group can still be given orders of its own. If it is sent with `SendShipGroup`, it leaves the fleet; otherwise it stays. Ships split off are in no fleet, and equal groups are joined only within the same fleet. A fleet ends with its last group. In a saved game, `fleetId` of a ship group is the name of its fleet.
+
 ### How cargo and settling work
 
 Ship groups carry colonists, capital or materials, one kind at a time. `LoadShipGroup` and `UnloadShipGroup` work at once, for groups in orbit, in upgrade, or launched but not yet gone.
@@ -80,11 +98,11 @@ Ship groups carry colonists, capital or materials, one kind at a time. `LoadShip
 - **Loading:** only at a planet of the group's own race. Only colonists the planet has no room for and capital its people can't use yet can be taken away.
 - **Unloading:** capital and materials at any planet, even another race's. Colonists only at a planet of their own race or a free one.
 - **Settling:** colonists unloaded at a free planet make their race its owner. Each unit of colonists becomes a population of 8, and the planet makes capital until it is ordered to do something else.
-- **By itself:** a race can turn on automatic unloading with `ChangeAutoUnload`. `UnloadPhase`, after production, then unloads its groups in orbit of its own planets.
+- **By itself:** a race can turn on automatic unloading with `ChangeAutoUnload`. `UnloadPhase`, after production, then unloads its groups in orbit of its own planets, unless they are in a fleet.
 
 A **cargo route** moves goods every turn without new orders. `SetRoute` sets where a planet sends its colonists, capital, materials or empty ships, one route for each; `CancelRoute` ends it. A planet that loses its owner loses its routes.
 
-- **Loading:** after the first combat of the turn, `LoadCargo` serves the routes in the order colonists, capital, materials, empty ships. It uses every group of the owner in orbit that has engines and a cargo bay, warships too. Empty groups are filled, groups that already carry the same goods are topped up, and both leave in the same turn. Groups with other cargo stay, and so do empty groups if there is next to nothing to load. A route out of the [sending range](#how-galaxy-core-fits-together) waits.
+- **Loading:** after the first combat of the turn, `LoadCargo` serves the routes in the order colonists, capital, materials, empty ships. It uses every group of the owner in orbit that has engines and a cargo bay, warships too, unless it is in a [fleet](#how-fleets-work). Empty groups are filled, groups that already carry the same goods are topped up, and both leave in the same turn. Groups with other cargo stay, and so do empty groups if there is next to nothing to load. A route out of the [sending range](#how-galaxy-core-fits-together) waits.
 - **Unloading:** `UnloadPhase` unloads at the end of a route even if automatic unloading is off, whoever owns the planet; colonists only at an own or a free planet. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random.
 - **Coming back:** set a route for empty ships at the other end, which works if that planet is your own.
 

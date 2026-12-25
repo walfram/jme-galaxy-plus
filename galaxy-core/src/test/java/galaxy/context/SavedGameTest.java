@@ -292,6 +292,26 @@ class SavedGameTest {
 	}
 
 	@Test
+	void should_keep_fleets() throws IOException {
+		GameContext loaded = new JsonGameContext(saved(new JsonGameContext(sample).parse())).parse();
+
+		assertEquals(List.of("3"), loaded.shipGroups().fleet(terran, "Logistics").stream().map(group -> group.shipGroupId().value()).toList());
+		assertTrue(loaded.shipGroups().hasFleet(new Race("zalthor"), "Strike"));
+		assertFalse(loaded.shipGroups().hasFleet(terran, "Strike"));
+	}
+
+	@Test
+	void should_refuse_a_fleet_in_two_places() {
+		long moved = sample.get("entities").get("shipGroups").valueStream()
+				.filter(group -> group.get("owner").asText().equals("terran"))
+				.peek(group -> ((ObjectNode) group).put("fleetId", "Logistics"))
+				.count();
+		assertTrue(moved > 1);
+
+		assertThrows(IllegalStateException.class, () -> new JsonGameContext(sample).parse());
+	}
+
+	@Test
 	void should_keep_routes() throws IOException {
 		GameContext game = new JsonGameContext(sample).parse();
 		Planet source = game.planets().ownedBy(terran).getFirst();
@@ -438,14 +458,13 @@ class SavedGameTest {
 
 	/**
 	 * Every expected value is there. The sample writes IDs as numbers, and has two fields that mean
-	 * nothing where they are: {@code excess} of productions that aren't ships, and fleets, which
-	 * don't exist yet.
+	 * nothing where they are: {@code excess} of productions that aren't ships, and a second ID of a group.
 	 */
 	private void assertContains(JsonNode expected, JsonNode actual, String path) {
 		assertNotNull(actual, path);
 		if (expected.isObject()) {
 			expected.propertyStream()
-					.filter(field -> !List.of("fleetId", "shipGroupId").contains(field.getKey()))
+					.filter(field -> !field.getKey().equals("shipGroupId"))
 					.filter(field -> !field.getKey().equals("excess") || expected.get("type").asText().equals("SHIPS"))
 					.forEach(field -> assertContains(field.getValue(), actual.get(field.getKey()), path + "." + field.getKey()));
 		} else if (expected.isArray()) {

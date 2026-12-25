@@ -1,6 +1,7 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyMap;
 import galaxy.Planet;
 import galaxy.Race;
@@ -10,10 +11,12 @@ import galaxy.ship.ShipType;
 import galaxy.state.*;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 public final class ShipGroups {
 
 	private final Map<ShipGroup, ShipGroupState> states = new LinkedHashMap<>();
+	private final Fleets fleets = new Fleets();
 
 	public ShipGroups() {
 		this(Map.of());
@@ -51,14 +54,16 @@ public final class ShipGroups {
 	}
 
 	/**
-	 * One turn of travel through hyperspace. The group goes into orbit if it reaches its destination.
+	 * One turn of travel through hyperspace, at the speed of the group's fleet if it is in one. The group goes
+	 * into orbit if it reaches its destination.
 	 */
 	public void move(ShipGroup group, GalaxyMap map) {
 		InHyperspace state = require(group, InHyperspace.class);
-		if (state.arrivesThisTurn(map)) {
+		double speed = travelSpeed(group);
+		if (state.arrivesThisTurn(map, speed)) {
 			arrive(group);
 		} else {
-			states.put(group, state.moved(map));
+			states.put(group, state.moved(map, speed));
 		}
 	}
 
@@ -92,7 +97,7 @@ public final class ShipGroups {
 	}
 
 	/**
-	 * Some ships form a new group, in the same state and place as the group they leave.
+	 * Some ships form a new group, in the same state and place as the group they leave, but in no fleet.
 	 */
 	public void split(ShipGroup group, int ships, ShipGroupId newId) {
 		ShipGroupState state = require(group, ShipGroupState.class);
@@ -104,7 +109,7 @@ public final class ShipGroups {
 	}
 
 	/**
-	 * Joins the race's groups that have the same ships in the same place. Each joins the earliest such
+	 * Joins the race's groups that have the same ships in the same place and fleet. Each joins the earliest such
 	 * group, which keeps its ID. Port of OpenGS's {@code Race.concateGroups}.
 	 */
 	public void joinEqual(Race owner) {
@@ -114,11 +119,12 @@ public final class ShipGroups {
 				continue;
 			}
 			Optional<ShipGroupState> equal = kept.stream()
-					.filter(earlier -> earlier.isSamePlaceAs(state) && earlier.group().hasSameShipsAs(state.group()))
+					.filter(earlier -> earlier.isSamePlaceAs(state) && fleetOf(earlier.group()).equals(fleetOf(state.group())))
+					.filter(earlier -> earlier.group().hasSameShipsAs(state.group()))
 					.findFirst();
 			if (equal.isPresent()) {
 				equal.get().group().join(state.group());
-				states.remove(state.group());
+				remove(state.group());
 			} else {
 				kept.add(state);
 			}
@@ -132,7 +138,7 @@ public final class ShipGroups {
 	public void lose(ShipGroup group, int ships) {
 		require(group, InOrbit.class);
 		if (ships == group.groupSize()) {
-			states.remove(group);
+			remove(group);
 		} else {
 			group.loseShips(ships);
 		}
@@ -143,6 +149,81 @@ public final class ShipGroups {
 	 */
 	public void removeAllOf(Race owner) {
 		states.keySet().removeIf(group -> group.owner().equals(owner));
+		fleets.removeAllOf(owner);
+	}
+
+	private void remove(ShipGroup group) {
+		states.remove(group);
+		fleets.leave(group);
+	}
+
+	// --- fleets ------------------------------------------------------------
+
+	/**
+	 * The group joins the fleet of its race with this name, which is new if there is none yet. It leaves the
+	 * fleet it was in.
+	 *
+	 * @throws IllegalStateException if the fleet is somewhere else, or on another way
+	 */
+	public void joinFleet(ShipGroup group, String name) {
+		ShipGroupState state = require(group, ShipGroupState.class);
+		Optional<ShipGroup> member = inFleet(group.owner(), name).findFirst();
+		if (member.isPresent()) {
+			ShipGroupState place = states.get(member.get());
+			boolean samePlanet = stationedAt(group).isPresent() && stationedAt(group).equals(stationedAt(member.get()));
+			if (!samePlanet && !place.isSamePlaceAs(state)) {
+				throw new IllegalStateException("Ship group %s isn't where fleet %s is".formatted(group.shipGroupId(), name));
+			}
+			if (state instanceof InHyperspace) {
+				// gets rid of rounding errors, so that they arrive in the same turn
+				states.put(group, place.sameFor(group));
+			}
+		}
+		fleets.join(group, name);
+	}
+
+	/**
+	 * Changes nothing if the group is in no fleet.
+	 */
+	public void leaveFleet(ShipGroup group) {
+		fleets.leave(group);
+	}
+
+	/**
+	 * The groups of a fleet, which are always at the same place.
+	 *
+	 * @throws IllegalArgumentException if the race has no such fleet
+	 */
+	public List<ShipGroup> fleet(Race owner, String name) {
+		List<ShipGroup> groups = inFleet(owner, name).toList();
+		if (groups.isEmpty()) {
+			throw new IllegalArgumentException("Race %s has no fleet %s".formatted(owner.raceId().value(), name));
+		}
+		return groups;
+	}
+
+	public boolean hasFleet(Race owner, String name) {
+		return inFleet(owner, name).findAny().isPresent();
+	}
+
+	/**
+	 * The name of the fleet the group is in.
+	 */
+	public Optional<String> fleetOf(ShipGroup group) {
+		return fleets.nameFor(group);
+	}
+
+	private Stream<ShipGroup> inFleet(Race owner, String name) {
+		return states.keySet().stream().filter(group -> fleets.contains(owner, name, group));
+	}
+
+	/**
+	 * A fleet is as fast as its slowest group.
+	 */
+	private double travelSpeed(ShipGroup group) {
+		return fleetOf(group)
+				.map(name -> inFleet(group.owner(), name).mapToDouble(ShipGroup::speed).min().orElseThrow())
+				.orElseGet(group::speed);
 	}
 
 	// --- queries -----------------------------------------------------------
@@ -262,6 +343,10 @@ public final class ShipGroups {
 	}
 
 	public void serializeTo(ArrayNode target) {
-		states.values().forEach(state -> state.serializeTo(target.addObject()));
+		states.values().forEach(state -> {
+			ObjectNode json = target.addObject();
+			state.serializeTo(json);
+			fleetOf(state.group()).ifPresent(name -> json.put("fleetId", name));
+		});
 	}
 }

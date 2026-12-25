@@ -26,13 +26,22 @@ final class JsonShipGroups {
 		this.planets = planets;
 	}
 
-	public Map<ShipGroup, ShipGroupState> parse() {
-		Map<ShipGroup, ShipGroupState> result = new LinkedHashMap<>();
+	/**
+	 * @throws IllegalStateException if the groups of a fleet aren't all at the same place
+	 */
+	public ShipGroups parse() {
+		Map<ShipGroup, ShipGroupState> states = new LinkedHashMap<>();
+		Map<ShipGroup, String> fleets = new LinkedHashMap<>();
 		this.source.valueStream().forEach(json -> {
 			ShipGroup group = parseGroup(json);
 			ShipGroupState state = parseState(json, group);
-			result.put(group, state);
+			states.put(group, state);
+			if (json.hasNonNull("fleetId")) {
+				fleets.put(group, json.get("fleetId").asText());
+			}
 		});
+		ShipGroups result = new ShipGroups(states);
+		fleets.forEach(result::joinFleet);
 		return result;
 	}
 

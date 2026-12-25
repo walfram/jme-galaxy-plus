@@ -1,0 +1,39 @@
+package galaxy.order;
+
+import galaxy.Order;
+import galaxy.Race;
+import galaxy.context.GameContext;
+import galaxy.ship.ShipGroup;
+
+/**
+ * Puts a ship group into a fleet at the same place. If the race has no fleet with this name, the group starts
+ * one. It leaves the fleet it was in.
+ */
+public final class JoinFleet implements Order {
+	private final Race race;
+	private final ShipGroup shipGroup;
+	private final String name;
+
+	public JoinFleet(Race race, ShipGroup shipGroup, String name) {
+		this.race = race;
+		this.shipGroup = shipGroup;
+		this.name = name;
+	}
+
+	@Override
+	public Race race() {
+		return race;
+	}
+
+	@Override
+	public void applyTo(GameContext context) {
+		if (!shipGroup.owner().equals(race)) {
+			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
+		}
+		if (context.shipGroups().fleetOf(shipGroup).filter(name::equals).isPresent()) {
+			throw new IllegalStateException("Ship group %s is already in fleet %s".formatted(shipGroup.shipGroupId(), name));
+		}
+
+		context.shipGroups().joinFleet(shipGroup, name);
+	}
+}

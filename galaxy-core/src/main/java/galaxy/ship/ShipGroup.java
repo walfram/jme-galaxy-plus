@@ -2,6 +2,7 @@ package galaxy.ship;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
+import galaxy.Planet;
 import galaxy.Race;
 import galaxy.cargo.Cargo;
 import galaxy.cargo.EmptyCargo;
@@ -69,6 +70,21 @@ public final class ShipGroup {
 
 	public void load(Cargo cargo) {
 		this.cargo = cargoAfterLoading(cargo);
+	}
+
+	/**
+	 * Loads goods of one kind from the planet: the given quantity, or less if there isn't enough in stock or
+	 * no more fits. An empty group loads nothing if it would be next to nothing.
+	 *
+	 * @param wanted what to load; its own quantity doesn't matter
+	 */
+	public void loadFrom(Planet planet, Cargo wanted, double most) {
+		cargoAfterLoading(wanted.share(0.0));
+		double quantity = Math.min(most, Math.min(planet.stockOf(wanted).quantity(), availableCapacity()));
+		double needed = cargo instanceof EmptyCargo ? GalaxyConstants.CARGO_REMAINDER * groupSize : 0.0;
+		if (quantity > needed) {
+			load(planet.withdraw(wanted, quantity));
+		}
 	}
 
 	/**
@@ -192,10 +208,11 @@ public final class ShipGroup {
 	}
 
 	/**
-	 * Capacity not yet taken by the loaded cargo.
+	 * Capacity not yet taken by the loaded cargo. Never negative, though a rounding error can leave a full group
+	 * with a little more than fits.
 	 */
 	public double availableCapacity() {
-		return cargoCapacity() - cargo.quantity();
+		return Math.max(0.0, cargoCapacity() - cargo.quantity());
 	}
 
 	public Cargo cargo() {

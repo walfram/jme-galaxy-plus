@@ -9,15 +9,15 @@ import galaxy.ship.ShipGroup;
 
 public record InHyperspace(ShipGroup group, Planet origin, Planet destination, Coordinates coordinates) implements ShipGroupState {
 
-	public boolean arrivesThisTurn(GalaxyMap map) {
-		return map.distance(coordinates, destination.coordinates()) - group.speed() < GalaxyConstants.ARRIVAL_DISTANCE;
+	public boolean arrivesThisTurn(GalaxyMap map, double speed) {
+		return map.distance(coordinates, destination.coordinates()) - speed < GalaxyConstants.ARRIVAL_DISTANCE;
 	}
 
 	/**
 	 * The group one turn of travel closer to its destination.
 	 */
-	public InHyperspace moved(GalaxyMap map) {
-		return new InHyperspace(group, origin, destination, map.towards(coordinates, destination.coordinates(), group.speed()));
+	public InHyperspace moved(GalaxyMap map, double speed) {
+		return new InHyperspace(group, origin, destination, map.towards(coordinates, destination.coordinates(), speed));
 	}
 
 	@Override

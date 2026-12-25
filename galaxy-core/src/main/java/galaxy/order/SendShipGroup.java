@@ -12,7 +12,8 @@ import java.util.Optional;
 
 /**
  * Sends a ship group to another planet. Until the turn runs, it can be sent somewhere else instead, or
- * back to the planet it starts from, which cancels the launch.
+ * back to the planet it starts from, which cancels the launch. The group leaves its fleet; to send that as a
+ * whole, use {@link SendFleet}.
  */
 public final class SendShipGroup implements Order {
 	private final Race race;
@@ -52,6 +53,7 @@ public final class SendShipGroup implements Order {
 			throw new IllegalStateException("Planet %s is too far from the planets of %s".formatted(destination.planetId(), race.raceId()));
 		}
 
+		context.shipGroups().leaveFleet(shipGroup);
 		if (destination.equals(origin)) {
 			context.shipGroups().cancelLaunch(shipGroup);
 		} else {

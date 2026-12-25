@@ -11,7 +11,9 @@ import galaxy.order.SendShipGroup;
 import galaxy.order.SetRoute;
 import galaxy.planet.*;
 import galaxy.ship.ShipGroup;
+import galaxy.ship.ShipGroupId;
 import galaxy.ship.ShipType;
+import galaxy.ship.TechLevels;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -107,6 +109,19 @@ class LoadCargoTest {
 		assertEquals(15.0, large.cargo().quantity(), 1e-9);
 		assertEquals(new Colonists(1.0), late.cargo());
 		assertSentTo(colony, late);
+	}
+
+	@Test
+	void should_send_full_ships_with_a_rounding_error_too_much_on_board() {
+		game.give(new SetRoute(red, home, new Materials(), colony));
+		Cargo tooMuch = new Materials(Math.nextUp(15.0));
+		ShipGroup full = new ShipGroup(new ShipGroupId("full"), red, Fixtures.freighter(), 1, new TechLevels(), tooMuch);
+		shipGroups.orbit(full, home);
+
+		load();
+
+		assertEquals(tooMuch, full.cargo());
+		assertSentTo(colony, full);
 	}
 
 	@Test

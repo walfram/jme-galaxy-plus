@@ -1,11 +1,9 @@
 package galaxy.phase;
 
-import galaxy.GalaxyConstants;
 import galaxy.Phase;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.cargo.Cargo;
-import galaxy.cargo.EmptyCargo;
 import galaxy.context.GameContext;
 import galaxy.context.Route;
 import galaxy.context.SendingRange;
@@ -14,6 +12,7 @@ import galaxy.ship.ShipGroup;
 
 /**
  * Loads and launches ships by the cargo routes of the planets they orbit. Port of OpenGS's {@code LoadPhase}.
+ * Groups in a fleet are left alone.
  */
 public final class LoadCargo implements Phase {
 	@Override
@@ -31,6 +30,7 @@ public final class LoadCargo implements Phase {
 	private void serve(Route route, Race race, ShipGroups shipGroups) {
 		shipGroups.atPlanet(route.source()).stream()
 				.filter(group -> group.owner().equals(race))
+				.filter(group -> shipGroups.fleetOf(group).isEmpty())
 				.filter(group -> group.speed() > 0.0 && group.cargoCapacity() > 0.0)
 				.filter(group -> isReady(group, route.cargo(), route.source()))
 				.forEach(group -> shipGroups.launch(group, route.destination()));
@@ -42,15 +42,10 @@ public final class LoadCargo implements Phase {
 	 * @return whether it now carries what the route is for
 	 */
 	private boolean isReady(ShipGroup group, Cargo wanted, Planet planet) {
-		boolean empty = group.cargo() instanceof EmptyCargo;
-		if (!empty && !group.cargo().isSameKindAs(wanted)) {
+		if (group.cargo().combinedWith(wanted).isEmpty()) {
 			return false;
 		}
-		double quantity = Math.min(planet.stockOf(wanted).quantity(), group.availableCapacity());
-		double needed = empty ? GalaxyConstants.CARGO_REMAINDER * group.groupSize() : 0.0;
-		if (quantity > needed) {
-			group.load(planet.withdraw(wanted, quantity));
-		}
+		group.loadFrom(planet, wanted, group.availableCapacity());
 		return group.cargo().isSameKindAs(wanted);
 	}
 }
