@@ -1,26 +1,44 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.Race;
 import galaxy.race.RaceId;
 
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public final class Races {
 
 	private final Map<RaceId, Race> races;
+	private final Set<RaceId> quit;
+
+	/**
+	 * @param races races still in the game
+	 * @param quit  races that have left it
+	 */
+	public Races(Map<RaceId, Race> races, Set<RaceId> quit) {
+		this.races = new LinkedHashMap<>(races);
+		this.quit = new LinkedHashSet<>(quit);
+	}
 
 	public Races(Map<RaceId, Race> races) {
-		this.races = races;
+		this(races, Set.of());
 	}
 
 	public Races(List<Race> races) {
+		this(races, Set.of());
+	}
+
+	private Races(List<Race> races, Set<RaceId> quit) {
 		this(
 				(Map<RaceId, Race>) races.stream()
 						.collect(
@@ -32,18 +50,48 @@ public final class Races {
 										},
 										LinkedHashMap::new
 								)
-						)
+						),
+				quit
 		);
 	}
 
-	public Races(final JsonNode src) {
+	public Races(JsonNode src) {
+		this(src, MissingNode.getInstance());
+	}
+
+	/**
+	 * @param quit list of the IDs of races that have left the game; may be missing
+	 */
+	public Races(JsonNode src, JsonNode quit) {
 		this(
-				src.propertyStream().map(field -> new Race(field.getKey(), field.getValue())).toList()
+				src.propertyStream().map(field -> new Race(field.getKey(), field.getValue())).toList(),
+				quit.valueStream().map(id -> new RaceId(id.asText())).collect(Collectors.toCollection(LinkedHashSet::new))
 		);
 	}
 
 	public int size() {
 		return races.size();
+	}
+
+	/**
+	 * The races still in the game. The list doesn't change when one of them leaves.
+	 */
+	public List<Race> playing() {
+		return List.copyOf(races.values());
+	}
+
+	/**
+	 * The race leaves the game for good.
+	 */
+	public void remove(Race race) {
+		if (races.remove(race.raceId()) == null) {
+			throw new IllegalArgumentException("Race %s isn't in the game".formatted(race.raceId().value()));
+		}
+		quit.add(race.raceId());
+	}
+
+	public boolean hasQuit(Race race) {
+		return quit.contains(race.raceId());
 	}
 
 	public List<Race> withoutOrders() {
@@ -63,6 +111,10 @@ public final class Races {
 
 	public Race raceById(String raceId) {
 		return raceById(new RaceId(raceId));
+	}
+
+	public void serializeQuitTo(ArrayNode target) {
+		quit.forEach(raceId -> target.add(raceId.value()));
 	}
 
 	public void serializeTo(ObjectNode target) {

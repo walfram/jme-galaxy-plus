@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, ship upgrades, production, unloading, population growth and movement, but 4 of its 13 phases are still empty. Filling in the missing rules comes next, before any further redesign.
+**Summary:** the design is good and worth keeping. A turn now runs combat, bombing, ship upgrades, production, unloading, population growth and movement, and races can leave the game, but 2 of its 13 phases are still empty. Filling in the missing rules comes next, before any further redesign.
 
 ## What is good
 
@@ -46,11 +46,12 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
-- [ ] 4 of the 13 turn phases are empty: `QuitBySleep`, `QuitByNoPlanets`, `LoadCargo` and `VictoryCheck`.
+- [ ] 2 of the 13 turn phases are empty: `LoadCargo` and `VictoryCheck`.
+- [x] **Races never leave the game.** Fixed: `QuitBySleep` (silent players, and the `QuitGame` order) and `QuitByLostAll`. Matches OpenGS (confirmed): in 30,000 random games of 30 turns, every race left in the same turn as with its `QuitBySleepPhase`, `QuitByLostAllPhase` and `Race.quit`, with the same left of its planets and ships. How much an exploding planet loses is random in both, so only its limits were compared. One small difference: any order cancels an earlier `QuitGame`, while in OpenGS it takes a new list of orders.
 - [x] Combat isn't connected to `CombatPhase`.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
 - [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn. The turn number they need is now there (`GameContext.turn()`).
-- [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither.
+- [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither. OpenGS also announces a race that will leave in 3 turns or fewer (`QuitBySleepPhase`); `Race.quitCountdown` has the number.
 - [ ] **Only the default bombing rule** (from reading). A game of OpenGS can choose another one with `Galaxy.BombingGenerator`, such as siege, capture, or damage weakened by the owner's shields (`objects/bombing`).
 - [x] **Upgrading ship groups.** Fixed: the `UpgradeShipGroup` order spends the planet's effort, and `EndUpgradePhase` returns the groups to orbit before production. Levels and effort match OpenGS (confirmed): 1.2 million random orders gave the same result as its own `UpgradeShips`.
 - [x] **Splitting ship groups.** Fixed: the `SplitShipGroup` order, in any state. The other orders take no number of ships, unlike in OpenGS; split the group first.
@@ -74,7 +75,7 @@ Added from earlier design notes (since removed from this folder), after checking
 - [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this. `UnloadPhase` must then also unload at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random.
-- [ ] **Game settings.** `QuitBySleep` needs its number of turns from a config, and no active code reads one. Which races gave orders this turn is already known (`Race.hasGivenOrders`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
+- [ ] **Game settings.** No active code reads any. After how many turns silent races leave is fixed (`GalaxyConstants`), and their planets always explode, while OpenGS has settings for both (`Quit.*`, `Galaxy.ExplodePlanets`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [ ] **Victory conditions** aren't defined anywhere, in the notes or the code.
 - [ ] **UI views:** galaxy (strategic), planet and ship design.
 
@@ -113,9 +114,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, and a game can be started from a generated map. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, a game can be started from a generated map, and races can leave it. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** Fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** Fleets, gifting ship groups, cargo routes and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

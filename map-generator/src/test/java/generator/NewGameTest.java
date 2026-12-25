@@ -89,12 +89,12 @@ class NewGameTest {
 		turn.execute(game);
 		assertEquals(1, game.turn().number());
 		double afterOneTurn = home.capital().quantity();
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < 4; i++) {
 			turn.execute(game);
 		}
 
 		assertTrue(afterOneTurn > 0.0);
-		assertEquals(10 * afterOneTurn, home.capital().quantity(), 1e-6);
+		assertEquals(5 * afterOneTurn, home.capital().quantity(), 1e-6);
 		assertEquals(1000.0, home.population().value(), 1e-9);
 	}
 

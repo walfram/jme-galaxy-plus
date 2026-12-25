@@ -16,7 +16,7 @@ public final class JsonGameContext {
 
 	public GameContext parse() {
 		JsonNode entities = root.required("entities");
-		Races races = new Races(root.required("factions"));
+		Races races = new Races(root.required("factions"), root.path("quitRaces"));
 		Planets planets = new Planets(entities.required("planets"), races);
 		ShipGroups shipGroups = new ShipGroups(
 				new JsonShipGroups(entities.required("shipGroups"), races, planets).parse()

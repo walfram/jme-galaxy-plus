@@ -7,7 +7,7 @@ import galaxy.cargo.Colonists;
 public final class CappedPopulation implements Population {
 
 	private double value;
-	private final Size size;
+	private Size size;
 
 	public CappedPopulation(double value, Size size) {
 		this.value = value;
@@ -71,6 +71,13 @@ public final class CappedPopulation implements Population {
 	 */
 	public void clear() {
 		value = 0.0;
+	}
+
+	/**
+	 * The planet has become smaller, so it holds fewer people.
+	 */
+	public void shrinkTo(Size smaller) {
+		size = smaller;
 	}
 
 	/**

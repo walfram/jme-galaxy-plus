@@ -138,6 +138,13 @@ public final class ShipGroups {
 		}
 	}
 
+	/**
+	 * All ships of the race are gone, wherever they are.
+	 */
+	public void removeAllOf(Race owner) {
+		states.keySet().removeIf(group -> group.owner().equals(owner));
+	}
+
 	// --- queries -----------------------------------------------------------
 
 	public List<InOrbit> orbiting() {
@@ -229,6 +236,13 @@ public final class ShipGroups {
 				.filter(type::isInstance)
 				.map(type::cast)
 				.toList();
+	}
+
+	/**
+	 * Whether the race has any ships, wherever they are.
+	 */
+	public boolean containsAnyOf(Race owner) {
+		return states.keySet().stream().anyMatch(group -> group.owner().equals(owner));
 	}
 
 	/**

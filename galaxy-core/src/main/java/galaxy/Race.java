@@ -2,6 +2,7 @@ package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import galaxy.race.QuitCountdown;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipType;
 import galaxy.ship.TechLevels;
@@ -17,8 +18,9 @@ public final class Race {
 	private TechLevels techLevels;
 	private boolean gaveOrders;
 	private boolean autoUnload;
+	private QuitCountdown quitCountdown;
 
-	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations, boolean gaveOrders, boolean autoUnload) {
+	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes, Sciences sciences, Relations relations, boolean gaveOrders, boolean autoUnload, QuitCountdown quitCountdown) {
 		this.raceId = raceId;
 		this.techLevels = techLevels;
 		this.shipTypes = shipTypes;
@@ -26,10 +28,11 @@ public final class Race {
 		this.relations = relations;
 		this.gaveOrders = gaveOrders;
 		this.autoUnload = autoUnload;
+		this.quitCountdown = quitCountdown;
 	}
 
 	public Race(RaceId raceId, TechLevels techLevels, ShipTypes shipTypes) {
-		this(raceId, techLevels, shipTypes, new Sciences(), new Relations(), false, false);
+		this(raceId, techLevels, shipTypes, new Sciences(), new Relations(), false, false, new QuitCountdown());
 	}
 
 	public Race(String raceId, JsonNode src) {
@@ -40,7 +43,8 @@ public final class Race {
 				new Sciences(src.path("sciences")),
 				new JsonRelations(src).parse(),
 				src.path("gaveOrders").asBoolean(),
-				src.path("autoUnload").asBoolean()
+				src.path("autoUnload").asBoolean(),
+				new QuitCountdown(src)
 		);
 	}
 
@@ -130,10 +134,32 @@ public final class Race {
 	}
 
 	/**
-	 * Remembers that the race's player gave an order this turn.
+	 * Remembers that the race's player gave an order this turn, and so is still playing.
 	 */
 	public void noteOrder() {
 		gaveOrders = true;
+		quitCountdown = quitCountdown.afterOrder();
+	}
+
+	/**
+	 * The race will leave the game in a few turns, unless its player gives another order.
+	 */
+	public void askToQuit() {
+		quitCountdown = quitCountdown.afterRequest();
+	}
+
+	/**
+	 * One more turn has started. Orders given for it have already set the countdown back.
+	 */
+	public void countDownToQuit() {
+		quitCountdown = quitCountdown.afterTurn();
+	}
+
+	/**
+	 * How long the race stays in the game without further orders, and why.
+	 */
+	public QuitCountdown quitCountdown() {
+		return quitCountdown;
 	}
 
 	public void forgetOrders() {
@@ -169,5 +195,6 @@ public final class Race {
 		sciences.serializeTo(target.putObject("sciences"));
 		target.put("gaveOrders", gaveOrders);
 		target.put("autoUnload", autoUnload);
+		quitCountdown.serializeTo(target);
 	}
 }

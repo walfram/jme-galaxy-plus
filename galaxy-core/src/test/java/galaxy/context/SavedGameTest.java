@@ -20,6 +20,7 @@ import galaxy.order.UpgradeShipGroup;
 import galaxy.phase.StandardTurn;
 import galaxy.production.ResearchScienceProduction;
 import galaxy.production.ShipGroupBuildProduction;
+import galaxy.race.QuitCountdown;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
 import galaxy.upgrade.HighestLevels;
@@ -237,6 +238,54 @@ class SavedGameTest {
 		Races loaded = reloaded(new Productions()).races();
 
 		assertEquals(List.of(krynn), loaded.withoutOrders());
+	}
+
+	@Test
+	void should_keep_how_long_races_stay_without_orders() throws IOException {
+		terran.askToQuit();
+		terran.countDownToQuit();
+
+		Races loaded = reloaded(new Productions()).races();
+
+		assertEquals(new QuitCountdown(2, true), loaded.raceById("terran").quitCountdown());
+		assertEquals(new QuitCountdown(6, false), loaded.raceById("krynn").quitCountdown());
+	}
+
+	@Test
+	void should_load_a_game_saved_before_races_could_quit() throws IOException {
+		ObjectNode saved = (ObjectNode) saved(new JsonGameContext(sample).parse());
+		saved.remove("quitRaces");
+		saved.get("factions").forEach(race -> ((ObjectNode) race).remove(List.of("turnsUntilQuit", "quitting")));
+
+		Races loaded = new JsonGameContext(saved).parse().races();
+
+		assertEquals(new QuitCountdown(), loaded.raceById("terran").quitCountdown());
+		assertFalse(loaded.hasQuit(terran));
+	}
+
+	@Test
+	void should_keep_which_races_have_quit() throws IOException {
+		GameContext game = reloaded(new Productions());
+		game.races().remove(krynn);
+
+		Races loaded = new JsonGameContext(saved(game)).parse().races();
+
+		assertEquals(List.of(terran), loaded.playing());
+		assertTrue(loaded.hasQuit(krynn));
+	}
+
+	@Test
+	void planets_should_explode_the_same_after_loading() throws IOException {
+		GameContext original = new JsonGameContext(sample).parse();
+		GameContext loaded = new JsonGameContext(saved(original)).parse();
+
+		for (int turn = 0; turn < 7; turn++) {
+			new StandardTurn(new Random(turn)).execute(original);
+			new StandardTurn(new Random(turn)).execute(loaded);
+		}
+
+		assertEquals(0, loaded.races().size());
+		assertEquals(saved(original), saved(loaded));
 	}
 
 	@Test

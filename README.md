@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement and unloading, but the other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement and unloading, and races can leave the game, but the other phases are still empty; see [docs/problems.md](docs/problems.md) for what is missing and what comes next.
 
 ## Modules
 
@@ -81,6 +81,18 @@ Ship groups carry colonists, capital or materials, one kind at a time. `LoadShip
 - **Unloading:** capital and materials at any planet, even another race's. Colonists only at a planet of their own race or a free one.
 - **Settling:** colonists unloaded at a free planet make their race its owner. Each unit of colonists becomes a population of 8, and the planet makes capital until it is ordered to do something else.
 - **By itself:** a race can turn on automatic unloading with `ChangeAutoUnload`. `UnloadPhase`, after production, then unloads its groups in orbit of its own planets.
+
+### How races leave the game
+
+At the start of a turn, before anything else, races can leave the game for good:
+
+| Reason | When |
+|---|---|
+| The player gives no more orders | In the 11th turn after the last order, or in the 7th turn if there never was one |
+| The player quits (`QuitGame`) | In the 4th turn after it; any other order before that cancels it |
+| The race has no planets and no ships | At once; a single ship is enough to stay |
+
+All its ships are gone. Its planets become free, without population, industry or production, but keep their materials. Planets of a race that was just silent also explode: each loses a random part of its size, at most as much as its effort. **This also happens in games you run from code:** give each race an order now and then, or call `Race.noteOrder()`.
 
 ## Build and test
 

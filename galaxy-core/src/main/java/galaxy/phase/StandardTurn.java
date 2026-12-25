@@ -16,15 +16,15 @@ public final class StandardTurn implements Phase {
 	}
 
 	/**
-	 * @param random decides the battles; the same game and seed always give the same turn
+	 * @param random decides the battles and what is left of exploding planets; the same game and seed always give the same turn
 	 */
 	public StandardTurn(RandomGenerator random) {
 		this(
 				List.of(
 						new CountTurn(),
 						new ClearReports(),
-						new QuitBySleep(),
-						new QuitByNoPlanets(),
+						new QuitBySleep(random),
+						new QuitByLostAll(),
 						new ShipTransfer(),
 						new JoinShipGroups(),
 						new CombatPhase(random),

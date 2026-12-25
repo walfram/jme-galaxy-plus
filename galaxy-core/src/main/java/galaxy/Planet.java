@@ -13,11 +13,12 @@ import galaxy.planet.*;
 import galaxy.race.RaceId;
 
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 
 public final class Planet {
 	private final PlanetId planetId;
 	private final Coordinates coordinates;
-	private final Size size;
+	private Size size;
 	private final Resources resources;
 
 	private final CappedPopulation population;
@@ -209,10 +210,28 @@ public final class Planet {
 			return BombingResult.DAMAGED;
 		}
 
+		clear();
+		return BombingResult.WIPED;
+	}
+
+	/**
+	 * Nobody is left. Everything but the materials is gone, and so is the owner.
+	 */
+	public void clear() {
 		population.clear();
 		industry.clear();
 		owner = Optional.empty();
-		return BombingResult.WIPED;
+		spentEffort = 0.0;
+	}
+
+	/**
+	 * The planet of a race that stopped playing blows up: it is cleared, and loses a random part of its size,
+	 * at most as much as its effort.
+	 */
+	public void explode(RandomGenerator random) {
+		size = new Size(Math.max(0.0, size.value() - effort().value() * random.nextDouble()));
+		clear();
+		population.shrinkTo(size);
 	}
 
 	public Optional<Race> owner() {

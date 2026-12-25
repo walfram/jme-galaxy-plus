@@ -5,6 +5,13 @@ package galaxy;
  * {@code GalaxyConstants}, or {@code game.properties} where noted.
  */
 public final class GalaxyConstants {
+	/** Turns a race may miss after its last order before it has to leave the game; {@code Quit.Turns}. */
+	public static final int TURNS_WITHOUT_ORDERS = 10;
+	/** The same for a race that has never given an order; {@code Quit.OnStart}. */
+	public static final int TURNS_WITHOUT_FIRST_ORDER = 6;
+	/** Full turns a race still plays after its player asked to quit; {@code Quit.Broadcast}. */
+	public static final int TURNS_BEFORE_QUITTING = 3;
+
 	/** Speed of a ship that is nothing but engines, at tech level 1. */
 	public static final double SHIP_BASE_SPEED = 20.0;
 	/** How far from its own planets a race can send ships, per engine level; {@code Galaxy.MaxDistanceToSend}. */

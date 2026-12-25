@@ -39,8 +39,13 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 
 	/**
 	 * Carries out a player's order. Even a refused one counts as given, because it shows the player is there.
+	 *
+	 * @throws IllegalStateException if the race has left the game, or the order can't be carried out now
 	 */
 	public void give(Order order) {
+		if (races.hasQuit(order.race())) {
+			throw new IllegalStateException("Race %s has left the game".formatted(order.race().raceId().value()));
+		}
 		order.race().noteOrder();
 		order.applyTo(this);
 	}
@@ -53,6 +58,7 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 		target.put("turn", turn.number());
 		map.serializeTo(target.putObject("map"));
 		races.serializeTo(target.putObject("factions"));
+		races.serializeQuitTo(target.putArray("quitRaces"));
 
 		ObjectNode entities = target.putObject("entities");
 		planets.serializeTo(entities.putArray("planets"));
