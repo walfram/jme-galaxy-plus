@@ -60,7 +60,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [x] **Unloading ship groups and settling planets.** Fixed: the `UnloadShipGroup` order, and `UnloadPhase` for races that turned on automatic unloading (`ChangeAutoUnload`). Matches OpenGS (confirmed): 400,000 random groups and planets, with up to three orders or phases each, gave the same result as its `UnloadShips` and `UnloadPhase`.
 - [x] **Naming planets.** The name was loaded and saved, but nobody could change it. Fixed: the `NamePlanet` order. Names are unique. Matches OpenGS (confirmed): 1,000,000 random orders, with names it accepts as they are, were accepted and refused alike (`NamePlanet`).
 - [x] **Tiny cargo loads are accepted** (from reading). Fixed: `LoadShipGroup` refuses less than 0.01 per ship, as OpenGS does (`LoadShips`).
-- [ ] **Ships can't be scrapped** (from reading). In OpenGS, a race can break up a group or fleet in orbit. The ships become materials at the planet, and partly industry if the owner's cargo level is above 1. Only the materials in the cargo are kept (`ScrapShipsToCapitals`).
+- [x] **Ships can't be scrapped.** Fixed: the `ScrapShipGroup` and `ScrapFleet` orders. The ships become materials at the planet, and partly capital if the race's cargo level is above 1. Capital and materials on board become materials, colonists are lost. Matches OpenGS (confirmed): 60,000 random games with scrapped groups and fleets gave the same planets and ships as its `ScrapShipsToCapitals`, apart from rounding errors.
 - [ ] **A ship type can't be renamed** (from reading). OpenGS has an order for it (`RenameShipType`).
 - [ ] **Orders can't be given for a later turn** (from reading). In OpenGS they can (`DeferredOrder`).
 - [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
@@ -124,7 +124,7 @@ The others are for background and explanations:
 
 Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, a game can be started from a generated map, races can leave it, and it can be won. New state gets its `serializeTo` when it is written.
 
-1. **Remaining orders.** Scrapping ships and renaming ship types.
+1. **Remaining orders.** Renaming ship types.
 2. **Playing without a UI.** An app that loads a saved game, takes orders and runs the turn. *Done when* a game can be played to the end with it.
 3. **UI.** Galaxy, planet and ship design views.
 

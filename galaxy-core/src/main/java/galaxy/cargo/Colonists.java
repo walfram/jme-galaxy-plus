@@ -27,6 +27,11 @@ public record Colonists(double quantity) implements Cargo {
 	}
 
 	@Override
+	public Materials salvage() {
+		return new Materials();
+	}
+
+	@Override
 	public Colonists share(double fraction) {
 		return new Colonists(quantity * fraction);
 	}

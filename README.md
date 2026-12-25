@@ -92,6 +92,14 @@ Ship groups at the same place can form a fleet, which travels at the speed of it
 
 A group can still be given orders of its own. If it is sent with `SendShipGroup`, it leaves the fleet; otherwise it stays. Ships split off are in no fleet, and equal groups are joined only within the same fleet. A fleet ends with its last group. In a saved game, `fleetId` of a ship group is the name of its fleet.
 
+### How scrapping works
+
+`ScrapShipGroup` and `ScrapFleet` take ships apart at any planet, also an empty or foreign one, and the planet gets what is left. The ships can be in orbit, in upgrade, or launched but not yet gone.
+
+- **Ships:** their mass divided by the race's cargo level, rounded to two decimals, becomes materials, and the rest becomes capital. A mass of 100 leaves 100 materials at level 1, and 50 materials and 50 capital at level 2.
+- **Cargo:** capital and materials on board become materials. **Colonists are lost**, so unload them first.
+- **To scrap only some ships**, split them off first with `SplitShipGroup`.
+
 ### How gifts work
 
 A race can give ships to any other race still in the game, with `GiftShipGroup` or `GiftFleet`. The other race isn't asked. The ships change owner at once and keep their tech levels, cargo and IDs.

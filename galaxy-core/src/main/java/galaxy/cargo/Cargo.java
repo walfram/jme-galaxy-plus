@@ -30,6 +30,11 @@ public sealed interface Cargo permits Capital, Colonists, Materials, EmptyCargo 
 	void serializeTo(ObjectNode target);
 
 	/**
+	 * The materials left of this cargo when the ships carrying it are scrapped.
+	 */
+	Materials salvage();
+
+	/**
 	 * The given part of this cargo, such as 0.2 for a fifth of it.
 	 */
 	Cargo share(double fraction);

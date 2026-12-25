@@ -20,6 +20,11 @@ public record EmptyCargo() implements Cargo {
 	}
 
 	@Override
+	public Materials salvage() {
+		return new Materials();
+	}
+
+	@Override
 	public EmptyCargo share(double fraction) {
 		return this;
 	}

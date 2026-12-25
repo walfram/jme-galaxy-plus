@@ -161,7 +161,10 @@ public final class ShipGroups {
 		fleets.removeAllOf(owner);
 	}
 
-	private void remove(ShipGroup group) {
+	/**
+	 * The group is gone, and no longer part of a fleet.
+	 */
+	public void remove(ShipGroup group) {
 		states.remove(group);
 		fleets.leave(group);
 	}

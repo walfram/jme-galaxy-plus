@@ -27,6 +27,11 @@ public record Capital(double quantity) implements Cargo {
 	}
 
 	@Override
+	public Materials salvage() {
+		return new Materials(quantity);
+	}
+
+	@Override
 	public Capital share(double fraction) {
 		return new Capital(quantity * fraction);
 	}
