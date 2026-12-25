@@ -14,14 +14,14 @@ Open design questions are listed in [problems.md](problems.md), under "Decisions
 - **Liskov substitution:** `Cargo.combinedWith()` returns an empty `Optional` for a different kind of cargo, so every kind keeps the same promise and none throws. `ShipGroup.load()` decides what to do about it.
 - **Single responsibility:** each order, phase and production is its own small class. `BattleGenerator` only connects the steps of a battle: `BattleRaces`, `InvolvedRaces`, `BattleRounds` and `BattleOutcome`.
 - **Open/closed:** a new `FleetKind` or `Phase` is a new class added to one list. `Cargo` is `sealed`, so a `switch` over its kinds needs no `default`.
-- **Interface segregation:** `Order`, `Phase`, `Industry`, `Population` and `Weighted` have one method each.
+- **Interface segregation:** `Phase`, `Industry`, `Population` and `Weighted` have one method each, and `Order` has two.
 - **Dependency inversion:** `StandardTurn` can be given its phases, `ClassicGeneratedPlanets` its planet distribution, and `ShipGroupBuildProduction` gets only the ship groups, not the whole game.
 - **Composition:** `CappedPopulation` wraps a population to add the planet's size as a limit. Outside `jme-shared`, no class extends another.
 - **Static methods:** only named factories such as `MapConfig.load()` are fine.
 
 ## Specific to this project
 
-- **`GameContext` hides nothing:** it is a record that keeps the map, races, planets, ship groups, productions and the battles and bombings of the current turn together. Each of those guards its own rules, so an interface in front of them would only repeat them. Its one action is `give`, the single place where a player's order enters the game. Reading a saved game is separate, in `JsonGameContext`.
+- **`GameContext` hides nothing:** it is a record that keeps all parts of a game together, such as the map, races, planets, ship groups and cargo routes. Each of those guards its own rules, so an interface in front of them would only repeat them. Its one action is `give`, the single place where a player's order enters the game. Reading a saved game is separate, in `JsonGameContext`.
 - **A turn changes the game in place:** `Phase.execute(GameContext)` returns nothing, and orders and productions change the existing objects too, as in OpenGS. Small values such as `TechLevels` and `Materials` stay immutable. A phase that fails halfway leaves the state half changed, so save the game before each turn.
 - **Domain classes read and write their own JSON:** the rules are tied to Jackson, and that is accepted.
   - Loading uses `JsonNode` constructors, with separate readers such as `JsonShipGroups` where parsing needs lookups or a choice of type.

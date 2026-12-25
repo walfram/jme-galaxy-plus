@@ -2,7 +2,7 @@
 
 `opengs-code-r849-trunk` is the Java source of **Open Galaxy Server (OGS)**, a server for Galaxy Plus, a turn-based space strategy game played by email. The name suggests it is SVN trunk at revision 849. It has 311 Java files (about 32,000 lines); most files date from 2007–2011. The creator was Sergey B. Zalozhnikov and the last maintainer Serhiy Storchaka (see `AUTHORS`). The licence is GPL (`COPYING`).
 
-_First written 2026-12-15 and checked again 2026-12-21, from reading the code; nothing was built or run._
+_First written 2026-12-15 and checked again 2026-12-21, from reading the code. Since then, some of its rule classes have been compiled and run, to compare them with ours._
 
 This code is not part of the `jme-galaxy-plus` repository. Keep it next to it, in `../opengs-code-r849-trunk`. Paths below are relative to that folder. The original project is on [SourceForge](https://sourceforge.net/projects/opengs/).
 
@@ -83,6 +83,11 @@ These are the places to check before implementing or changing a rule in `jme-gal
 | Distance and wrap-around | `objects/geom/*MapGeometry.distance()` |
 | Upgrade cost | `ShipType.costToUpgrade()`; orders `UpgradeShips*`; `EndUpgradePhase` |
 | Production order: steps 1 to 6 on every owned planet, then effort reset and tech caps per species | `server/phase/ProducePhase.java` |
+| Sending range | `Galaxy.canSendTo()` |
+| Fleets | `objects/Fleet.java`; orders `JoinGroups`, `BreakGroupOrFleet`, `SendShips` |
+| Gifts and scrapping | orders `GiftShips` and `ScrapShipsToCapitals`; `TransferPhase` |
+| Cargo routes | order `SetRoute`; phases `LoadPhase`, `UnloadPhase` |
+| Leaving the game | `QuitBySleepPhase`, `QuitByLostAllPhase`; order `QuitGame` |
 | Capital, materials, ships, tech | `objects/production/CAP_Production`, `MAT_Production`, `Ship_Production`, `Technology_Production` and its subclasses |
 | Population growth: `pop · PIP / 100`, PIP 8 by default. `pop` counts only up to the planet's size (`Planet.getPopulation()`), so colonists above it don't add to growth | `AbstractProduction.production6()` |
 | Research | `LinearResearch.research()` (level + effort), `Science_Production` for mixed research |
@@ -98,7 +103,7 @@ These are the places to check before implementing or changing a rule in `jme-gal
 
 As of 2026-12-21, the copy on this machine is a clean checkout:
 
-- **It won't build as it is.** It uses `javax.mail` and needs the old JavaMail jar, which isn't included.
+- **It won't build as it is.** It uses `javax.mail` and needs the old JavaMail jar, which isn't included. Single rule classes, such as those in `objects/`, `server/order/` and `server/phase/`, do compile with `javac -sourcepath src`, which is enough to compare rules.
 - **It has no tests.**
 - **Map generation can't run.** `mapgen.properties` is missing, and nothing in the source supplies planet sizes, resources, counts or distances.
 
