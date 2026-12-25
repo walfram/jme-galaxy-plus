@@ -1,6 +1,7 @@
 package generator.classic;
 
 import common.Deferred;
+import galaxy.GalaxyMap;
 import galaxy.Planet;
 import galaxy.planet.*;
 import generator.GeneratedPlanets;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public final class ClassicGeneratedPlanets implements GeneratedPlanets {
 
@@ -57,6 +59,11 @@ public final class ClassicGeneratedPlanets implements GeneratedPlanets {
 	}
 
 	@Override
+	public GalaxyMap map() {
+		return deferred.value().map();
+	}
+
+	@Override
 	public List<Planet> allPlanets() {
 		return deferred.value().allPlanets();
 	}
@@ -72,7 +79,6 @@ public final class ClassicGeneratedPlanets implements GeneratedPlanets {
 		Iterator<PlanetId> ids = new PlanetNumbers(planetCount, seed).shuffled().iterator();
 
 		List<Planet> planets = new ArrayList<>(planetCount);
-		List<List<Planet>> homeworlds = new ArrayList<>(raceCount);
 
 		List<HexCell> homeCells = new HexGridOrigins(raceCount, MIN_HOMEWORLD_DISTANCE).cells(generator);
 		List<Vector2d> origins = homeCells.stream().map(cell -> cell.randomPoint(generator)).toList();
@@ -80,17 +86,13 @@ public final class ClassicGeneratedPlanets implements GeneratedPlanets {
 		OccupiedPoints occupied = new OccupiedPoints(origins);
 
 		for (Vector2d origin : origins) {
-			List<Planet> home = new ArrayList<>(HOME_PLANETS_PER_RACE);
-			home.add(homePlanet(ids.next(), origin, 1000.0));
+			planets.add(homePlanet(ids.next(), origin, 1000.0));
 
 			for (int i = 0; i < DAUGHTERS_PER_RACE; i++) {
 				Vector2d point = daughterPoint(origin, occupied, generator);
 				occupied.add(point);
-				home.add(homePlanet(ids.next(), point, 500.0));
+				planets.add(homePlanet(ids.next(), point, 500.0));
 			}
-
-			planets.addAll(home);
-			homeworlds.add(List.copyOf(home));
 		}
 
 		int remaining = planetCount - planets.size();
@@ -108,7 +110,24 @@ public final class ClassicGeneratedPlanets implements GeneratedPlanets {
 			planets.add(type.generate(ids.next(), point, generator));
 		}
 
-		return new Result(List.copyOf(planets), List.copyOf(homeworlds));
+		FittedMap fitted = new FittedMap(planets, largestMinDistance());
+		List<Planet> moved = fitted.planets();
+		return new Result(fitted.map(), moved, homeworlds(moved));
+	}
+
+	private double largestMinDistance() {
+		return planetDistribution.items().stream()
+				.mapToDouble(PlanetType::minDistance)
+				.reduce(MIN_HOMEWORLD_DISTANCE, Math::max);
+	}
+
+	/**
+	 * Each race's homeworld and daughter worlds, which were placed first, race by race.
+	 */
+	private List<List<Planet>> homeworlds(List<Planet> planets) {
+		return IntStream.range(0, raceCount)
+				.mapToObj(race -> List.copyOf(planets.subList(race * HOME_PLANETS_PER_RACE, (race + 1) * HOME_PLANETS_PER_RACE)))
+				.toList();
 	}
 
 	private Planet homePlanet(PlanetId id, Vector2d point, double size) {
@@ -140,7 +159,7 @@ public final class ClassicGeneratedPlanets implements GeneratedPlanets {
 		throw new IllegalStateException("No room for a daughter world near " + homeworld);
 	}
 
-	private record Result(List<Planet> allPlanets, List<List<Planet>> homeworlds) implements GeneratedPlanets {
+	private record Result(GalaxyMap map, List<Planet> allPlanets, List<List<Planet>> homeworlds) implements GeneratedPlanets {
 	}
 
 }

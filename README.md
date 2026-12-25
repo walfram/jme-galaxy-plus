@@ -97,12 +97,14 @@ Library versions are in [gradle/libs.versions.toml](gradle/libs.versions.toml).
 
 ## Map generator
 
-A console app that generates a galaxy and prints it as an ASCII map, followed by the number of planets in total and of each type.
+A console app that generates a galaxy and prints it as an ASCII map, followed by the number of planets, the map size and the number of planets of each type.
 
 ```
 ./gradlew :map-generator:run
 ./gradlew :map-generator:run --args="my-galaxy.properties"
 ```
+
+The map is a square that wraps around. It is as wide as the area with planets plus 30, so planets at opposite edges keep their distance; the ASCII map shows only the area with planets.
 
 Settings come from [map-generator/src/main/resources/conf.properties](map-generator/src/main/resources/conf.properties), which is bundled with the app. To change them, pass the path of your own properties file, such as `my-galaxy.properties` or `test.properties`. Its values are laid over the bundled ones, so it only needs the keys it changes. A relative path is looked up in the `map-generator/` folder.
 

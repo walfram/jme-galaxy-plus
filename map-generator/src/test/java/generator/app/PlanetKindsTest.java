@@ -1,5 +1,6 @@
 package generator.app;
 
+import galaxy.GalaxyMap;
 import galaxy.Planet;
 import galaxy.planet.Coordinates;
 import galaxy.planet.Resources;
@@ -30,6 +31,11 @@ class PlanetKindsTest {
 	}
 
 	private record FreePlanets(List<Planet> allPlanets) implements GeneratedPlanets {
+		@Override
+		public GalaxyMap map() {
+			return new GalaxyMap(1000.0);
+		}
+
 		@Override
 		public List<List<Planet>> homeworlds() {
 			return List.of();

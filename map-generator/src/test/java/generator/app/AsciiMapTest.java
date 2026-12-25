@@ -1,5 +1,6 @@
 package generator.app;
 
+import galaxy.GalaxyMap;
 import galaxy.Planet;
 import galaxy.planet.Coordinates;
 import galaxy.planet.Resources;
@@ -91,6 +92,11 @@ public class AsciiMapTest {
 
 	private static GeneratedPlanets map(List<Planet> planets, List<List<Planet>> homeworlds) {
 		return new GeneratedPlanets() {
+			@Override
+			public GalaxyMap map() {
+				return new GalaxyMap(1000.0);
+			}
+
 			@Override
 			public List<Planet> allPlanets() {
 				return planets;

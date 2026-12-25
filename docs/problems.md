@@ -67,7 +67,8 @@ Added from earlier design notes (since removed from this folder), after checking
 - [x] **Ships can be sent any distance.** Fixed: `SendingRange`, checked by `SendShipGroup`. The destination must be within 40 times the race's engine level of one of its own planets. Matches OpenGS (confirmed): 1,000,000 random cases, half of them close to the limit, gave the same answer as its `Galaxy.canSendTo`.
 - [x] **A launched group can't be redirected.** Fixed: until the turn runs, `SendShipGroup` can send it somewhere else, or back to the planet it starts from, which cancels the launch. Matches OpenGS (confirmed): 300,000 random games with four orders each gave the same result as its `SendShips`.
 - [ ] **Groups can't turn back in hyperspace or intercept others** (from reading). OpenGS has orders for both (`RecallShips`, `InterceptShips`), but its `game.properties` gives them no order letter, so a game with those settings can't use them.
-- [ ] **Generated maps have no size.** The map generator returns planets around (0, 0) but no size for `GalaxyMap`, and it measures the distances between planets without wrapping around (`OccupiedPoints`). The size must leave enough room between planets at opposite edges.
+- [x] **Generated maps have no size.** Fixed: `GeneratedPlanets.map()`. `FittedMap` makes the map as wide as the area with planets plus the largest minimum distance, so planets at opposite edges are never too close, and moves the planets to the middle. In 6,000 random maps every minimum distance held across the edges too (confirmed).
+- [ ] **A generated map can't be started as a game.** Nothing gives the homeworlds to races with ship types and first productions, and saves the result as a game.
 - [ ] **Fleets.** In OpenGS, groups can be joined in a fleet that travels at the speed of its slowest group (`objects/Fleet.java`). `fleets` and `fleetId` in the save file are ignored, and lost when the game is saved again.
 - [ ] **Ship groups can't change owner.** `ShipGroup.owner` is final, so a gift replaces the group with one of the new owner, who also gets a copy of the ship type. Transfers already finish: `ShipTransfer` returns them to `Launched`.
 - [ ] **Cargo routes.** There is no order to set a route. In OpenGS, routes are what the load phase works on, so `LoadCargo` depends on this. `UnloadPhase` must then also unload at the end of a route. If several races bring colonists to a free planet, the one with the most settles it, and a tie is decided at random.
@@ -93,6 +94,10 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 
 Distances come from the Galaxy wiki, as noted by the maintainer: homeworlds at least 30 apart, daughter worlds 5 to 10 from their homeworld, and the distances per planet type in [ClassicPlanetDistribution](../map-generator/src/main/java/generator/classic/ClassicPlanetDistribution.java). OpenGS reads these from settings, and its copy has no values for them. An older copy had a `mapgen.properties` that only set `Planets.Distance.Min=20`, which would rule out such daughter worlds. As in OpenGS, a new planet keeps its own type's distance from every planet already placed.
 
+## Map generator size
+
+**Decided:** the map is fitted around the planets. OpenGS does it the other way round: it chooses the size first, places planets anywhere on it and enlarges it if they don't fit (`AutosizeMapGenerator`). Ours places them on hexagonal cells that grow in an irregular shape, so maps are larger and emptier near the corners. With 10 races and 10 planets each, they are 399 to 730 wide, usually about 540. OpenGS would start at roughly 150 to 250 (estimated from its formula, since its settings for planet types are missing).
+
 ## Rule sources
 
 **The primary source of truth is the OpenGS code**, revision 849 of its trunk, described in [opengs-overview.md](opengs-overview.md). It is not part of this repository; keep it next to it, in `../opengs-code-r849-trunk`. When sources disagree, OpenGS wins.
@@ -106,9 +111,9 @@ The others are for background and explanations:
 
 ## Suggested order of work
 
-Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done. New state gets its `serializeTo` when it is written.
+Production, movement, saving, combat, bombing, upgrading, splitting, joining, unloading, the sending range and redirecting are done, and generated maps have a size. New state gets its `serializeTo` when it is written.
 
-1. **Remaining rules.** A map size for generated maps, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
+1. **Remaining rules.** Starting a game from a generated map, fleets, gifting ship groups, cargo routes, quitting and victory. *Done when* a game can be played to the end without a UI.
 2. **UI.** Galaxy, planet and ship design views.
 
 **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.

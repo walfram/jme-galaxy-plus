@@ -1,5 +1,6 @@
 package generator.app;
 
+import generator.GeneratedPlanets;
 import generator.classic.ClassicGeneratedPlanets;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +11,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class MapStatisticsTest {
 
-	private final MapStatistics statistics = new MapStatistics(1337, new ClassicGeneratedPlanets(10, 10, 1337));
+	private final GeneratedPlanets map = new ClassicGeneratedPlanets(10, 10, 1337);
+	private final MapStatistics statistics = new MapStatistics(1337, map);
 
 	@Test
 	void should_count_homeworlds_and_daughters_per_race() {
@@ -34,7 +36,9 @@ public class MapStatisticsTest {
 		assertEquals("Seed: 1337", lines.get(0));
 		assertEquals("Races: 10", lines.get(1));
 		assertEquals("Planets: 100", lines.get(2));
-		assertEquals(3 + PlanetKind.values().length, lines.size());
-		assertTrue(lines.get(3).contains("homeworld") && lines.get(3).endsWith("10"));
+		int size = (int) map.map().size();
+		assertEquals("Map size: " + size + " x " + size, lines.get(3));
+		assertEquals(4 + PlanetKind.values().length, lines.size());
+		assertTrue(lines.get(4).contains("homeworld") && lines.get(4).endsWith("10"));
 	}
 }

@@ -35,6 +35,7 @@ public final class MapStatistics {
 		lines.add("Seed: " + seed);
 		lines.add("Races: " + map.homeworlds().size());
 		lines.add("Planets: " + map.allPlanets().size());
+		lines.add("Map size: %1$.0f x %1$.0f".formatted(map.map().size()));
 		counts().forEach((kind, count) -> lines.add(ROW.formatted(kind.label(), count)));
 		return lines;
 	}

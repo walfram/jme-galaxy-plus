@@ -1,6 +1,12 @@
 package generator.classic;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import galaxy.GalaxyMap;
 import galaxy.Planet;
+import galaxy.Race;
+import galaxy.context.*;
+import galaxy.phase.StandardTurn;
 import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
 import generator.GeneratedPlanets;
@@ -113,11 +119,12 @@ public class ClassicGalaxyGeneratorTest {
 	@Test
 	void should_keep_homeworlds_apart() {
 		for (long s = 0; s < SEEDS; s++) {
-			List<List<Planet>> homes = new ClassicGeneratedPlanets(raceCount, planetRatio, s).homeworlds();
+			GeneratedPlanets generated = new ClassicGeneratedPlanets(raceCount, planetRatio, s);
+			List<List<Planet>> homes = generated.homeworlds();
 
 			for (int i = 0; i < homes.size(); i++) {
 				for (int j = i + 1; j < homes.size(); j++) {
-					assertAtLeast(30.0, homes.get(i).getFirst(), homes.get(j).getFirst(), s);
+					assertAtLeast(generated.map(), 30.0, homes.get(i).getFirst(), homes.get(j).getFirst(), s);
 				}
 			}
 		}
@@ -126,10 +133,11 @@ public class ClassicGalaxyGeneratorTest {
 	@Test
 	void should_place_daughter_worlds_near_their_homeworld() {
 		for (long s = 0; s < SEEDS; s++) {
-			for (List<Planet> home : new ClassicGeneratedPlanets(raceCount, planetRatio, s).homeworlds()) {
+			GeneratedPlanets generated = new ClassicGeneratedPlanets(raceCount, planetRatio, s);
+			for (List<Planet> home : generated.homeworlds()) {
 				for (Planet daughter : home.subList(1, home.size())) {
-					assertAtLeast(5.0, home.getFirst(), daughter, s);
-					assertTrue(distance(home.getFirst(), daughter) <= 10.0 + EPSILON, "seed " + s);
+					assertAtLeast(generated.map(), 5.0, home.getFirst(), daughter, s);
+					assertTrue(generated.map().distance(home.getFirst().coordinates(), daughter.coordinates()) <= 10.0 + EPSILON, "seed " + s);
 				}
 			}
 		}
@@ -138,7 +146,8 @@ public class ClassicGalaxyGeneratorTest {
 	@Test
 	void should_keep_minimum_distance_between_planets() {
 		for (long s = 0; s < SEEDS; s++) {
-			List<Planet> planets = new ClassicGeneratedPlanets(raceCount, planetRatio, s).allPlanets();
+			GeneratedPlanets generated = new ClassicGeneratedPlanets(raceCount, planetRatio, s);
+			List<Planet> planets = generated.allPlanets();
 			int homePlanets = raceCount * 3;
 
 			for (int i = 0; i < planets.size(); i++) {
@@ -146,10 +155,58 @@ public class ClassicGalaxyGeneratorTest {
 				// its own distance from everything placed before it
 				double minDistance = i < homePlanets ? 5.0 : minDistance(planets.get(i));
 				for (int j = 0; j < i; j++) {
-					assertAtLeast(minDistance, planets.get(i), planets.get(j), s);
+					assertAtLeast(generated.map(), minDistance, planets.get(i), planets.get(j), s);
 				}
 			}
 		}
+	}
+
+	@Test
+	void should_place_all_planets_on_the_map() {
+		for (long s = 0; s < SEEDS; s++) {
+			GeneratedPlanets generated = new ClassicGeneratedPlanets(raceCount, planetRatio, s);
+			double edge = generated.map().size() / 2.0;
+
+			for (Planet planet : generated.allPlanets()) {
+				assertTrue(Math.abs(planet.coordinates().x()) < edge && Math.abs(planet.coordinates().y()) < edge, "seed " + s);
+			}
+		}
+	}
+
+	@Test
+	void should_give_the_map_the_same_size_for_same_seed() {
+		assertEquals(generatedPlanets.map(), new ClassicGeneratedPlanets(raceCount, planetRatio, seed).map());
+	}
+
+	@Test
+	void should_leave_more_room_at_the_edge_for_planets_that_need_it() {
+		PlanetType hermit = new PlanetType(42.0, 43.0, 1.0, 2.0, 1.0, 80.0);
+		GeneratedPlanets generated = new ClassicGeneratedPlanets(2, 5, seed, new Distribution<>(List.of(hermit)));
+		List<Planet> planets = generated.allPlanets();
+
+		for (int i = 2 * 3; i < planets.size(); i++) {
+			for (int j = 0; j < i; j++) {
+				assertAtLeast(generated.map(), 80.0, planets.get(i), planets.get(j), seed);
+			}
+		}
+	}
+
+	@Test
+	void generated_map_should_work_in_a_game() {
+		Race race = new Race("Red");
+		Planet home = generatedPlanets.homeworlds().getFirst().getFirst();
+		home.changeOwner(race);
+		GameContext game = new GameContext(generatedPlanets.map(), new Races(List.of(race)),
+				new Planets(generatedPlanets.allPlanets()), new ShipGroups(), new Productions());
+
+		new StandardTurn().execute(game);
+		ObjectNode saved = new ObjectMapper().createObjectNode();
+		game.serializeTo(saved);
+		GameContext loaded = new JsonGameContext(saved).parse();
+
+		assertEquals(generatedPlanets.map(), loaded.map());
+		assertEquals(home.coordinates(), loaded.planets().findById(home.planetId()).coordinates());
+		assertDoesNotThrow(() -> new StandardTurn().execute(loaded));
 	}
 
 	private static double minDistance(Planet planet) {
@@ -161,13 +218,9 @@ public class ClassicGalaxyGeneratorTest {
 				.minDistance();
 	}
 
-	private static void assertAtLeast(double expected, Planet a, Planet b, long seed) {
-		double distance = distance(a, b);
+	private static void assertAtLeast(GalaxyMap map, double expected, Planet a, Planet b, long seed) {
+		double distance = map.distance(a.coordinates(), b.coordinates());
 		assertTrue(distance >= expected - EPSILON, "seed %d: distance %s is below %s".formatted(seed, distance, expected));
-	}
-
-	private static double distance(Planet a, Planet b) {
-		return Math.hypot(a.coordinates().x() - b.coordinates().x(), a.coordinates().y() - b.coordinates().y());
 	}
 
 	private static List<PlanetId> ids(GeneratedPlanets generated) {
