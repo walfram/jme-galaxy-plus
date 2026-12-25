@@ -1,6 +1,6 @@
 # Problem list
 
-Started as a review of the active modules at commit `b0c9de1` (2026-12-04). Last checked against the code at `74433f0` (2026-12-25). For what the project contains, see the [README](../README.md).
+Started as a review of the active modules at commit `b0c9de1` (2026-12-04). Last checked against the code at `e887818` (2026-12-25). For what the project contains, see the [README](../README.md).
 
 Tick items off as they are fixed; ticked items are removed in later clean-ups and stay in git history. Ticked decisions stay until they are built. If a fix leaves something worth knowing, such as a difference from OpenGS, move it to the section where it belongs first. Each problem is marked with how it was found:
 
@@ -25,16 +25,9 @@ All in the package [galaxy.battle](../galaxy-core/src/main/java/galaxy/battle/Ba
 Results match OpenGS (confirmed): with the same fleets and seeds, every shot and every survivor was the same in 60,000 random battles of 2 to 5 races, and for the built-in fleets with 6 seeds. Not covered: groups that don't fight, `GUARD` and planets, which were added later, and the battle filters, which ours doesn't have (see below).
 
 - [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
-- [ ] **Groups in upgrade aren't in the battle report** (from reading). They don't fight, but OpenGS lists them as `Out_Battle` (`addGroup(group, inBattle)`), and their owner as a witness. Ours leaves them out. It matters now that ship groups can be upgraded.
+- [ ] **Groups in upgrade aren't in the battle report** (from reading). They don't fight, but OpenGS lists them as `Out_Battle` (`addGroup(group, inBattle)`), and their owner as a witness. Ours leaves them out.
 - [ ] **Capture and containers are missing** (from reading). Besides `Splinters` (see "Decisions to make"), two more optional battle filters of OpenGS (`Battle.CAPTURE` and `Battle.CONTAINERS` in `game.properties`) aren't ported.
 - [ ] **Fleet order changes the battle** (from reading). Ships are laid out in the order each fleet collection lists them, so a fleet passed as a `HashSet` can give a different battle for the same seed. Sort groups by `ShipGroupId`, or document that the order matters.
-
-### Orders
-
-Found by the random orders of `full-game-test`.
-
-- [x] **Giving away a ship group that is gone** (confirmed) was refused, but the other race still got its ship type.
-- [x] **Ship types and sciences could be defined without a name** (confirmed), although renaming a ship type to a blank name was refused.
 
 ### Battle simulator
 
@@ -51,17 +44,16 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 ## Missing pieces
 
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
-- [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn. The turn number they need is now there (`GameContext.turn()`).
+- [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn. The turn number for that is `GameContext.turn()`.
 - [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither. OpenGS also announces a race that will leave in 3 turns or fewer (`QuitBySleepPhase`); `Race.quitCountdown` has the number.
 - [ ] **Only the default bombing rule** (from reading). A game of OpenGS can choose another one with `Galaxy.BombingGenerator`, such as siege, capture, or damage weakened by the owner's shields (`objects/bombing`).
 - [ ] **Orders can't be given for a later turn** (from reading). In OpenGS they can (`DeferredOrder`).
 - [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
 - [ ] **Groups can't turn back in hyperspace or intercept others** (from reading). OpenGS has orders for both (`RecallShips`, `InterceptShips`), but its `game.properties` gives them no order letter, so a game with those settings can't use them.
-- [ ] **People can't play the game yet.** A saved game can only be loaded, given orders and run from code, as `full-game-test` does. That comes with the UI.
 - [ ] **Planets can't be given away** (from reading). OpenGS has an order for it that is off by default (`GiftShipsOrPlanet`, `GiftPlanet`).
 - [ ] **Game settings.** Only the victory condition can be set per game so far, in the map generator's properties file. **Decided:** once there is a UI, the settings of a game come from an object such as `GameOptions`. After how many turns silent races leave is fixed (`GalaxyConstants`), and their planets always explode, while OpenGS has settings for both (`Quit.*`, `Galaxy.ExplodePlanets`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [ ] **Other ways to end a game** (from reading). OpenGS can also end it after a number of turns (`LimitedTurn`), at a random turn (`RandomTurn`), when one race is far enough ahead of the second (`Breakaway`), by an alliance that needs a smaller share the bigger it is (`ProgressiveAllianceVictory`), and for teams or species. Its game master can also continue a finished game.
-- [ ] **UI views:** galaxy (strategic), planet and ship design.
+- [ ] **People can't play the game yet.** A saved game can only be loaded, given orders and run from code, as `full-game-test` does. It needs a UI with views for the galaxy (strategic), planets and ship design.
 
 ## Decisions to make
 
@@ -136,6 +128,5 @@ The others are for background and explanations:
 
 New state gets its `serializeTo` when it is written.
 
-1. **UI.** Galaxy, planet and ship design views.
-
-**Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.
+- **Next: the UI**, see "Missing pieces".
+- **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.
