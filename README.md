@@ -251,7 +251,7 @@ To add a fleet kind, implement `galaxy.battle.fleet.FleetKind` and list it in `F
 
 ## Other folders
 
-- **`docs/`**: the [problem list](docs/problems.md), the [code design examples and exceptions](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), example [ship types](docs/ship-type.md), and [how UI themes work](docs/lemur-themes.md).
+- **`docs/`**: the [problem list](docs/problems.md), the [UI plan](docs/ui-plan.md), the [code design examples and exceptions](docs/code-design.md), an [overview of the OpenGS code](docs/opengs-overview.md), example [ship types](docs/ship-type.md), and [how UI themes work](docs/lemur-themes.md).
 - **`stash/`**: earlier designs, `v01/` to `v05/`, kept for historical reasons. Not part of the build; see [History](#history).
 
 ## History

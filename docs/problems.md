@@ -129,5 +129,5 @@ The others are for background and explanations:
 
 New state gets its `serializeTo` when it is written.
 
-- **Next: the UI**, see "Missing pieces".
+- **Next: the UI**, see the [UI plan](ui-plan.md).
 - **Battle simulator**, at any time, since the game doesn't depend on it: a repeat mode and statistics per ship type, then fleet files and tech levels.
