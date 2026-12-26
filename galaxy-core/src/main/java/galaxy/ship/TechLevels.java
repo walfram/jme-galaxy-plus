@@ -2,6 +2,7 @@ package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonNumber;
 import galaxy.Tech;
 
 /**
@@ -24,10 +25,10 @@ public record TechLevels(TechLevel engines, TechLevel weapons, TechLevel shields
 
 	public TechLevels(JsonNode src) {
 		this(
-				src.required("ENGINES").asDouble(),
-				src.required("WEAPONS").asDouble(),
-				src.required("SHIELDS").asDouble(),
-				src.required("CARGO").asDouble()
+				new JsonNumber(src, "ENGINES").amount(),
+				new JsonNumber(src, "WEAPONS").amount(),
+				new JsonNumber(src, "SHIELDS").amount(),
+				new JsonNumber(src, "CARGO").amount()
 		);
 	}
 

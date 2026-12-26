@@ -2,6 +2,7 @@ package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import common.JsonChildren;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.planet.PlanetId;
@@ -16,12 +17,12 @@ public final class Planets {
 	private final Map<PlanetId, Planet> planets;
 
 	public Planets(Map<PlanetId, Planet> planets) {
-		this.planets = planets;
+		this.planets = new LinkedHashMap<>(planets);
 	}
 
 	public Planets(JsonNode src, Races races) {
 		this(
-				src.valueStream()
+				new JsonChildren(src, "planets").items()
 						.map(json -> new Planet(json, races))
 						.toList()
 		);

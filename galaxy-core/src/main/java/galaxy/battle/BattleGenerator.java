@@ -6,7 +6,6 @@ import galaxy.battle.report.Volley;
 import galaxy.ship.ShipGroup;
 import org.slf4j.Logger;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -23,25 +22,26 @@ import static org.slf4j.LoggerFactory.getLogger;
  * guns, each at a random enemy ship. A ship that can no longer hurt any enemy stops firing for good.
  * The battle ends when a round starts with no ship left to fire.
  * <p>
- * The same fleets and seed always give the same battle. Random numbers come from
+ * The same fleets and seed always give the same battle. The order of the groups within a fleet matters:
+ * another order gives another battle, as in OpenGS. Random numbers come from
  * {@link java.util.Random} and are used in the same order as in OpenGS, so battles can be compared
  * with OpenGS's {@code BatSim}.
  */
 public final class BattleGenerator {
 	private static final Logger logger = getLogger(BattleGenerator.class);
 
-	private final Map<Race, Collection<ShipGroup>> fleets;
+	private final Map<Race, List<ShipGroup>> fleets;
 	private final long seed;
 	private final Hostility hostility;
 
 	/**
 	 * A battle away from any planet.
 	 */
-	public BattleGenerator(Map<Race, Collection<ShipGroup>> fleets, long seed) {
+	public BattleGenerator(Map<Race, List<ShipGroup>> fleets, long seed) {
 		this(fleets, seed, Race::atWarWith);
 	}
 
-	public BattleGenerator(Map<Race, Collection<ShipGroup>> fleets, long seed, Hostility hostility) {
+	public BattleGenerator(Map<Race, List<ShipGroup>> fleets, long seed, Hostility hostility) {
 		this.fleets = fleets;
 		this.seed = seed;
 		this.hostility = hostility;

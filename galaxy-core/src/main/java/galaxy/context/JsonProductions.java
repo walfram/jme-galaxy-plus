@@ -1,6 +1,7 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import common.JsonChildren;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.planet.PlanetId;
@@ -30,9 +31,11 @@ final class JsonProductions {
 
 	public Map<Planet, Production> parse() {
 		Map<Planet, Production> result = new LinkedHashMap<>();
-		source.valueStream().forEach(json -> {
+		new JsonChildren(source, "productions").items().forEach(json -> {
 			Planet planet = planets.findById(new PlanetId(json));
-			result.put(planet, parseProduction(json, planet));
+			if (result.put(planet, parseProduction(json, planet)) != null) {
+				throw new IllegalArgumentException("Planet %s has more than one production".formatted(planet.planetId().value()));
+			}
 		});
 		return result;
 	}

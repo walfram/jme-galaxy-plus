@@ -2,12 +2,19 @@ package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.ValidAmount;
+import common.JsonNumber;
 
 public record Weapons(int guns, double caliber) implements ShipComponent {
+	public Weapons {
+		guns = (int) new ValidAmount("Guns", guns).value();
+		caliber = new ValidAmount("Caliber", caliber).value();
+	}
+
 	public Weapons(JsonNode src) {
 		this(
-				src.get("guns").asInt(),
-				src.get("caliber").asDouble()
+				new JsonNumber(src, "guns").whole(),
+				new JsonNumber(src, "caliber").amount()
 		);
 	}
 

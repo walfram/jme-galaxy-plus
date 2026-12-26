@@ -29,7 +29,7 @@ class BattleGeneratorTest {
 	@Test
 	void test_stalemate_ends_with_both_alive() {
 		ShipType unbreakable = new ShipType("unbreakable", new Engines(0.0), new Weapons(1, 10.0), new Shields(188.0));
-		Map<Race, Collection<ShipGroup>> participants = Map.of(
+		Map<Race, List<ShipGroup>> participants = Map.of(
 				red, List.of(new ShipGroup(red, unbreakable)),
 				green, List.of(new ShipGroup(green, unbreakable))
 		);
@@ -46,13 +46,13 @@ class BattleGeneratorTest {
 	void test_weapons_with_attack_one_are_armed() {
 		ShipType perforator = new ShipType("light-perf", new Engines(49.5), new Weapons(58, 1.0), new Shields(19.0), new CargoBay(1.0));
 		ShipType drone = new ShipType("drone", new Engines(1.0));
-		Map<Race, Collection<ShipGroup>> participants = Map.of(
+		Map<Race, List<ShipGroup>> participants = Map.of(
 				red, List.of(new ShipGroup(red, perforator)),
 				green, List.of(new ShipGroup(green, drone))
 		);
 
 		BattleReport report = new BattleGenerator(participants, SEED).generate();
-		Map<Race, Collection<ShipGroup>> result = new Survivors(participants, report).value();
+		Map<Race, List<ShipGroup>> result = new Survivors(participants, report).value();
 
 		assertEquals(1, result.size());
 		assertTrue(result.containsKey(red));
@@ -89,7 +89,7 @@ class BattleGeneratorTest {
 	void many_guns_fire_many_times_at_one_target() {
 		ShipType perforator = new ShipType("heavy-perf", new Engines(49.5), new Weapons(29, 2.0), new Shields(18.5), new CargoBay(1.0));
 		ShipType drone = new ShipType("drone", new Engines(1.0), new Shields(3.0));
-		Map<Race, Collection<ShipGroup>> participants = Map.of(
+		Map<Race, List<ShipGroup>> participants = Map.of(
 				red, List.of(new ShipGroup(red, perforator)),
 				green, List.of(new ShipGroup(green, drone))
 		);

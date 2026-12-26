@@ -10,7 +10,7 @@ Java 21 reimplementation of the turn-based game Galaxy Plus. See [README.md](REA
 
 ## Build and test
 
-- `./gradlew test` runs all tests; `./gradlew :galaxy-core:test` runs one module. Needs JDK 21 in `JAVA_HOME`.
+- `./gradlew test` runs all tests; `./gradlew :galaxy-core:test` runs one module. Needs JDK 21 or newer in `JAVA_HOME`. Compiler warnings fail the build.
 
 ## Code
 

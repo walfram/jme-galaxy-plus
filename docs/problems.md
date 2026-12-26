@@ -27,7 +27,7 @@ Results match OpenGS (confirmed): with the same fleets and seeds, every shot and
 - [ ] **Saved battle reports are large** (confirmed). `BattleReportJson` writes indented JSON with one object per shot: 870 KB for a battle of 4,327 shots. The bundled four-race battle has about 57,000 shots. A replay will want a compact form, such as unindented JSON or shots packed as numbers.
 - [ ] **Groups in upgrade aren't in the battle report** (from reading). They don't fight, but OpenGS lists them as `Out_Battle` (`addGroup(group, inBattle)`), and their owner as a witness. Ours leaves them out.
 - [ ] **Capture and containers are missing** (from reading). Besides `Splinters` (see "Decisions to make"), two more optional battle filters of OpenGS (`Battle.CAPTURE` and `Battle.CONTAINERS` in `game.properties`) aren't ported.
-- [ ] **Fleet order changes the battle** (from reading). Ships are laid out in the order each fleet collection lists them, so a fleet passed as a `HashSet` can give a different battle for the same seed. Sort groups by `ShipGroupId`, or document that the order matters.
+- [x] **Fleet order changes the battle** (confirmed). Fleets are now a `List`, and the order is documented. They must not be sorted by `ShipGroupId`: new groups get random IDs, so the same game and seed would then give different battles.
 
 ### Battle simulator
 
@@ -43,6 +43,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ## Missing pieces
 
+- [ ] **Impossible ship designs are accepted** (from reading). OpenGS's `DefineShipType` refuses a component between 0 and 1, guns without a caliber or a caliber without guns, and a ship with no components. Ours only refuses negative numbers. A ship without mass would be built in absurd numbers.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
 - [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn. The turn number for that is `GameContext.turn()`.
 - [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither. OpenGS also announces a race that will leave in 3 turns or fewer (`QuitBySleepPhase`); `Race.quitCountdown` has the number.

@@ -1,0 +1,32 @@
+// What all modules have in common: Java version, compiler checks and the test setup.
+plugins {
+    id 'java'
+}
+
+group = 'dev'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+// the type-safe "libs" isn't available in convention plugins
+def catalog = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+dependencies {
+    testImplementation platform(catalog.findLibrary('junit-bom-platform').get())
+    testImplementation catalog.findLibrary('junit-jupiter').get()
+    testRuntimeOnly catalog.findLibrary('junit-platform-launcher').get()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // a newer JDK still makes classes that run on Java 21
+    options.release = 21
+    options.encoding = 'UTF-8'
+    // any compiler warning fails the build
+    options.compilerArgs.addAll(['-Xlint:all', '-Werror'])
+}
+
+test {
+    useJUnitPlatform()
+}

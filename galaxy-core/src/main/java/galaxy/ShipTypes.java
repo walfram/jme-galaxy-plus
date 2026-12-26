@@ -2,6 +2,7 @@ package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonChildren;
 import galaxy.ship.ShipType;
 
 import java.util.*;
@@ -18,7 +19,7 @@ public final class ShipTypes {
 
 	public ShipTypes(JsonNode src) {
 		this(
-				src.propertyStream().map(field -> new ShipType(field.getKey(), field.getValue())).toList()
+				new JsonChildren(src, "shipTypes").fields().map(field -> new ShipType(field.getKey(), field.getValue())).toList()
 		);
 	}
 

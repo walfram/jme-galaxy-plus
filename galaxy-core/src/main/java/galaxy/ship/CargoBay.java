@@ -2,12 +2,17 @@ package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.ValidAmount;
+import common.JsonNumber;
 import galaxy.GalaxyConstants;
 
 public record CargoBay(double size) implements ShipComponent {
+	public CargoBay {
+		size = new ValidAmount("Cargo bay", size).value();
+	}
 
 	public CargoBay(JsonNode src) {
-		this(src.required("cargo").asDouble());
+		this(new JsonNumber(src, "cargo").amount());
 	}
 
 	public CargoBay() {

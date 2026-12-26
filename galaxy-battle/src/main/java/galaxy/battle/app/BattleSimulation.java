@@ -5,8 +5,8 @@ import galaxy.battle.BattleGenerator;
 import galaxy.battle.report.BattleReport;
 import galaxy.ship.ShipGroup;
 
-import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,14 +26,14 @@ public final class BattleSimulation {
 		return new BattleGenerator(fleets(), config.seed()).generate();
 	}
 
-	private Map<Race, Collection<ShipGroup>> fleets() {
+	private Map<Race, List<ShipGroup>> fleets() {
 		Map<String, Race> races = new LinkedHashMap<>();
 		for (String name : config.races()) {
 			races.put(name, new Race(name));
 		}
 		races.forEach((name, race) -> config.peaceOf(name).forEach(other -> race.declarePeaceTo(races.get(other))));
 
-		Map<Race, Collection<ShipGroup>> fleets = new LinkedHashMap<>();
+		Map<Race, List<ShipGroup>> fleets = new LinkedHashMap<>();
 		races.forEach((name, race) -> fleets.put(race, config.fleetOf(name).generate(race, config.fleetSeed(name))));
 		return fleets;
 	}

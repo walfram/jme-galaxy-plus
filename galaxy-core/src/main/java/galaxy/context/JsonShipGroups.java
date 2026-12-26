@@ -1,6 +1,8 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import common.JsonChildren;
+import common.JsonNumber;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.cargo.*;
@@ -11,8 +13,10 @@ import galaxy.ship.ShipGroupId;
 import galaxy.ship.TechLevels;
 import galaxy.state.*;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 final class JsonShipGroups {
 
@@ -27,13 +31,18 @@ final class JsonShipGroups {
 	}
 
 	/**
+	 * @throws IllegalArgumentException if two groups have the same ID, or one has no ships
 	 * @throws IllegalStateException if the groups of a fleet aren't all at the same place
 	 */
 	public ShipGroups parse() {
 		Map<ShipGroup, ShipGroupState> states = new LinkedHashMap<>();
+		Set<ShipGroupId> ids = new HashSet<>();
 		Map<ShipGroup, String> fleets = new LinkedHashMap<>();
-		this.source.valueStream().forEach(json -> {
+		new JsonChildren(source, "shipGroups").items().forEach(json -> {
 			ShipGroup group = parseGroup(json);
+			if (!ids.add(group.shipGroupId())) {
+				throw new IllegalArgumentException("Duplicate ship group %s".formatted(group.shipGroupId().value()));
+			}
 			ShipGroupState state = parseState(json, group);
 			states.put(group, state);
 			if (json.hasNonNull("fleetId")) {
@@ -51,18 +60,27 @@ final class JsonShipGroups {
 				new ShipGroupId(json),
 				owner,
 				owner.shipType(json.required("type").asText()),
-				json.required("size").asInt(),
+				parseShips(json),
 				new TechLevels(json.required("tech")),
 				json.has("cargo") ? parseCargo(json.required("cargo")) : new EmptyCargo()
 		);
 	}
 
+	private int parseShips(JsonNode json) {
+		int ships = new JsonNumber(json, "size").whole();
+		if (ships < 1) {
+			throw new IllegalArgumentException("Ship group %s must have ships, but its size is %d".formatted(json.required("id").asText(), ships));
+		}
+		return ships;
+	}
+
 	private Cargo parseCargo(JsonNode json) {
 		String type = json.required("type").asText();
+		double quantity = new JsonNumber(json, "quantity").amount();
 		return switch (type) {
-			case "COLONISTS" -> new Colonists(json.required("quantity").doubleValue());
-			case "MATERIALS" -> new Materials(json.required("quantity").doubleValue());
-			case "CAPITAL" -> new Capital(json.required("quantity").doubleValue());
+			case "COLONISTS" -> new Colonists(quantity);
+			case "MATERIALS" -> new Materials(quantity);
+			case "CAPITAL" -> new Capital(quantity);
 			default -> throw new IllegalArgumentException("Unknown cargo type %s".formatted(type));
 		};
 	}

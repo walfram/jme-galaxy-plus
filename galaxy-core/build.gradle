@@ -1,29 +1,15 @@
 plugins {
-    id 'java'
-}
-
-group = 'dev'
-version = '1.0-SNAPSHOT'
-
-repositories {
-    mavenCentral()
+    id 'galaxy.java-conventions'
+    id 'java-library'
 }
 
 dependencies {
-    testImplementation platform(libs.junit.bom.platform)
-    testImplementation libs.junit.jupiter
-    testRuntimeOnly libs.junit.platform.launcher
+    // both are part of the public methods and constructors
+    api libs.jackson.databind
+    api libs.heart
+
+    implementation libs.slf4j.api
+
     testImplementation libs.mockito.core
-
-    implementation libs.guava
-    implementation libs.logback.classic
-
-    implementation libs.jackson.databind
-
-    implementation libs.sim.math
-    implementation libs.heart
-}
-
-test {
-    useJUnitPlatform()
+    testRuntimeOnly libs.logback.classic
 }

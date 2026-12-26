@@ -1,9 +1,14 @@
 package galaxy.cargo;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.ValidAmount;
 import java.util.Optional;
 
 public record Capital(double quantity) implements Cargo {
+
+	public Capital {
+		quantity = new ValidAmount("Capital", quantity).value();
+	}
 
 	public Capital() {
 		this(0.0);

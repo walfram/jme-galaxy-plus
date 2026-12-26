@@ -2,6 +2,8 @@ package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonChildren;
+import common.JsonNumber;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,9 +29,9 @@ public record Science(String name, Map<Tech, Double> ratios) {
 	public Science(String name, JsonNode src) {
 		this(
 				name,
-				src.propertyStream().collect(Collectors.toUnmodifiableMap(
+				new JsonChildren(src, "science " + name).fields().collect(Collectors.toUnmodifiableMap(
 						ratio -> Tech.valueOf(ratio.getKey()),
-						ratio -> ratio.getValue().asDouble()
+						ratio -> new JsonNumber(src, ratio.getKey()).amount()
 				))
 		);
 	}

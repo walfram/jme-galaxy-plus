@@ -28,7 +28,6 @@ public class DebugGrid {
     Geometry debugGrid = new Geometry("debug-grid", new Grid(lines, lines, 2f * cellExtent));
     debugGrid.setMaterial(new Material(assetManager, Materials.UNSHADED));
     debugGrid.getMaterial().setColor("Color", ColorRGBA.Blue);
-    // debugGrid.getMaterial().getAdditionalRenderState().setDepthTest(false);
     node.attachChild(debugGrid);
     debugGrid.center();
     return debugGrid;

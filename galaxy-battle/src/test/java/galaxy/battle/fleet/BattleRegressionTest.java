@@ -9,7 +9,6 @@ import galaxy.ship.ShipGroup;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +35,7 @@ class BattleRegressionTest {
 	void battle_does_not_change(long seed, int rounds, int volleys, long shots, int fingerprint) {
 		red.declarePeaceTo(blue);
 		blue.declarePeaceTo(red);
-		Map<Race, Collection<ShipGroup>> fleets = Map.of(
+		Map<Race, List<ShipGroup>> fleets = Map.of(
 				red, Fleets.system(red),
 				green, Fleets.system(green),
 				blue, Fleets.system(blue),

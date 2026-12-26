@@ -7,7 +7,6 @@ import galaxy.ship.ShipGroup;
 import galaxy.state.InOrbit;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +24,8 @@ final class FleetsInOrbit {
 		this.shipGroups = shipGroups;
 	}
 
-	Map<Planet, Map<Race, Collection<ShipGroup>>> value() {
-		Map<Planet, Map<Race, Collection<ShipGroup>>> fleets = new LinkedHashMap<>();
+	Map<Planet, Map<Race, List<ShipGroup>>> value() {
+		Map<Planet, Map<Race, List<ShipGroup>>> fleets = new LinkedHashMap<>();
 		for (InOrbit state : shipGroups.orbiting()) {
 			fleets.computeIfAbsent(state.planet(), planet -> new LinkedHashMap<>())
 					.computeIfAbsent(state.group().owner(), race -> new ArrayList<>())

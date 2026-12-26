@@ -2,14 +2,15 @@ package galaxy.production;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonNumber;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
 import galaxy.Production;
 import galaxy.ProductionStage;
 import galaxy.Race;
+import galaxy.cargo.Materials;
 import galaxy.context.Planets;
 import galaxy.context.ShipGroups;
-import galaxy.cargo.Materials;
 import galaxy.planet.PlanetId;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
@@ -38,7 +39,7 @@ public final class ShipGroupBuildProduction implements Production {
 				planets.findById(new PlanetId(src)),
 				planets.findById(new PlanetId(src)).owner().orElseThrow().shipType(src.required("target").asText()),
 				shipGroups,
-				src.path("excess").asDouble()
+				new JsonNumber(src, "excess").amountOrZero()
 		);
 	}
 

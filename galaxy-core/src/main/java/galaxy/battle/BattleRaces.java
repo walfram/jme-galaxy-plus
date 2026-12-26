@@ -4,7 +4,6 @@ import galaxy.Race;
 import galaxy.ship.ShipGroup;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -16,10 +15,10 @@ import java.util.Map;
 final class BattleRaces {
 	private static final Comparator<Race> BY_ID = Comparator.comparing(race -> race.raceId().value());
 
-	private final Map<Race, Collection<ShipGroup>> fleets;
+	private final Map<Race, List<ShipGroup>> fleets;
 	private final Hostility hostility;
 
-	BattleRaces(Map<Race, Collection<ShipGroup>> fleets, Hostility hostility) {
+	BattleRaces(Map<Race, List<ShipGroup>> fleets, Hostility hostility) {
 		this.fleets = fleets;
 		this.hostility = hostility;
 	}

@@ -1,6 +1,12 @@
 package galaxy.ship;
 
+import common.ValidAmount;
+
 public record TechLevel(double value) {
+
+	public TechLevel {
+		value = new ValidAmount("Tech level", value).value();
+	}
 
 	public TechLevel() {
 		this(1.0);

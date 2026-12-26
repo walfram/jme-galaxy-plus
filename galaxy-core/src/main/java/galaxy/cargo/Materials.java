@@ -1,14 +1,13 @@
 package galaxy.cargo;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.ValidAmount;
 import java.util.Optional;
 
 public record Materials(double quantity) implements Cargo {
 
 	public Materials {
-		if (quantity < 0.0) {
-			throw new IllegalArgumentException("Materials cannot be negative, but got %s".formatted(quantity));
-		}
+		quantity = new ValidAmount("Materials", quantity).value();
 	}
 
 	public Materials() {

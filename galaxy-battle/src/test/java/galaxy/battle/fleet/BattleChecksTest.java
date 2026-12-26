@@ -17,7 +17,7 @@ public class BattleChecksTest {
 	private final Race red = new Race("Red");
 	private final Race green = new Race("Green");
 
-	private final Map<Race, Collection<ShipGroup>> fleets = Map.of(
+	private final Map<Race, List<ShipGroup>> fleets = Map.of(
 			red, Fleets.system(red),
 			green, Fleets.system(green)
 	);

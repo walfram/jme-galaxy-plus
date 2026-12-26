@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonChildren;
 import galaxy.Race;
 import galaxy.race.RaceId;
 
@@ -24,9 +25,10 @@ public final class Races {
 	/**
 	 * @param races races still in the game
 	 * @param quit  races that have left it
+	 * @throws IllegalArgumentException if a race votes for one that isn't in the game
 	 */
 	public Races(Map<RaceId, Race> races, Set<RaceId> quit) {
-		this.races = new LinkedHashMap<>(races);
+		this.races = new LinkedHashMap<>(new ValidVotes(races).races());
 		this.quit = new LinkedHashSet<>(quit);
 	}
 
@@ -64,8 +66,8 @@ public final class Races {
 	 */
 	public Races(JsonNode src, JsonNode quit) {
 		this(
-				src.propertyStream().map(field -> new Race(field.getKey(), field.getValue())).toList(),
-				quit.valueStream().map(id -> new RaceId(id.asText())).collect(Collectors.toCollection(LinkedHashSet::new))
+				new JsonChildren(src, "factions").fields().map(field -> new Race(field.getKey(), field.getValue())).toList(),
+				new JsonChildren(quit, "quitRaces").items().map(id -> new RaceId(id.asText())).collect(Collectors.toCollection(LinkedHashSet::new))
 		);
 	}
 

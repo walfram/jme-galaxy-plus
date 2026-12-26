@@ -2,11 +2,16 @@ package galaxy.ship;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.ValidAmount;
+import common.JsonNumber;
 
 public record Engines(double size) implements ShipComponent {
+	public Engines {
+		size = new ValidAmount("Engines", size).value();
+	}
 
 	public Engines(JsonNode src) {
-		this(src.required("engines").asDouble());
+		this(new JsonNumber(src, "engines").amount());
 	}
 
 	public Engines() {

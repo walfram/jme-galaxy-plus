@@ -1,12 +1,3 @@
-group = 'dev'
-version = '1.0-SNAPSHOT'
-
-allprojects {
-    repositories {
-        mavenCentral()
-    }
-}
-
 subprojects {
     layout.buildDirectory.set(file("${rootProject.projectDir}/build/${project.name}"))
 }

@@ -1,6 +1,7 @@
 package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import common.JsonNumber;
 import galaxy.GalaxyMap;
 
 /**
@@ -38,14 +39,7 @@ public final class JsonGameContext {
 	 * Games saved before turns were counted have no number, and go on from turn 0.
 	 */
 	private TurnCounter turn() {
-		JsonNode number = root.path("turn");
-		if (number.isMissingNode()) {
-			return new TurnCounter();
-		}
-		if (!number.isIntegralNumber() || !number.canConvertToInt()) {
-			throw new IllegalArgumentException("turn must be a whole number, but is " + number);
-		}
-		return new TurnCounter(number.asInt());
+		return new TurnCounter(new JsonNumber(root, "turn").wholeOr(0));
 	}
 
 }

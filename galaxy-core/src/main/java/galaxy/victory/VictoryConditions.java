@@ -1,6 +1,7 @@
 package galaxy.victory;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import common.JsonNumber;
 
 /**
  * All victory conditions a game can have, by the names used in settings and saved games.
@@ -28,6 +29,6 @@ public final class VictoryConditions {
 		String name = src.required("condition").asText();
 		return name.equals(NoVictory.NAME)
 				? new NoVictory()
-				: named(name, new RequiredShare(src.required("share").asDouble(Double.NaN)));
+				: named(name, new RequiredShare(new JsonNumber(src, "share").value()));
 	}
 }

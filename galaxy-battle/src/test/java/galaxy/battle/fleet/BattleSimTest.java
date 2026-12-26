@@ -27,7 +27,7 @@ public class BattleSimTest {
 	private final Race blue = new Race("Blue");
 	private final Race yellow = new Race("Yellow");
 
-	private final Map<Race, Collection<ShipGroup>> fleets = Map.of(
+	private final Map<Race, List<ShipGroup>> fleets = Map.of(
 			red, Fleets.system(red),
 			green, Fleets.system(green),
 			blue, Fleets.system(blue),
@@ -36,13 +36,13 @@ public class BattleSimTest {
 
 	@Test
 	void test_battle_between_drones_and_fleet() {
-		Map<Race, Collection<ShipGroup>> participants = Map.of(
+		Map<Race, List<ShipGroup>> participants = Map.of(
 				red, Fleets.system(red),
 				green, Fleets.drones(green)
 		);
 
 		BattleReport report = new BattleGenerator(participants, SEED).generate();
-		Map<Race, Collection<ShipGroup>> result = new Survivors(participants, report).value();
+		Map<Race, List<ShipGroup>> result = new Survivors(participants, report).value();
 
 		assertEquals(1, result.size());
 		assertTrue(result.containsKey(red));
@@ -53,7 +53,7 @@ public class BattleSimTest {
 	@Test
 	void test_battle_v2() {
 		BattleReport report = new BattleGenerator(fleets, SEED).generate();
-		Map<Race, Collection<ShipGroup>> result = new Survivors(fleets, report).value();
+		Map<Race, List<ShipGroup>> result = new Survivors(fleets, report).value();
 
 		assertEquals(1, result.size());
 		assertEquals(1, report.winners().size());
@@ -66,7 +66,7 @@ public class BattleSimTest {
 	void test_battle_that_ends_in_stalemate() {
 		ShipType unbreakable = new ShipType("unbreakable", new Engines(0.0), new Weapons(1, 10.0), new Shields(188.0));
 		ShipType drone = new ShipType("drone", new Engines(1.0));
-		Map<Race, Collection<ShipGroup>> participants = Map.of(
+		Map<Race, List<ShipGroup>> participants = Map.of(
 				red, List.of(new ShipGroup(red, unbreakable), new ShipGroup(red, drone, 3)),
 				green, List.of(new ShipGroup(green, unbreakable))
 		);
@@ -120,7 +120,7 @@ public class BattleSimTest {
 
 	@Test
 	void unarmed_race_at_peace_is_still_attacked_by_a_race_at_war_with_it() {
-		Map<Race, Collection<ShipGroup>> participants = Map.of(
+		Map<Race, List<ShipGroup>> participants = Map.of(
 				red, Fleets.system(red),
 				green, Fleets.drones(green)
 		);
@@ -155,7 +155,7 @@ public class BattleSimTest {
 	@Test
 	void survivors_match_the_report() {
 		BattleReport report = new BattleGenerator(fleets, SEED).generate();
-		Map<Race, Collection<ShipGroup>> survivors = new Survivors(fleets, report).value();
+		Map<Race, List<ShipGroup>> survivors = new Survivors(fleets, report).value();
 
 		survivors.forEach((race, groups) -> assertEquals(
 				report.shipsLeft(race.raceId().value()),

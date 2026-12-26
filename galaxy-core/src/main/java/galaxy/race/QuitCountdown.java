@@ -2,6 +2,7 @@ package galaxy.race;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonNumber;
 import galaxy.GalaxyConstants;
 
 /**
@@ -24,7 +25,7 @@ public record QuitCountdown(int turnsLeft, boolean quitting) {
 	 */
 	public QuitCountdown(JsonNode race) {
 		this(
-				race.path("turnsUntilQuit").asInt(GalaxyConstants.TURNS_WITHOUT_FIRST_ORDER),
+				new JsonNumber(race, "turnsUntilQuit").wholeOr(GalaxyConstants.TURNS_WITHOUT_FIRST_ORDER),
 				race.path("quitting").asBoolean()
 		);
 	}

@@ -2,6 +2,7 @@ package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonNumber;
 import galaxy.bombing.BombingResult;
 import galaxy.cargo.Capital;
 import galaxy.cargo.Cargo;
@@ -37,12 +38,12 @@ public final class Planet {
 				new Resources(src),
 				new PopulationOf(src),
 				new IndustryOf(src),
-				new Materials(src.path("materials").asDouble()),
+				new Materials(new JsonNumber(src, "materials").amountOrZero()),
 				src.hasNonNull("raceId")
 						? Optional.of(raceIndex.raceById(new RaceId(src)))
 						: Optional.empty(),
 				src.required("name").asText(),
-				src.path("spentEffort").asDouble()
+				new JsonNumber(src, "spentEffort").amountOrZero()
 		);
 	}
 

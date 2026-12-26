@@ -5,7 +5,7 @@ import com.jme3.material.Material;
 import com.jme3.material.Materials;
 import com.jme3.math.ColorRGBA;
 
-public class LightingMaterial extends Material {
+public final class LightingMaterial extends Material {
 
 	public LightingMaterial(AssetManager assetManager) {
 		super(assetManager, Materials.LIGHTING);

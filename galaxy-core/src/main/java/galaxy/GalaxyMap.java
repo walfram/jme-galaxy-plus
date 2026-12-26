@@ -2,6 +2,7 @@ package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonNumber;
 import galaxy.planet.Coordinates;
 
 /**
@@ -14,13 +15,13 @@ import galaxy.planet.Coordinates;
 public record GalaxyMap(double size) {
 
 	public GalaxyMap {
-		if (!(size > 0.0)) {
+		if (!(size > 0.0) || Double.isInfinite(size)) {
 			throw new IllegalArgumentException("Map size must be positive, but got %s".formatted(size));
 		}
 	}
 
 	public GalaxyMap(JsonNode src) {
-		this(src.required("size").asDouble());
+		this(new JsonNumber(src, "size").value());
 	}
 
 	public double distance(Coordinates from, Coordinates to) {

@@ -2,6 +2,7 @@ package galaxy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonChildren;
 
 import java.util.HashMap;
 import java.util.List;
@@ -23,7 +24,7 @@ public final class Sciences {
 	}
 
 	public Sciences(JsonNode src) {
-		this(src.propertyStream().map(field -> new Science(field.getKey(), field.getValue())).toList());
+		this(new JsonChildren(src, "sciences").fields().map(field -> new Science(field.getKey(), field.getValue())).toList());
 	}
 
 	public Sciences() {

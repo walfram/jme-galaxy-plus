@@ -9,7 +9,7 @@ import com.jme3.util.BufferUtils;
 import java.util.List;
 import java.util.stream.IntStream;
 
-public class FlatShadedMesh extends Mesh {
+public final class FlatShadedMesh extends Mesh {
 
 	public FlatShadedMesh(Mesh source) {
 		this(new MeshFaces(source).triangles());
@@ -42,27 +42,5 @@ public class FlatShadedMesh extends Mesh {
 		updateBound();
 		updateCounts();
 	}
-
-//  @Deprecated
-//  public FlatShadedMesh(List<Triangle> triangles) {
-//    setMode(Mode.Triangles);
-//    setBuffer(Type.Position, 3,
-//        floatBuffer(
-//            triangles.stream().flatMap(t -> Stream.of(t.get1(), t.get2(), t.get3())).toArray(Vector3f[]::new)
-//        )
-//    );
-//    setBuffer(Type.Normal, 3,
-//        floatBuffer(
-//            triangles.stream().flatMap(t -> Stream.of(t.getNormal(), t.getNormal(), t.getNormal())).toArray(Vector3f[]::new)
-//        )
-//    );
-//    setBuffer(Type.Index, 3,
-//        intBuffer(
-//            IntStream.range(0, triangles.size() * 3).toArray()
-//        )
-//    );
-//    updateBound();
-//    updateCounts();
-//  }
 
 }

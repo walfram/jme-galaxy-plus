@@ -3,6 +3,7 @@ package galaxy.context;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonChildren;
 import galaxy.Race;
 import galaxy.race.RaceId;
 import galaxy.victory.NoVictory;
@@ -44,7 +45,7 @@ public final class Victory {
 		this(
 				new VictoryConditions().saved(src),
 				src.path("over").asBoolean(),
-				src.path("winners").valueStream().map(id -> new RaceId(id.asText())).toList()
+				new JsonChildren(src.path("winners"), "winners").items().map(id -> new RaceId(id.asText())).toList()
 		);
 	}
 

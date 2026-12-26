@@ -16,21 +16,21 @@ import java.util.Map;
  * number left. Races with nothing left are not included.
  */
 public final class Survivors {
-	private final Map<Race, Collection<ShipGroup>> fleets;
+	private final Map<Race, List<ShipGroup>> fleets;
 	private final BattleReport report;
 
-	public Survivors(Map<Race, Collection<ShipGroup>> fleets, BattleReport report) {
+	public Survivors(Map<Race, List<ShipGroup>> fleets, BattleReport report) {
 		this.fleets = fleets;
 		this.report = report;
 	}
 
-	public Map<Race, Collection<ShipGroup>> value() {
+	public Map<Race, List<ShipGroup>> value() {
 		Map<String, Integer> left = new HashMap<>();
 		for (GroupState state : report.groups()) {
 			left.put(state.shipGroupId(), state.left());
 		}
 
-		Map<Race, Collection<ShipGroup>> survivors = new HashMap<>();
+		Map<Race, List<ShipGroup>> survivors = new HashMap<>();
 		fleets.forEach((race, groups) -> {
 			List<ShipGroup> alive = new ArrayList<>();
 			for (ShipGroup group : groups) {

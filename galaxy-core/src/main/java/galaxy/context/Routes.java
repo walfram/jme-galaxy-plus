@@ -2,6 +2,7 @@ package galaxy.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import common.JsonChildren;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.cargo.Cargo;
@@ -25,7 +26,7 @@ public final class Routes {
 	}
 
 	public Routes(JsonNode src, Planets planets) {
-		this(src.valueStream().map(json -> new Route(json, planets)).toList());
+		this(new JsonChildren(src, "routes").items().map(json -> new Route(json, planets)).toList());
 	}
 
 	/**

@@ -2,13 +2,20 @@ package galaxy.planet;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import common.JsonNumber;
 import galaxy.GalaxyConstants;
 
 public record Coordinates(double x, double y) {
+	public Coordinates {
+		if (!Double.isFinite(x) || !Double.isFinite(y)) {
+			throw new IllegalArgumentException("Coordinates must be numbers, but are %s and %s".formatted(x, y));
+		}
+	}
+
 	public Coordinates(JsonNode src) {
 		this(
-				src.get("x").asDouble(),
-				src.get("y").asDouble()
+				new JsonNumber(src, "x").value(),
+				new JsonNumber(src, "y").value()
 		);
 	}
 

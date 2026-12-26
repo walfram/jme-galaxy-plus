@@ -8,7 +8,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 | Module | Purpose |
 |---|---|
-| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, [battles](#how-battles-work), loading and saving state as JSON. Also small general helpers in the packages `common` (`Deferred`, `Settings`) and `random` |
+| `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, [battles](#how-battles-work), loading and saving state as JSON. Also small general helpers in the packages `common` (such as `Settings` and `JsonNumber`) and `random` |
 | `galaxy-battle` | The [battle simulator](#battle-simulator), a console app for trying out battles without a game, and its built-in fleets; uses `galaxy-core` |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
@@ -164,7 +164,7 @@ Games created in code without a condition, and games saved before there was one,
 
 ## Build and test
 
-You need JDK 21. With `JAVA_HOME` pointing to it:
+You need JDK 21 or newer; the classes always run on Java 21. With `JAVA_HOME` pointing to it:
 
 ```
 ./gradlew build
@@ -175,7 +175,7 @@ You need JDK 21. With `JAVA_HOME` pointing to it:
 
 CI runs the build on pushes and pull requests to `master`.
 
-Library versions are in [gradle/libs.versions.toml](gradle/libs.versions.toml).
+Library versions are in [gradle/libs.versions.toml](gradle/libs.versions.toml). What all modules share, such as the Java version and the test setup, is in the convention plugin in [buildSrc](buildSrc/src/main/groovy/galaxy.java-conventions.gradle). Compiler warnings fail the build.
 
 ## Map generator
 
