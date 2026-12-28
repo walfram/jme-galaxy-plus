@@ -23,14 +23,11 @@ Done:
 - [x] **Main menu and new game options.** Continue game and Settings are disabled.
 - [x] **Strategic view** of a generated map, with camera and mouse control.
 - [x] **Planet info widget.**
-- [x] **Planet view,** with one ship for each ship group. All ships look the same.
+- [x] **Planet view,** with one ship for each ship group.
 - [x] **Top menu, turn number and End turn.** The icons are disabled until there is something to open. Turns run without orders.
+- [x] **Ship design view:** the live ship, its parameters and how good it is with the player's tech levels. Impossible designs can't be saved. The ships at a planet look like their designs.
 
-Next:
-
-- [ ] **Ship design view:** the live ship and its parameters, with mass, speed, attack and defence calculated by the core. Impossible designs are refused, an open item in [problems.md](problems.md).
-
-After that, in a proposed order:
+Next, in a proposed order:
 
 - [ ] **Ship designs:** the list behind its icon.
 - [ ] **Orders:** choose what a planet produces, and show why an order was refused.
@@ -58,9 +55,9 @@ After that, in a proposed order:
 The first version is not the model for structure or looks, but these parts don't depend on jMonkeyEngine and can be taken over when a step needs them:
 
 - `session`: saving, autosave, undo and playing a turn
-- `view`: figures of a ship design, texts for ship groups, how a game ended
+- `view`: texts for ship groups, how a game ended
 - `galaxy-players`: the automatic players, moved out of the tests
-- Core additions: `DesignRules`, `Race.noteSignOfLife`, and queries for productions and travel
+- Core additions: `Race.noteSignOfLife`, and queries for productions and travel
 
 ## Ideas for later steps
 

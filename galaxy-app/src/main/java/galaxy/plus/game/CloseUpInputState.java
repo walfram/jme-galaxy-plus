@@ -16,18 +16,18 @@ import com.simsilica.lemur.input.StateFunctionListener;
 import java.util.Optional;
 
 /**
- * Which keys and mouse buttons do what at a planet: dragging with the left or the right button turns and tilts the
+ * Which keys and mouse buttons do what at a planet and in ship design: dragging with the left or the right button turns and tilts the
  * view, the wheel zooms, and Escape goes back to the map.
  */
-public final class PlanetInputState extends BaseAppState {
-	private static final String GROUP_PLANET = "planet";
+public final class CloseUpInputState extends BaseAppState {
+	private static final String GROUP_CLOSE_UP = "close-up";
 
-	private static final FunctionId FUNC_ROTATE = new FunctionId(GROUP_PLANET, "rotate");
-	private static final FunctionId FUNC_ZOOM = new FunctionId(GROUP_PLANET, "zoom");
-	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_PLANET, "back");
+	private static final FunctionId FUNC_ROTATE = new FunctionId(GROUP_CLOSE_UP, "rotate");
+	private static final FunctionId FUNC_ZOOM = new FunctionId(GROUP_CLOSE_UP, "zoom");
+	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_CLOSE_UP, "back");
 
 	private final StateFunctionListener onRotate = (function, value, tpf) -> hold(value != InputState.Off);
-	private final AnalogFunctionListener onZoom = (function, value, tpf) -> getState(PlanetCameraState.class).zoom(value);
+	private final AnalogFunctionListener onZoom = (function, value, tpf) -> getState(CloseUpCameraState.class).zoom(value);
 	private final StateFunctionListener onBack = (function, value, tpf) -> {
 		if (value != InputState.Off) {
 			getState(GameSessionState.class).showMap();
@@ -55,7 +55,7 @@ public final class PlanetInputState extends BaseAppState {
 	public void update(float tpf) {
 		Vector2f cursor = cursor();
 		if (panels.isPresent() && !cursor.equals(lastCursor)) {
-			getState(PlanetCameraState.class).rotate(cursor.subtract(lastCursor));
+			getState(CloseUpCameraState.class).rotate(cursor.subtract(lastCursor));
 		}
 		lastCursor = cursor;
 	}
@@ -90,13 +90,13 @@ public final class PlanetInputState extends BaseAppState {
 		mapper.addStateListener(onRotate, FUNC_ROTATE);
 		mapper.addAnalogListener(onZoom, FUNC_ZOOM);
 		mapper.addStateListener(onBack, FUNC_BACK);
-		mapper.activateGroup(GROUP_PLANET);
+		mapper.activateGroup(GROUP_CLOSE_UP);
 	}
 
 	@Override
 	protected void onDisable() {
 		InputMapper mapper = mapper();
-		mapper.deactivateGroup(GROUP_PLANET);
+		mapper.deactivateGroup(GROUP_CLOSE_UP);
 		mapper.removeStateListener(onRotate, FUNC_ROTATE);
 		mapper.removeAnalogListener(onZoom, FUNC_ZOOM);
 		mapper.removeStateListener(onBack, FUNC_BACK);

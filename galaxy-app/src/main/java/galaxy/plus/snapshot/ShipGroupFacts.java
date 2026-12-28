@@ -26,7 +26,7 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups) {
 
 	private Fact line(ShipGroupSnapshot group) {
 		return new Fact(
-				"%s: %d x %s".formatted(group.owner().value(), group.ships(), group.design()),
+				"%s: %d x %s".formatted(group.owner().value(), group.ships(), group.design().name()),
 				group.destination().map("leaves for %s"::formatted).orElse("in orbit"));
 	}
 }

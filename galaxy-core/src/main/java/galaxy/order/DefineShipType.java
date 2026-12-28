@@ -3,6 +3,7 @@ package galaxy.order;
 import galaxy.context.GameContext;
 import galaxy.Order;
 import galaxy.Race;
+import galaxy.ship.DesignRules;
 import galaxy.ship.ShipType;
 
 public final class DefineShipType implements Order {
@@ -21,6 +22,9 @@ public final class DefineShipType implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
+		new DesignRules(shipType).problem().ifPresent(problem -> {
+			throw new IllegalArgumentException(problem);
+		});
 		race.shipTypes().add(shipType);
 	}
 }

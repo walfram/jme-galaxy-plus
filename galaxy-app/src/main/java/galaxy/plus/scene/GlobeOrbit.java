@@ -4,11 +4,11 @@ import com.jme3.math.FastMath;
 import com.jme3.math.Vector3f;
 
 /**
- * Where a camera is that circles around a planet in the middle of the scene.
+ * Where a camera is that circles around a planet or a ship in the middle of the scene.
  *
  * @param turn     around the vertical axis, in radians; at 0 the camera looks along -z
  * @param tilt     0 at the height of the equator, and up to almost a quarter turn above or below it, in radians
- * @param distance from the middle of the planet
+ * @param distance from the middle of the scene
  */
 public record GlobeOrbit(float turn, float tilt, float distance) {
 	// straight above there would be no direction that is up

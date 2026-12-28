@@ -8,10 +8,10 @@ import com.jme3.renderer.Camera;
 import galaxy.plus.scene.GlobeOrbit;
 
 /**
- * The camera around a planet. It can be turned, tilted and zoomed, and starts anew at each planet. Its field of view
+ * The camera around a planet or a ship design. It can be turned, tilted and zoomed, and starts anew each time. Its field of view
  * is that of the map.
  */
-public final class PlanetCameraState extends BaseAppState {
+public final class CloseUpCameraState extends BaseAppState {
 	private static final float RADIANS_PER_PIXEL = 0.005f;
 	private static final float ZOOM_PER_STEP = 0.85f;
 

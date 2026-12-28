@@ -2,7 +2,9 @@ package galaxy.plus.snapshot;
 
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
+import galaxy.ship.Engines;
 import galaxy.ship.ShipGroupId;
+import galaxy.ship.ShipType;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
@@ -34,6 +36,6 @@ class ShipGroupFactsTest {
 	}
 
 	private ShipGroupSnapshot group(Optional<String> destination) {
-		return new ShipGroupSnapshot(new ShipGroupId("1"), new RaceId("Red"), "Drone", 2, Optional.of(new PlanetId("7")), destination);
+		return new ShipGroupSnapshot(new ShipGroupId("1"), new RaceId("Red"), new ShipType("Drone", new Engines(1.0)), 2, Optional.of(new PlanetId("7")), destination);
 	}
 }

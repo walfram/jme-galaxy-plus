@@ -15,6 +15,7 @@ import com.jme3.system.AppSettings;
 import com.jme3.system.JmeContext;
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Label;
+import com.simsilica.lemur.TextField;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
@@ -375,65 +376,151 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> menuTexts().contains("Back to map"));
 	}
 
-@Test
-void should_end_the_turn_and_keep_the_planet_open() throws Exception {
-	startGame();
-	int planets = planets().size();
-	click(640, 400);
-	waitUntil(() -> menuTexts().contains("View planet"));
-	Vector3f location = cameraLocation();
+	@Test
+	void should_end_the_turn_and_keep_the_planet_open() throws Exception {
+		startGame();
+		int planets = planets().size();
+		click(640, 400);
+		waitUntil(() -> menuTexts().contains("View planet"));
+		Vector3f location = cameraLocation();
 
-	clickOn("End turn");
-	waitUntil(() -> menuTexts().contains("Turn 1"));
-	clickOn("End turn");
-	waitUntil(() -> menuTexts().contains("Turn 2"));
-	assertEquals(planets, planets().size());
-	assertTrue(menuTexts().contains("View planet"));
-	assertTrue(isMarked());
-	assertEquals(location, cameraLocation());
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 2"));
+		assertEquals(planets, planets().size());
+		assertTrue(menuTexts().contains("View planet"));
+		assertTrue(isMarked());
+		assertEquals(location, cameraLocation());
 
-	clickOn("Close");
-	waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
-}
-
-@Test
-void should_name_the_icon_under_the_mouse() throws Exception {
-	startGame();
-	click(640, 400);
-	waitUntil(() -> menuTexts().contains("View planet"));
-	for (String name : List.of("Planet list", "Create ship design", "Ship designs", "Ship groups", "Active productions")) {
-		assertFalse(menuTexts().contains(name));
+		clickOn("Close");
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
 	}
 
-	Vector3f second = onRenderThread(() -> {
-		Label icon = labels().stream().filter(IconButton.class::isInstance).toList().get(1);
-		return icon.getWorldTranslation().add(icon.getSize().x / 2f, -icon.getSize().y / 2f, 0f);
-	});
-	click((int) second.x, (int) second.y);
-	waitUntil(() -> menuTexts().contains("Create ship design"));
-	assertTrue(menuTexts().contains("View planet"), "A click on the menu isn't one on the map");
+	@Test
+	void should_name_the_icon_under_the_mouse() throws Exception {
+		startGame();
+		click(640, 400);
+		waitUntil(() -> menuTexts().contains("View planet"));
+		for (String name : List.of("Planet list", "Create ship design", "Ship designs", "Ship groups", "Active productions")) {
+			assertFalse(menuTexts().contains(name));
+		}
 
-	move(640, 400, 0);
-	waitUntil(() -> !menuTexts().contains("Create ship design"));
-}
+		clickOnIcon(0);
+		waitUntil(() -> menuTexts().contains("Planet list"));
+		assertTrue(menuTexts().contains("View planet"), "A click on the menu isn't one on the map");
 
-@Test
-void should_not_end_turns_when_the_game_is_over() throws Exception {
-	waitForMenu();
-	GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
-	GameContext started = generated.start();
-	GameContext over = new GameContext(started.map(), started.races(), started.planets(), started.shipGroups(), started.productions(),
-			started.turn(), new Victory(new NoVictory(), true, List.of()));
-	onRenderThread(() -> {
-		app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-		return app.getStateManager().attach(new GameSessionState(over, generated.player()));
-	});
-	waitUntil(() -> menuTexts().equals(List.of("Game over in turn 0", "End turn")));
-	assertFalse(onRenderThread(() -> labels().stream().filter(label -> "End turn".equals(label.getText()))
-			.map(Button.class::cast).findFirst().orElseThrow().isEnabled()));
-}
+		move(640, 400, 0);
+		waitUntil(() -> !menuTexts().contains("Planet list"));
+	}
 
-private boolean isInScene(String name) throws Exception {
+	@Test
+	void should_not_end_turns_when_the_game_is_over() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext started = generated.start();
+		GameContext over = new GameContext(started.map(), started.races(), started.planets(), started.shipGroups(), started.productions(),
+				started.turn(), new Victory(new NoVictory(), true, List.of()));
+		onRenderThread(() -> {
+			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
+			return app.getStateManager().attach(new GameSessionState(over, generated.player()));
+		});
+		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 0", "End turn")));
+		assertFalse(onRenderThread(() -> labels().stream().filter(label -> "End turn".equals(label.getText()))
+				.map(Button.class::cast).findFirst().orElseThrow().isEnabled()));
+	}
+
+	private void clickOnIcon(int number) throws Exception {
+		Vector3f middle = onRenderThread(() -> {
+			Label icon = labels().stream().filter(IconButton.class::isInstance).toList().get(number);
+			return icon.getWorldTranslation().add(icon.getSize().x / 2f, -icon.getSize().y / 2f, 0f);
+		});
+		click((int) middle.x, (int) middle.y);
+	}
+
+	@Test
+	void should_design_a_ship() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		int before = player.shipTypes().size();
+		onRenderThread(() -> {
+			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
+			return app.getStateManager().attach(new GameSessionState(game, generated.player()));
+		});
+		waitUntil(() -> menuTexts().equals(MAP));
+		clickOnIcon(1);
+		waitUntil(() -> menuTexts().containsAll(List.of("New ship design", "Give the design a name", "With your tech levels")));
+		assertTrue(planets().isEmpty());
+		assertTrue(isInScene("nozzle") && isInScene("debug"));
+		assertFalse(isInScene("barrels"));
+		clickOn("Save design");
+		assertEquals(before, player.shipTypes().size(), "The button is disabled");
+
+		Vector3f location = cameraLocation();
+		Vector3f name = fieldMiddle(0);
+		click((int) name.x, (int) name.y);
+		type("Mice");
+		waitUntil(() -> !menuTexts().contains("Give the design a name"));
+		// the first is for the engines, the second for the guns
+		clickOnStep("+", 1);
+		waitUntil(() -> menuTexts().contains("Guns need a caliber of at least 1"));
+		clickOnStep("+", 2);
+		waitUntil(() -> isInScene("barrels"));
+		waitUntil(() -> menuTexts().containsAll(List.of("Mass", "2.00")));
+		assertEquals(location, cameraLocation(), "Typing and clicking don't move the camera");
+
+		clickOn("Save design");
+		waitUntil(() -> menuTexts().contains("Mice is saved"));
+		assertEquals(before + 1, player.shipTypes().size());
+		assertEquals(1, player.shipType("Mice").weapons().guns());
+		clickOn("Save design");
+		waitUntil(() -> menuTexts().contains("Ship type Mice is already defined"));
+
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().equals(MAP));
+		assertFalse(isInScene("nozzle"));
+		assertFalse(planets().isEmpty());
+
+		clickOnIcon(1);
+		waitUntil(() -> isInScene("barrels"));
+		clickOn("Back to map");
+		waitUntil(() -> menuTexts().contains("Turn 0"));
+	}
+
+	private void type(String text) throws Exception {
+		for (char letter : text.toCharArray()) {
+			onInput(input -> {
+				input.onKeyEvent(new KeyInputEvent(KeyInput.KEY_C, letter, true, false));
+				input.onKeyEvent(new KeyInputEvent(KeyInput.KEY_C, letter, false, false));
+			});
+		}
+	}
+
+	private Vector3f fieldMiddle(int number) throws Exception {
+		return onRenderThread(() -> {
+			List<TextField> fields = new ArrayList<>();
+			app.getGuiNode().depthFirstTraversal(spatial -> {
+				if (spatial instanceof TextField field) {
+					fields.add(field);
+				}
+			});
+			TextField field = fields.get(number);
+			return field.getWorldTranslation().add(field.getSize().x / 2f, -field.getSize().y / 2f, 0f);
+		});
+	}
+
+	private void clickOnStep(String sign, int number) throws Exception {
+		Vector3f middle = onRenderThread(() -> {
+			Label step = labels().stream().filter(label -> sign.equals(label.getText())).toList().get(number);
+			return step.getWorldTranslation().add(step.getSize().x / 2f, -step.getSize().y / 2f, 0f);
+		});
+		click((int) middle.x, (int) middle.y);
+	}
+
+	private boolean isInScene(String name) throws Exception {
 		return onRenderThread(() -> app.getRootNode().getChild(name) != null);
 	}
 

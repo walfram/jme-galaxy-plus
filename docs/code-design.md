@@ -69,7 +69,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 - **Text comes from the snapshot package.** `PlanetFacts` and `ShipGroupFacts` turn data into lines, so wording and number formats are tested without the engine.
 - **Position is a control:** `CentredControl`, `TopRightControl` and `TopBarControl` keep a panel in place, also when the window changes its size.
 - **Looks belong in the theme.** Colours, margins and backgrounds are in `galaxy.groovy`, under an `ElementId`. See [lemur-themes.md](lemur-themes.md).
-- **What doesn't work yet is visible but disabled,** such as "Settings" in the main menu.
+- **What can't be done is visible but disabled,** such as "Settings" in the main menu.
 - **Keep the screen clean.** Only the top menu is visible on the map until the player asks for something.
 
 ### Data and calculations

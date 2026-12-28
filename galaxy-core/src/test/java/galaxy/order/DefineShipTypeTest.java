@@ -2,6 +2,7 @@ package galaxy.order;
 
 import galaxy.*;
 import galaxy.context.GameContext;
+import galaxy.ship.Engines;
 import galaxy.ship.ShipType;
 import org.junit.jupiter.api.Test;
 
@@ -33,6 +34,15 @@ class DefineShipTypeTest {
 
 		assertThrows(IllegalStateException.class, () -> duplicate.applyTo(new GameContext()));
 		assertEquals(Fixtures.drone(), race.shipType("drone"));
+	}
+
+	@Test
+	void should_refuse_an_impossible_design() {
+		Race race = new Race("foo");
+		Order impossible = new DefineShipType(race, new ShipType("Nothing", new Engines()));
+
+		assertThrows(IllegalArgumentException.class, () -> impossible.applyTo(new GameContext()));
+		assertEquals(0, race.shipTypes().size());
 	}
 
 	@Test

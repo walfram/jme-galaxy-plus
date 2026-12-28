@@ -6,13 +6,12 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.asset.AssetManager;
 import com.jme3.math.Transform;
 import com.jme3.renderer.Camera;
-import com.jme3.scene.Geometry;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
 import galaxy.planet.PlanetId;
 import galaxy.plus.scene.PlanetGlobe;
 import galaxy.plus.scene.RaceColours;
-import galaxy.plus.scene.ShipHull;
+import galaxy.plus.scene.ShipModel;
 import galaxy.plus.scene.ShipOrbit;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetFacts;
@@ -24,7 +23,6 @@ import galaxy.plus.widgets.ShipGroupsWidget;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
 import jme3utilities.mesh.Icosphere;
-import shared.jme.material.LightingMaterial;
 import shared.jme.mesh.FlatShadedMesh;
 
 import java.util.List;
@@ -43,7 +41,6 @@ public final class PlanetViewState extends BaseAppState {
 	private final Node widgets = new Node("planet-widgets");
 
 	private final Mesh sphere = new FlatShadedMesh(new Icosphere(REFINEMENT, 1f));
-	private final Mesh hull = new FlatShadedMesh(new ShipHull().faces());
 
 	private Optional<PlanetWidget> planetWidget = Optional.empty();
 	private Optional<ShipGroupsWidget> shipsWidget = Optional.empty();
@@ -64,8 +61,8 @@ public final class PlanetViewState extends BaseAppState {
 		shipsNode.detachAllChildren();
 		List<Transform> places = new ShipOrbit(globe.radius()).places(ships.size());
 		for (int i = 0; i < places.size(); i++) {
-			Geometry ship = new Geometry("ship group " + ships.get(i).id().value(), hull);
-			ship.setMaterial(new LightingMaterial(assets, colours.of(Optional.of(ships.get(i).owner()))));
+			ShipGroupSnapshot group = ships.get(i);
+			ShipModel ship = new ShipModel("ship group " + group.id().value(), group.design(), colours.of(Optional.of(group.owner())), assets);
 			ship.setLocalTransform(places.get(i));
 			shipsNode.attachChild(ship);
 		}

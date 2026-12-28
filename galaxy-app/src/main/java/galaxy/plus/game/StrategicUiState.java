@@ -34,7 +34,7 @@ public final class StrategicUiState extends BaseAppState {
 	 */
 	public void show(GalaxySnapshot next) {
 		galaxy = next;
-		topMenu.ifPresent(menu -> menu.show(galaxy.turn(), galaxy.isOver()));
+		topMenu.ifPresent(menu -> menu.show(galaxy));
 		shown.map(galaxy::planet).ifPresent(this::showPlanet);
 	}
 
@@ -63,7 +63,9 @@ public final class StrategicUiState extends BaseAppState {
 
 	@Override
 	protected void initialize(Application app) {
-		TopMenuWidget menu = new TopMenuWidget(app.getAssetManager(), () -> getState(GameSessionState.class).endTurn());
+		TopMenuWidget menu = new TopMenuWidget(app.getAssetManager(),
+				() -> getState(GameSessionState.class).showShipDesign(),
+				() -> getState(GameSessionState.class).endTurn());
 		float menuHeight = menu.getPreferredSize().y;
 		menu.addControl(new TopBarControl(app.getCamera()));
 		widgets.attachChild(menu);

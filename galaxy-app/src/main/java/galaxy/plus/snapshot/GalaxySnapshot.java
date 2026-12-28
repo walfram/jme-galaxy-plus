@@ -4,6 +4,7 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
+import galaxy.ship.TechLevels;
 
 import java.util.Comparator;
 import java.util.List;
@@ -16,11 +17,12 @@ import java.util.Optional;
  * @param turn    0 before the first turn has been played
  * @param isOver  whether the game has ended, so that no more turns can be played
  * @param player  the race the player controls
+ * @param techLevels of the player, or empty if their race has left the game
  * @param races   all races in the game
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
  * @param ships   all ship groups, wherever they are
  */
-public record GalaxySnapshot(int turn, boolean isOver, RaceId player, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
+public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
 							 List<ShipGroupSnapshot> ships) {
 
 	public GalaxySnapshot {
@@ -34,11 +36,19 @@ public record GalaxySnapshot(int turn, boolean isOver, RaceId player, List<RaceI
 				game.turn().number(),
 				game.victory().isOver(),
 				player,
+				game.races().playing().stream().filter(race -> race.raceId().equals(player)).map(Race::techLevels).findFirst(),
 				game.races().playing().stream().map(Race::raceId).toList(),
 				game.map().size(),
 				game.planets().all().stream().map(PlanetSnapshot::new).toList(),
 				game.shipGroups().all().stream().map(ShipGroupSnapshot::new).toList()
 		);
+	}
+
+	/**
+	 * Whether the player can still do something in this game.
+	 */
+	public boolean takesOrders() {
+		return !isOver && techLevels.isPresent();
 	}
 
 	/**

@@ -5,6 +5,7 @@ import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
+import galaxy.ship.ShipType;
 import galaxy.state.InHyperspace;
 import galaxy.state.InOrbit;
 import galaxy.state.InTransfer;
@@ -17,11 +18,10 @@ import java.util.Optional;
 /**
  * What a player knows about a ship group at one moment. It doesn't change when the group does.
  *
- * @param design      name of the ship type
  * @param planet      the one it is at, empty between planets
  * @param destination name of the planet it goes to, empty if it stays
  */
-public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, String design, int ships,
+public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, int ships,
 								Optional<PlanetId> planet, Optional<String> destination) {
 
 	public ShipGroupSnapshot(ShipGroupState state) {
@@ -45,7 +45,7 @@ public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, String design, int
 	}
 
 	private ShipGroupSnapshot(ShipGroup group, Optional<Planet> planet, Optional<Planet> destination) {
-		this(group.shipGroupId(), group.owner().raceId(), group.type().name(), group.groupSize(),
+		this(group.shipGroupId(), group.owner().raceId(), group.type(), group.groupSize(),
 				planet.map(Planet::planetId), destination.map(Planet::name));
 	}
 
