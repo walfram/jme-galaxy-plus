@@ -1,0 +1,82 @@
+package galaxy.plus.menu;
+
+import com.jme3.app.Application;
+import com.jme3.app.SimpleApplication;
+import com.jme3.app.state.BaseAppState;
+import com.jme3.input.KeyInput;
+import com.jme3.scene.Node;
+import com.simsilica.lemur.GuiGlobals;
+import com.simsilica.lemur.input.FunctionId;
+import com.simsilica.lemur.input.InputMapper;
+import com.simsilica.lemur.input.InputState;
+import com.simsilica.lemur.input.StateFunctionListener;
+import galaxy.plus.widgets.CentredControl;
+import galaxy.plus.widgets.Window;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * The first thing the player sees: the main menu, or the options of a new game in its place.
+ */
+public final class MainMenuViewState extends BaseAppState {
+	private static final Logger logger = LoggerFactory.getLogger(MainMenuViewState.class);
+
+	private static final String GROUP_MENU = "main-menu";
+	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_MENU, "back");
+
+	private final Node menuNode = new Node("main-menu");
+	private final StateFunctionListener onBack = (function, value, tpf) -> {
+		if (value == InputState.Positive) {
+			showMenu();
+		}
+	};
+
+	@Override
+	protected void initialize(Application app) {
+		GuiGlobals.getInstance().getInputMapper().map(FUNC_BACK, KeyInput.KEY_ESCAPE);
+	}
+
+	@Override
+	protected void onEnable() {
+		((SimpleApplication) getApplication()).getGuiNode().attachChild(menuNode);
+		InputMapper mapper = GuiGlobals.getInstance().getInputMapper();
+		mapper.addStateListener(onBack, FUNC_BACK);
+		mapper.activateGroup(GROUP_MENU);
+		showMenu();
+	}
+
+	@Override
+	protected void onDisable() {
+		menuNode.removeFromParent();
+		InputMapper mapper = GuiGlobals.getInstance().getInputMapper();
+		mapper.removeStateListener(onBack, FUNC_BACK);
+		mapper.deactivateGroup(GROUP_MENU);
+	}
+
+	private void showMenu() {
+		show(new MainMenuWidget(this::showNewGame, getApplication()::stop));
+	}
+
+	private void showNewGame() {
+		show(new NewGameWidget(this::start, this::showMenu));
+	}
+
+	private void show(Window window) {
+		window.addControl(new CentredControl(getApplication().getCamera()));
+		menuNode.detachAllChildren();
+		menuNode.attachChild(window);
+	}
+
+	/**
+	 * Only goes back to the menu until there is a state that holds the game.
+	 */
+	private void start(GameOptions options) {
+		logger.info("A new game would start with {}", options);
+		showMenu();
+	}
+
+	@Override
+	protected void cleanup(Application app) {
+		menuNode.detachAllChildren();
+	}
+}

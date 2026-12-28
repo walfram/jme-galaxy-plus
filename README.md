@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, the active modules have no `main` class or user interface. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won. What is missing is an app to play it with, and a few less important rules; see [docs/problems.md](docs/problems.md) for the details and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, there is only the main menu of the game app (`./gradlew :galaxy-app:run`), which can't start a game yet. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won. What is missing is the rest of that app, and a few less important rules; see [docs/problems.md](docs/problems.md) for the details and what comes next.
 
 ## Modules
 
@@ -11,9 +11,10 @@ The project is currently a **game-rules library with tests, not a playable game*
 | `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, [battles](#how-battles-work), loading and saving state as JSON. Also small general helpers in the packages `common` (such as `Settings` and `JsonNumber`) and `random` |
 | `galaxy-battle` | The [battle simulator](#battle-simulator), a console app for trying out battles without a game, and its built-in fleets; uses `galaxy-core` |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
+| `galaxy-app` | The game app in jMonkeyEngine, so far only its main menu; uses `jme-shared` |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
 | `full-game-test` | Tests only: automatic players play whole games, which are checked after every turn |
-| `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid), and the dark and light UI themes; not used by the other modules yet |
+| `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid), and the dark and light UI themes; used by `galaxy-app` |
 
 ### How `galaxy-core` fits together
 

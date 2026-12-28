@@ -215,6 +215,12 @@ palettes.each { p ->
         }
     }
 
+    // One of several below each other
+    selector("menu.button", p.style) {
+        background = panel(p.raised, 12, 10)
+        textHAlignment = HAlignment.Left
+    }
+
     selector("checkbox", p.style) {
         background = null
         insets = new Insets3f(2, 2, 2, 2)

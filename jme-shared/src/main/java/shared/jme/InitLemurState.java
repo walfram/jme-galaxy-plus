@@ -19,8 +19,15 @@ public class InitLemurState extends BaseAppState {
 
 	@Override
 	protected void initialize(Application application) {
-		GuiGlobals.initialize(application);
+		startLemur(application);
 		theme.load();
+	}
+
+	/**
+	 * Tests without a window can replace this, because Lemur then leaves out the mouse, the keyboard and popups.
+	 */
+	protected void startLemur(Application application) {
+		GuiGlobals.initialize(application);
 	}
 
 	@Override

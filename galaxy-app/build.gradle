@@ -1,0 +1,19 @@
+plugins {
+    id 'galaxy.java-conventions'
+    id 'application'
+}
+
+dependencies {
+    implementation project(':jme-shared')
+
+    implementation libs.slf4j.api
+    implementation libs.bundles.jme.base
+    implementation libs.bundles.simsilica.ui
+    implementation libs.heart
+}
+
+application {
+    mainClass = 'galaxy.plus.GalaxyPlusApp'
+    // the engine loads native libraries, which newer JDKs warn about
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}

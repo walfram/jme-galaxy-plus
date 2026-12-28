@@ -16,7 +16,7 @@ Open design questions are listed in [problems.md](problems.md), under "Decisions
 - **Open/closed:** a new `FleetKind` or `Phase` is a new class added to one list. `Cargo` is `sealed`, so a `switch` over its kinds needs no `default`.
 - **Interface segregation:** `Phase`, `Industry`, `Population` and `Weighted` have one method each, and `Order` has two.
 - **Dependency inversion:** `StandardTurn` can be given its phases, `ClassicGeneratedPlanets` its planet distribution, and `ShipGroupBuildProduction` gets only the ship groups, not the whole game.
-- **Composition:** `CappedPopulation` wraps a population to add the planet's size as a limit. Outside `jme-shared`, no class extends another.
+- **Composition:** `CappedPopulation` wraps a population to add the planet's size as a limit. Outside `jme-shared` and `galaxy-app`, no class extends another.
 - **Static methods:** only named factories such as `MapConfig.load()` are fine.
 
 ## Specific to this project

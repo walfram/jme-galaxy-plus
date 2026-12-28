@@ -9,4 +9,6 @@ include 'galaxy-core'
 
 include 'galaxy-battle'
 
+include 'galaxy-app'
+
 include 'full-game-test'
