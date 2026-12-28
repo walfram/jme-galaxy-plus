@@ -9,7 +9,7 @@ import jme3utilities.debug.AxesVisualizer;
 import shared.jme.debug.DebugGrid;
 
 /**
- * A grid in the xz plane and arrows along the axes. A view they would be in the way of disables them.
+ * A grid in the xz plane and arrows along the axes, to see in every view where the camera is.
  */
 public final class DebugShapesState extends BaseAppState {
 	private static final float GRID_CELL = 8f;

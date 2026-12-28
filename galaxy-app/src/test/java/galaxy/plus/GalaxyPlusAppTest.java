@@ -13,18 +13,22 @@ import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.system.AppSettings;
 import com.jme3.system.JmeContext;
+import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Label;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.Victory;
 import galaxy.plus.game.GameSessionState;
 import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.menu.GameOptions;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.scene.GroundPoint;
+import galaxy.plus.widgets.IconButton;
 import galaxy.ship.Engines;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
+import galaxy.victory.NoVictory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +52,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GalaxyPlusAppTest {
 	private static final List<String> MENU = List.of("Galaxy Plus", "Continue game", "New game", "Settings", "Exit");
+	// what is visible over a new map
+	private static final List<String> MAP = List.of("Turn 0", "End turn");
 
 	private GalaxyPlusApp app;
 
@@ -107,7 +113,7 @@ class GalaxyPlusAppTest {
 
 		clickOn("Start");
 		waitUntil(() -> planets().size() == 20);
-		assertTrue(menuTexts().isEmpty(), "Nothing covers the map");
+		assertTrue(menuTexts().equals(MAP), "Nothing but the top menu covers the map");
 	}
 
 	@Test
@@ -185,7 +191,7 @@ class GalaxyPlusAppTest {
 
 		int[] empty = emptyPlace();
 		click(empty[0], empty[1]);
-		waitUntil(() -> menuTexts().isEmpty());
+		waitUntil(() -> menuTexts().equals(MAP));
 		assertFalse(isMarked());
 	}
 
@@ -195,13 +201,13 @@ class GalaxyPlusAppTest {
 		click(640, 400);
 		waitUntil(() -> menuTexts().contains("Close"));
 		clickOn("Close");
-		waitUntil(() -> menuTexts().isEmpty());
+		waitUntil(() -> menuTexts().equals(MAP));
 
 		click(640, 400);
 		waitUntil(() -> menuTexts().contains("Close"));
 		key(true);
 		key(false);
-		waitUntil(() -> menuTexts().isEmpty());
+		waitUntil(() -> menuTexts().equals(MAP));
 		assertFalse(planets().isEmpty());
 
 		key(true);
@@ -230,7 +236,7 @@ class GalaxyPlusAppTest {
 		assertTrue(menuTexts().contains("Owner"));
 
 		clickOn("Close");
-		waitUntil(() -> menuTexts().isEmpty());
+		waitUntil(() -> menuTexts().equals(MAP));
 	}
 
 	/**
@@ -270,7 +276,7 @@ class GalaxyPlusAppTest {
 		assertTrue(planets().isEmpty());
 		assertFalse(menuTexts().contains("View planet"));
 		assertTrue(isInScene("globe"));
-		assertFalse(isInScene("debug"));
+		assertTrue(isInScene("debug"));
 
 		clickOn("Back to map");
 		waitUntil(() -> menuTexts().contains("View planet"));
@@ -292,7 +298,7 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> menuTexts().contains("View planet"));
 		key(true);
 		key(false);
-		waitUntil(() -> menuTexts().isEmpty());
+		waitUntil(() -> menuTexts().equals(MAP));
 		assertFalse(planets().isEmpty());
 		key(true);
 		key(false);
@@ -369,7 +375,65 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> menuTexts().contains("Back to map"));
 	}
 
-	private boolean isInScene(String name) throws Exception {
+@Test
+void should_end_the_turn_and_keep_the_planet_open() throws Exception {
+	startGame();
+	int planets = planets().size();
+	click(640, 400);
+	waitUntil(() -> menuTexts().contains("View planet"));
+	Vector3f location = cameraLocation();
+
+	clickOn("End turn");
+	waitUntil(() -> menuTexts().contains("Turn 1"));
+	clickOn("End turn");
+	waitUntil(() -> menuTexts().contains("Turn 2"));
+	assertEquals(planets, planets().size());
+	assertTrue(menuTexts().contains("View planet"));
+	assertTrue(isMarked());
+	assertEquals(location, cameraLocation());
+
+	clickOn("Close");
+	waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+}
+
+@Test
+void should_name_the_icon_under_the_mouse() throws Exception {
+	startGame();
+	click(640, 400);
+	waitUntil(() -> menuTexts().contains("View planet"));
+	for (String name : List.of("Planet list", "Create ship design", "Ship designs", "Ship groups", "Active productions")) {
+		assertFalse(menuTexts().contains(name));
+	}
+
+	Vector3f second = onRenderThread(() -> {
+		Label icon = labels().stream().filter(IconButton.class::isInstance).toList().get(1);
+		return icon.getWorldTranslation().add(icon.getSize().x / 2f, -icon.getSize().y / 2f, 0f);
+	});
+	click((int) second.x, (int) second.y);
+	waitUntil(() -> menuTexts().contains("Create ship design"));
+	assertTrue(menuTexts().contains("View planet"), "A click on the menu isn't one on the map");
+
+	move(640, 400, 0);
+	waitUntil(() -> !menuTexts().contains("Create ship design"));
+}
+
+@Test
+void should_not_end_turns_when_the_game_is_over() throws Exception {
+	waitForMenu();
+	GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+	GameContext started = generated.start();
+	GameContext over = new GameContext(started.map(), started.races(), started.planets(), started.shipGroups(), started.productions(),
+			started.turn(), new Victory(new NoVictory(), true, List.of()));
+	onRenderThread(() -> {
+		app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
+		return app.getStateManager().attach(new GameSessionState(over, generated.player()));
+	});
+	waitUntil(() -> menuTexts().equals(List.of("Game over in turn 0", "End turn")));
+	assertFalse(onRenderThread(() -> labels().stream().filter(label -> "End turn".equals(label.getText()))
+			.map(Button.class::cast).findFirst().orElseThrow().isEnabled()));
+}
+
+private boolean isInScene(String name) throws Exception {
 		return onRenderThread(() -> app.getRootNode().getChild(name) != null);
 	}
 
@@ -503,7 +567,7 @@ class GalaxyPlusAppTest {
 	}
 
 	private List<String> menuTexts() throws Exception {
-		return onRenderThread(() -> labels().stream().map(Label::getText).toList());
+		return onRenderThread(() -> labels().stream().map(Label::getText).filter(text -> !text.isBlank()).toList());
 	}
 
 	private List<Label> labels() {

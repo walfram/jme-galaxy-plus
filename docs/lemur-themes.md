@@ -267,6 +267,8 @@ Ids for variants:
 | Id | Look |
 |---|---|
 | `window.container` | A window |
+| `bar.container` | A bar along an edge of the program's window |
+| `icon.button` | A button with an icon instead of a text |
 | `inset.container` | A sunken area inside a window |
 | `title.label`, or `title` | The title bar of a window |
 | `dim.label` | Less important text |

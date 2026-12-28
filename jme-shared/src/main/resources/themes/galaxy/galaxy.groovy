@@ -166,6 +166,11 @@ palettes.each { p ->
         background = windowPanel(p.window)
     }
 
+    // Along an edge of the program's window
+    selector("bar.container", p.style) {
+        background = panel(p.window, 8, 4)
+    }
+
     selector("inset.container", p.style) {
         background = panel(p.inset, 10, 8)
         insets = new Insets3f(4, 2, 4, 2)
@@ -219,6 +224,11 @@ palettes.each { p ->
     selector("menu.button", p.style) {
         background = panel(p.raised, 12, 10)
         textHAlignment = HAlignment.Left
+    }
+
+    // Shows an icon instead of a text
+    selector("icon.button", p.style) {
+        background = panel(p.raised, 6, 4)
     }
 
     selector("checkbox", p.style) {

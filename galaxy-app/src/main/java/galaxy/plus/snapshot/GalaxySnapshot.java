@@ -13,12 +13,14 @@ import java.util.Optional;
  * What a player sees of the galaxy at one moment. It stays the same when the game goes on. For now that is the whole
  * map, because there are no rules yet for what a player can see.
  *
+ * @param turn    0 before the first turn has been played
+ * @param isOver  whether the game has ended, so that no more turns can be played
  * @param player  the race the player controls
  * @param races   all races in the game
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
  * @param ships   all ship groups, wherever they are
  */
-public record GalaxySnapshot(RaceId player, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
+public record GalaxySnapshot(int turn, boolean isOver, RaceId player, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
 							 List<ShipGroupSnapshot> ships) {
 
 	public GalaxySnapshot {
@@ -29,6 +31,8 @@ public record GalaxySnapshot(RaceId player, List<RaceId> races, double mapSize, 
 
 	public GalaxySnapshot(GameContext game, RaceId player) {
 		this(
+				game.turn().number(),
+				game.victory().isOver(),
 				player,
 				game.races().playing().stream().map(Race::raceId).toList(),
 				game.map().size(),

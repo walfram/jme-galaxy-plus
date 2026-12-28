@@ -14,19 +14,29 @@ public final class TopRightControl extends AbstractControl {
 	private static final float MARGIN = 10f;
 
 	private final Camera camera;
+	private final float above;
 
 	/**
 	 * @param camera as large as the window
 	 */
 	public TopRightControl(Camera camera) {
+		this(camera, 0f);
+	}
+
+	/**
+	 * @param camera as large as the window
+	 * @param above  height of what is along the upper edge of the window
+	 */
+	public TopRightControl(Camera camera, float above) {
 		this.camera = camera;
+		this.above = above;
 	}
 
 	@Override
 	protected void controlUpdate(float tpf) {
 		Vector3f size = ((Panel) spatial).getPreferredSize();
 		// whole pixels, or the letters get blurry
-		spatial.setLocalTranslation(Math.round(camera.getWidth() - size.x - MARGIN), camera.getHeight() - MARGIN, 0f);
+		spatial.setLocalTranslation(Math.round(camera.getWidth() - size.x - MARGIN), camera.getHeight() - above - MARGIN, 0f);
 	}
 
 	@Override

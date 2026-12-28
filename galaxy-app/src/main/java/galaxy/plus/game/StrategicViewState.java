@@ -23,13 +23,25 @@ import java.util.Optional;
 public final class StrategicViewState extends BaseAppState {
 	private static final int REFINEMENT = 2;
 
-	private final GalaxySnapshot galaxy;
+	private final Mesh sphere = new Icosphere(REFINEMENT, 1f);
 	private final Node galaxyNode = new Node("galaxy");
 	private final Node planetsNode = new Node("planets");
 	private final Node marksNode = new Node("marks");
+	private GalaxySnapshot galaxy;
 
 	public StrategicViewState(GalaxySnapshot galaxy) {
 		this.galaxy = galaxy;
+	}
+
+	/**
+	 * Shows the galaxy as it is after a turn. The ring stays, because planets don't move.
+	 */
+	public void show(GalaxySnapshot next) {
+		galaxy = next;
+		planetsNode.detachAllChildren();
+		RaceColours colours = new RaceColours(galaxy.races());
+		galaxy.planets().forEach(planet -> planetsNode.attachChild(
+				new PlanetGeometry(planet, sphere, colours.of(planet.owner()), getApplication().getAssetManager())));
 	}
 
 	/**
@@ -58,10 +70,7 @@ public final class StrategicViewState extends BaseAppState {
 
 	@Override
 	protected void initialize(Application app) {
-		Mesh sphere = new Icosphere(REFINEMENT, 1f);
-		RaceColours colours = new RaceColours(galaxy.races());
-		galaxy.planets().forEach(planet -> planetsNode.attachChild(
-				new PlanetGeometry(planet, sphere, colours.of(planet.owner()), app.getAssetManager())));
+		show(galaxy);
 		galaxyNode.attachChild(planetsNode);
 		galaxyNode.attachChild(marksNode);
 	}
