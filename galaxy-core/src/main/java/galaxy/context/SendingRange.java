@@ -5,6 +5,9 @@ import galaxy.GalaxyMap;
 import galaxy.Planet;
 import galaxy.Race;
 
+import java.util.Comparator;
+import java.util.Locale;
+
 /**
  * Where a race can send ships: anywhere close enough to one of its own planets, no matter where the ships
  * are. Its engine level decides what is close enough. Port of OpenGS's {@code Galaxy.canSendTo}.
@@ -22,8 +25,25 @@ public final class SendingRange {
 	}
 
 	public boolean covers(Planet destination) {
-		double range = GalaxyConstants.SENDING_RANGE * race.techLevels().engines().rounded().value();
+		return planets.ownedBy(race).stream().anyMatch(planet -> distance(planet, destination) <= range());
+	}
+
+	/**
+	 * Tells a player how much too far away a planet is.
+	 */
+	public String explain(Planet destination) {
 		return planets.ownedBy(race).stream()
-				.anyMatch(planet -> map.distance(planet.coordinates(), destination.coordinates()) <= range);
+				.min(Comparator.comparingDouble(planet -> distance(planet, destination)))
+				.map(nearest -> String.format(Locale.ROOT, "Planet %s is too far away: %.2f from %s, the nearest planet of %s, whose engines reach %.2f",
+						destination.name(), distance(nearest, destination), nearest.name(), race.raceId().value(), range()))
+				.orElseGet(() -> "%s has no planets left to send ships from".formatted(race.raceId().value()));
+	}
+
+	private double range() {
+		return GalaxyConstants.SENDING_RANGE * race.techLevels().engines().rounded().value();
+	}
+
+	private double distance(Planet from, Planet to) {
+		return map.distance(from.coordinates(), to.coordinates());
 	}
 }

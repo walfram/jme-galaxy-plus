@@ -68,6 +68,13 @@ public final class ShipGroup {
 		return "ShipGroup(type=%s, size=%s)".formatted(type, groupSize);
 	}
 
+	/**
+	 * What a player reads for the group, such as "3 x Cruiser". Several groups can have the same.
+	 */
+	public String label() {
+		return "%d x %s".formatted(groupSize, type.name());
+	}
+
 	public void load(Cargo cargo) {
 		this.cargo = cargoAfterLoading(cargo);
 	}

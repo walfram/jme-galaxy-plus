@@ -6,26 +6,34 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.math.ColorRGBA;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
+import galaxy.GalaxyMap;
 import galaxy.planet.PlanetId;
+import galaxy.plus.scene.FlightModel;
 import galaxy.plus.scene.PlanetGeometry;
 import galaxy.plus.scene.PlanetPicking;
 import galaxy.plus.scene.RaceColours;
+import galaxy.plus.scene.Route;
 import galaxy.plus.scene.SelectionRing;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import jme3utilities.mesh.Icosphere;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
- * The map of the galaxy: its planets in the xz plane, and a ring around the one the player looks at.
+ * The map of the galaxy: its planets in the xz plane, the ships between them, and a ring around the planet the player
+ * looks at.
  */
 public final class StrategicViewState extends BaseAppState {
 	private static final int REFINEMENT = 2;
+	private static final ColorRGBA WITHIN_REACH = new ColorRGBA().setAsSrgb(0.30f, 0.85f, 0.45f, 1f);
 
 	private final Mesh sphere = new Icosphere(REFINEMENT, 1f);
 	private final Node galaxyNode = new Node("galaxy");
 	private final Node planetsNode = new Node("planets");
+	private final Node flightsNode = new Node("flights");
+	private final Node reachNode = new Node("reach");
 	private final Node marksNode = new Node("marks");
 	private GalaxySnapshot galaxy;
 
@@ -34,14 +42,29 @@ public final class StrategicViewState extends BaseAppState {
 	}
 
 	/**
-	 * Shows the galaxy as it is after a turn. The ring stays, because planets don't move.
+	 * Shows the galaxy as it is after orders or a turn. The ring of the planet the player looks at stays, because
+	 * planets don't move. Those of planets within reach are gone.
 	 */
 	public void show(GalaxySnapshot next) {
 		galaxy = next;
 		planetsNode.detachAllChildren();
+		flightsNode.detachAllChildren();
+		reachNode.detachAllChildren();
 		RaceColours colours = new RaceColours(galaxy.races());
 		galaxy.planets().forEach(planet -> planetsNode.attachChild(
 				new PlanetGeometry(planet, sphere, colours.of(planet.owner()), getApplication().getAssetManager())));
+		GalaxyMap map = new GalaxyMap(galaxy.mapSize());
+		galaxy.ships().forEach(group -> group.journey().ifPresent(journey -> flightsNode.attachChild(
+				new FlightModel(group, new Route(map, group.place(), journey.goal()), colours.of(Optional.of(group.owner())),
+						getApplication().getCamera(), getApplication().getAssetManager()))));
+	}
+
+	/**
+	 * Puts a ring around each planet that ships can be sent to.
+	 */
+	public void showReach(List<PlanetId> planets) {
+		reachNode.detachAllChildren();
+		planets.forEach(id -> addRing(id, WITHIN_REACH, reachNode));
 	}
 
 	/**
@@ -54,13 +77,17 @@ public final class StrategicViewState extends BaseAppState {
 
 	public void mark(PlanetId id) {
 		unmark();
+		addRing(id, ColorRGBA.White, marksNode);
+	}
+
+	private void addRing(PlanetId id, ColorRGBA colour, Node rings) {
 		planetsNode.getChildren().stream()
 				.map(PlanetGeometry.class::cast)
 				.filter(geometry -> geometry.planet().id().equals(id))
 				.forEach(geometry -> {
-					SelectionRing ring = new SelectionRing(ColorRGBA.White, getApplication().getCamera(), getApplication().getAssetManager());
+					SelectionRing ring = new SelectionRing(colour, getApplication().getCamera(), getApplication().getAssetManager());
 					ring.surround(geometry);
-					marksNode.attachChild(ring);
+					rings.attachChild(ring);
 				});
 	}
 
@@ -72,6 +99,8 @@ public final class StrategicViewState extends BaseAppState {
 	protected void initialize(Application app) {
 		show(galaxy);
 		galaxyNode.attachChild(planetsNode);
+		galaxyNode.attachChild(flightsNode);
+		galaxyNode.attachChild(reachNode);
 		galaxyNode.attachChild(marksNode);
 	}
 

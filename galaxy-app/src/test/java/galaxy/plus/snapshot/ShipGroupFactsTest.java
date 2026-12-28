@@ -1,41 +1,59 @@
 package galaxy.plus.snapshot;
 
-import galaxy.planet.PlanetId;
-import galaxy.race.RaceId;
+import galaxy.Planet;
+import galaxy.Race;
+import galaxy.context.GameContext;
+import galaxy.plus.game.GeneratedGame;
+import galaxy.plus.menu.GameOptions;
+import galaxy.ship.CargoBay;
 import galaxy.ship.Engines;
-import galaxy.ship.ShipGroupId;
+import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShipGroupFactsTest {
+	private final GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+	private final GameContext game = generated.start();
+	private final Race red = game.races().playing().getFirst();
+	private final Race green = game.races().playing().getLast();
+	private final Planet home = game.planets().ownedBy(red).getFirst();
+	private final Planet other = game.planets().ownedBy(red).getLast();
 
 	@Test
-	void should_tell_who_is_there_and_who_leaves() {
-		assertEquals(
-				List.of(new Fact("Red: 2 x Drone", "in orbit"), new Fact("Red: 2 x Drone", "leaves for Terra")),
-				new ShipGroupFacts(List.of(group(Optional.empty()), group(Optional.of("Terra")))).lines());
+	void should_let_the_player_send_only_own_ships_that_can_fly() {
+		orbiting(green, new ShipType("Drone", new Engines(1.0)));
+		orbiting(red, new ShipType("Box", new CargoBay(1.0)));
+		orbiting(red, new ShipType("Mice", new Engines(1.0)));
+
+		ShipGroupFacts facts = facts();
+
+		assertEquals(List.of("Green: 2 x Drone", "Red: 2 x Box", "Red: 2 x Mice"), facts.groups().stream().map(ShipGroupSnapshot::text).toList());
+		assertEquals(List.of("Red: 2 x Mice"), facts.sendable().stream().map(ShipGroupSnapshot::text).toList());
 	}
 
 	@Test
-	void should_say_that_there_are_none() {
-		assertEquals(List.of(new Fact("No ships here", "")), new ShipGroupFacts(List.of()).lines());
+	void should_tell_where_ships_go() {
+		ShipGroup mice = orbiting(red, new ShipType("Mice", new Engines(1.0)));
+		game.shipGroups().launch(mice, other);
+
+		String text = facts().groups().getFirst().text();
+
+		assertTrue(text.matches("Red: 2 x Mice to %s, \\d+ turns?".formatted(other.name())), text);
+		assertEquals(1, facts().sendable().size(), "They can still go somewhere else");
 	}
 
-	@Test
-	void should_count_those_that_do_not_fit() {
-		List<Fact> lines = new ShipGroupFacts(Collections.nCopies(23, group(Optional.empty()))).lines();
-		assertEquals(21, lines.size());
-		assertEquals("and 3 more", lines.getLast().name());
-		assertEquals(20, new ShipGroupFacts(Collections.nCopies(20, group(Optional.empty()))).lines().size());
+	private ShipGroupFacts facts() {
+		return new ShipGroupFacts(new GalaxySnapshot(game, generated.player()), home.planetId());
 	}
 
-	private ShipGroupSnapshot group(Optional<String> destination) {
-		return new ShipGroupSnapshot(new ShipGroupId("1"), new RaceId("Red"), new ShipType("Drone", new Engines(1.0)), 2, Optional.of(new PlanetId("7")), destination);
+	private ShipGroup orbiting(Race owner, ShipType type) {
+		ShipGroup group = new ShipGroup(owner, type, 2);
+		game.shipGroups().orbit(group, home);
+		return group;
 	}
 }

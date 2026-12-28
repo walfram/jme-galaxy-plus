@@ -232,7 +232,7 @@ public final class ShipGroups {
 	/**
 	 * A fleet is as fast as its slowest group.
 	 */
-	private double travelSpeed(ShipGroup group) {
+	public double travelSpeed(ShipGroup group) {
 		return fleetOf(group)
 				.map(name -> inFleet(group.owner(), name).mapToDouble(ShipGroup::speed).min().orElseThrow())
 				.orElseGet(group::speed);

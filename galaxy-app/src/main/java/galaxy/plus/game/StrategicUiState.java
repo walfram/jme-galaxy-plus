@@ -16,9 +16,10 @@ import galaxy.plus.widgets.TopRightControl;
 import java.util.Optional;
 
 /**
- * The widgets over the map. Only the top menu is visible until the player asks for another one.
+ * The widgets over the map. Only the top menu is visible until the player asks for another one. A click on a planet shows
+ * what is known about it, and a second click shows the planet from close up.
  */
-public final class StrategicUiState extends BaseAppState {
+public final class StrategicUiState extends BaseAppState implements MapClicks {
 	private final Node widgets = new Node("strategic-widgets");
 	private GalaxySnapshot galaxy;
 	private Optional<TopMenuWidget> topMenu = Optional.empty();
@@ -38,7 +39,27 @@ public final class StrategicUiState extends BaseAppState {
 		shown.map(galaxy::planet).ifPresent(this::showPlanet);
 	}
 
-	public void showPlanet(PlanetSnapshot planet) {
+	@Override
+	public void click(Optional<PlanetSnapshot> planet, boolean twice) {
+		planet.ifPresentOrElse(this::showPlanet, this::closePlanet);
+		if (twice) {
+			planet.map(PlanetSnapshot::id).ifPresent(getState(GameSessionState.class)::showPlanet);
+		}
+	}
+
+	/**
+	 * Closes what is open, or leaves the game.
+	 */
+	@Override
+	public void back() {
+		if (shown.isPresent()) {
+			closePlanet();
+		} else {
+			getState(GameSessionState.class).leave();
+		}
+	}
+
+	private void showPlanet(PlanetSnapshot planet) {
 		shown = Optional.of(planet.id());
 		planetInfo.ifPresent(info -> {
 			info.show(new PlanetFacts(planet));
@@ -47,14 +68,10 @@ public final class StrategicUiState extends BaseAppState {
 		getState(StrategicViewState.class).mark(planet.id());
 	}
 
-	public void closePlanet() {
+	private void closePlanet() {
 		shown = Optional.empty();
 		planetInfo.ifPresent(PlanetInfoWidget::removeFromParent);
 		getState(StrategicViewState.class).unmark();
-	}
-
-	public boolean isShowingPlanet() {
-		return shown.isPresent();
 	}
 
 	private void viewPlanet() {

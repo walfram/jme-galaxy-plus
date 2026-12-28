@@ -16,9 +16,9 @@ import com.simsilica.lemur.input.StateFunctionListener;
 import java.util.Optional;
 
 /**
- * Which keys and mouse buttons do what on the map: a click with the left button selects a planet, a double-click shows it from close up,
- * dragging moves the map, the right button turns and tilts it, and the wheel zooms. Clicks on panels don't get here,
- * because Lemur gives them to the panels first.
+ * Which keys and mouse buttons do what on the map: a click with the left button chooses a planet, dragging
+ * moves the map, the right button turns and tilts it, and the wheel zooms. Clicks on panels don't get here,
+ * because Lemur gives them to the panels first. What a click means depends on what the player is doing.
  */
 public final class InputManagementState extends BaseAppState {
 	private static final String GROUP_GALAXY = "galaxy";
@@ -28,6 +28,7 @@ public final class InputManagementState extends BaseAppState {
 	private static final FunctionId FUNC_ZOOM = new FunctionId(GROUP_GALAXY, "zoom");
 	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_GALAXY, "back");
 
+	private final MapClicks clicks;
 	private final ClickOrDrag mouse = new ClickOrDrag(this::select, (from, to) -> getState(StrategicCameraState.class).drag(from, to));
 	private final DoubleClick doubleClick = new DoubleClick();
 	private final StateFunctionListener onSelect = (function, value, tpf) -> holdLeft(value != InputState.Off);
@@ -43,6 +44,10 @@ public final class InputManagementState extends BaseAppState {
 	private boolean rotating = false;
 	private Optional<PanelsAside> panels = Optional.empty();
 	private Vector2f lastCursor = new Vector2f();
+
+	public InputManagementState(MapClicks clicks) {
+		this.clicks = clicks;
+	}
 
 	@Override
 	protected void initialize(Application app) {
@@ -107,30 +112,16 @@ public final class InputManagementState extends BaseAppState {
 	}
 
 	private void select() {
-		StrategicUiState ui = getState(StrategicUiState.class);
 		boolean twice = doubleClick.completedBy(cursor(), now());
-		getState(StrategicViewState.class).pickedPlanet().ifPresentOrElse(planet -> {
-			ui.showPlanet(planet);
-			if (twice) {
-				getState(GameSessionState.class).showPlanet(planet.id());
-			}
-		}, ui::closePlanet);
+		clicks.click(getState(StrategicViewState.class).pickedPlanet(), twice);
 	}
 
 	private float now() {
 		return getApplication().getTimer().getTimeInSeconds();
 	}
 
-	/**
-	 * Closes what is open, or leaves the game.
-	 */
 	private void back() {
-		StrategicUiState ui = getState(StrategicUiState.class);
-		if (ui.isShowingPlanet()) {
-			ui.closePlanet();
-		} else {
-			getState(GameSessionState.class).leave();
-		}
+		clicks.back();
 	}
 
 	/**

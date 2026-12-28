@@ -40,6 +40,14 @@ public record GalaxyMap(double size) {
 		);
 	}
 
+	/**
+	 * Where a place is as seen from another: a straight line there is the shorter way. The point is beyond the edge
+	 * of the map if that way leads over it.
+	 */
+	public Coordinates seenFrom(Coordinates viewer, Coordinates place) {
+		return new Coordinates(viewer.x() + shorterWay(viewer.x(), place.x()), viewer.y() + shorterWay(viewer.y(), place.y()));
+	}
+
 	private double shorterWay(double from, double to) {
 		return wrapped(to - from);
 	}

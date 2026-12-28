@@ -35,29 +35,36 @@ public final class SendShipGroup implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
-		if (!Objects.equals(shipGroup.owner(), race)) {
-			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
-		}
-
-		Optional<Planet> departure = context.shipGroups().departurePlanet(shipGroup);
-
-		if (departure.filter(origin::equals).isEmpty()) {
-			throw new IllegalStateException("Ship group %s can't start from %s".formatted(shipGroup.shipGroupId(), origin.planetId()));
-		}
-
-		if (shipGroup.speed() <= 0.0) {
-			throw new IllegalStateException("Ship group %s cannot move, its speed is zero".formatted(shipGroup.shipGroupId()));
-		}
-
-		if (!new SendingRange(race, context.planets(), context.map()).covers(destination)) {
-			throw new IllegalStateException("Planet %s is too far from the planets of %s".formatted(destination.planetId(), race.raceId()));
-		}
-
+		check(context);
 		context.shipGroups().leaveFleet(shipGroup);
 		if (destination.equals(origin)) {
 			context.shipGroups().cancelLaunch(shipGroup);
 		} else {
 			context.shipGroups().launch(shipGroup, destination);
+		}
+	}
+
+	/**
+	 * Refuses the order if it can't be carried out. Changes nothing.
+	 */
+	void check(GameContext context) {
+		if (!Objects.equals(shipGroup.owner(), race)) {
+			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.label(), race.raceId().value()));
+		}
+
+		Optional<Planet> departure = context.shipGroups().departurePlanet(shipGroup);
+
+		if (departure.filter(origin::equals).isEmpty()) {
+			throw new IllegalStateException("Ship group %s can't start from %s".formatted(shipGroup.label(), origin.name()));
+		}
+
+		if (shipGroup.speed() <= 0.0) {
+			throw new IllegalStateException("Ship group %s cannot move, its speed is zero".formatted(shipGroup.label()));
+		}
+
+		SendingRange range = new SendingRange(race, context.planets(), context.map());
+		if (!range.covers(destination)) {
+			throw new IllegalStateException(range.explain(destination));
 		}
 	}
 

@@ -1,0 +1,44 @@
+package galaxy.plus.widgets;
+
+import com.simsilica.lemur.ListBox;
+import com.simsilica.lemur.core.VersionedList;
+import com.simsilica.lemur.list.DefaultCellRenderer;
+import com.simsilica.lemur.style.ElementId;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/**
+ * Lines of which one is marked. The player clicks on another one to choose it, and scrolls when there are many.
+ */
+public final class ChoiceList<T> extends ListBox<T> {
+	private static final int MOST_LINES = 10;
+
+	// Lemur takes the commands as a generic array
+	@SuppressWarnings("unchecked")
+	public ChoiceList(Function<T, String> toText, Consumer<T> onChoose) {
+		super(new VersionedList<>(), new DefaultCellRenderer<>(new ElementId("list.item"), null, toText::apply), null);
+		addClickCommands(source -> chosen().ifPresent(onChoose));
+	}
+
+	public Optional<T> chosen() {
+		return Optional.ofNullable(getSelectedItem());
+	}
+
+	/**
+	 * @param marked where the marked one is, counted from 0
+	 */
+	public void show(List<T> choices, Optional<Integer> marked) {
+		// the same list with new content, so that it stays scrolled to where it is
+		getModel().clear();
+		getModel().addAll(choices);
+		int lines = Math.clamp(choices.size(), 1, MOST_LINES);
+		if (lines != getVisibleItems()) {
+			setVisibleItems(lines);
+		}
+		getSelectionModel().clear();
+		marked.ifPresent(getSelectionModel()::setSelection);
+	}
+}
