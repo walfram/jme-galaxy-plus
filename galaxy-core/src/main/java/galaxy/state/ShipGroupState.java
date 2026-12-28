@@ -3,7 +3,7 @@ package galaxy.state;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.ship.ShipGroup;
 
-public interface ShipGroupState {
+public sealed interface ShipGroupState permits InOrbit, Launched, InTransfer, InHyperspace, InUpgrade {
 	ShipGroup group();
 
 	/**

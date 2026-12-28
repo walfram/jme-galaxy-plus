@@ -16,7 +16,7 @@ import com.simsilica.lemur.input.StateFunctionListener;
 import java.util.Optional;
 
 /**
- * Which keys and mouse buttons do what on the map: a click with the left button selects a planet and
+ * Which keys and mouse buttons do what on the map: a click with the left button selects a planet, a double-click shows it from close up,
  * dragging moves the map, the right button turns and tilts it, and the wheel zooms. Clicks on panels don't get here,
  * because Lemur gives them to the panels first.
  */
@@ -29,6 +29,7 @@ public final class InputManagementState extends BaseAppState {
 	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_GALAXY, "back");
 
 	private final ClickOrDrag mouse = new ClickOrDrag(this::select, (from, to) -> getState(StrategicCameraState.class).drag(from, to));
+	private final DoubleClick doubleClick = new DoubleClick();
 	private final StateFunctionListener onSelect = (function, value, tpf) -> holdLeft(value != InputState.Off);
 	private final StateFunctionListener onRotate = (function, value, tpf) -> holdRight(value != InputState.Off);
 	private final AnalogFunctionListener onZoom = (function, value, tpf) -> getState(StrategicCameraState.class).zoom(value, cursor());
@@ -64,18 +65,21 @@ public final class InputManagementState extends BaseAppState {
 				getState(StrategicCameraState.class).rotate(cursor.subtract(lastCursor));
 			}
 			mouse.move(cursor);
+			doubleClick.move(cursor);
 		}
 		lastCursor = cursor;
+		movePanels();
 	}
 
 	private void holdLeft(boolean pressed) {
 		selecting = pressed;
-		movePanels();
 		if (!pressed) {
 			mouse.release(cursor());
 		} else if (!rotating) {
 			mouse.press(cursor());
 		}
+		// after the click, because then a second one may follow
+		movePanels();
 	}
 
 	private void holdRight(boolean pressed) {
@@ -87,10 +91,11 @@ public final class InputManagementState extends BaseAppState {
 	}
 
 	/**
-	 * The panels are out of the way as long as a button is down.
+	 * The panels are out of the way as long as a button is down, and while a second click may follow. Otherwise the
+	 * panel that opens at the first click could be in its way.
 	 */
 	private void movePanels() {
-		boolean aside = selecting || rotating;
+		boolean aside = selecting || rotating || doubleClick.isAwaited(cursor(), now());
 		if (aside && panels.isEmpty()) {
 			PanelsAside pushed = new PanelsAside(getApplication());
 			pushed.push();
@@ -103,7 +108,17 @@ public final class InputManagementState extends BaseAppState {
 
 	private void select() {
 		StrategicUiState ui = getState(StrategicUiState.class);
-		getState(StrategicViewState.class).pickedPlanet().ifPresentOrElse(ui::showPlanet, ui::closePlanet);
+		boolean twice = doubleClick.completedBy(cursor(), now());
+		getState(StrategicViewState.class).pickedPlanet().ifPresentOrElse(planet -> {
+			ui.showPlanet(planet);
+			if (twice) {
+				getState(GameSessionState.class).showPlanet(planet.id());
+			}
+		}, ui::closePlanet);
+	}
+
+	private float now() {
+		return getApplication().getTimer().getTimeInSeconds();
 	}
 
 	/**
@@ -151,6 +166,7 @@ public final class InputManagementState extends BaseAppState {
 		selecting = false;
 		rotating = false;
 		mouse.cancel();
+		doubleClick.forget();
 		movePanels();
 	}
 

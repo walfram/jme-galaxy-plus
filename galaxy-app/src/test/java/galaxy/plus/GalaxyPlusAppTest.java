@@ -14,8 +14,17 @@ import com.jme3.scene.Spatial;
 import com.jme3.system.AppSettings;
 import com.jme3.system.JmeContext;
 import com.simsilica.lemur.Label;
+import galaxy.Planet;
+import galaxy.Race;
+import galaxy.context.GameContext;
+import galaxy.plus.game.GameSessionState;
+import galaxy.plus.game.GeneratedGame;
+import galaxy.plus.menu.GameOptions;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.scene.GroundPoint;
+import galaxy.ship.Engines;
+import galaxy.ship.ShipGroup;
+import galaxy.ship.ShipType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -248,6 +257,120 @@ class GalaxyPlusAppTest {
 				app.getRootNode().getChild("planets") instanceof Node planets ? planets.getChild(0).getWorldTranslation() : Vector3f.ZERO));
 		click((int) seen.x + 6, (int) seen.y);
 		waitUntil(() -> menuTexts().contains("Owner"));
+	}
+
+	@Test
+	void should_show_a_planet_from_close_up_and_go_back_to_the_same_map() throws Exception {
+		startGame();
+		click(640, 400);
+		waitUntil(() -> menuTexts().contains("View planet"));
+		Vector3f location = cameraLocation();
+		clickOn("View planet");
+		waitUntil(() -> menuTexts().containsAll(List.of("Back to map", "Red", "Ship groups", "No ships here")));
+		assertTrue(planets().isEmpty());
+		assertFalse(menuTexts().contains("View planet"));
+		assertTrue(isInScene("globe"));
+		assertFalse(isInScene("debug"));
+
+		clickOn("Back to map");
+		waitUntil(() -> menuTexts().contains("View planet"));
+		assertFalse(isInScene("globe"));
+		assertTrue(isInScene("debug"));
+		assertTrue(isMarked());
+		assertEquals(location, cameraLocation());
+	}
+
+	@Test
+	void should_go_to_a_planet_with_a_double_click_and_step_back_with_escape() throws Exception {
+		startGame();
+		click(640, 400);
+		click(640, 400);
+		waitUntil(() -> menuTexts().contains("Back to map"));
+
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().contains("View planet"));
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().isEmpty());
+		assertFalse(planets().isEmpty());
+		key(true);
+		key(false);
+		waitForMenu();
+	}
+
+	@Test
+	void should_turn_and_zoom_the_planet() throws Exception {
+		startGame();
+		click(640, 400);
+		click(640, 400);
+		waitUntil(() -> menuTexts().contains("Back to map"));
+		Vector3f before = cameraLocation();
+
+		move(700, 300, 0);
+		button(MouseInput.BUTTON_LEFT, true, 700, 300);
+		move(800, 300, 0);
+		button(MouseInput.BUTTON_LEFT, false, 800, 300);
+		Vector3f turned = cameraLocation();
+		assertTrue(turned.x < before.x);
+		assertEquals(before.length(), turned.length(), 0.01f);
+
+		move(900, 300, 0);
+		assertEquals(turned, cameraLocation(), "The button is up");
+		move(900, 300, 120);
+		assertEquals(before.length() * 0.85f, cameraLocation().length(), 0.01f);
+	}
+
+	@Test
+	void should_show_the_ships_at_a_planet() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race red = game.races().playing().getFirst();
+		Planet home = game.planets().all().stream().filter(planet -> planet.owner().filter(red::equals).isPresent()).findFirst().orElseThrow();
+		Planet other = game.planets().all().stream().filter(planet -> !planet.equals(home)).findFirst().orElseThrow();
+		ShipType drone = new ShipType("Drone", new Engines(1.0));
+		ShipGroup leaving = new ShipGroup(red, drone, 3);
+		game.shipGroups().orbit(new ShipGroup(red, drone, 2), home);
+		game.shipGroups().orbit(leaving, home);
+		game.shipGroups().launch(leaving, other);
+		game.shipGroups().orbit(new ShipGroup(red, drone, 7), other);
+
+		onRenderThread(() -> {
+			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
+			return app.getStateManager().attach(new GameSessionState(game, generated.player()));
+		});
+		waitUntil(() -> !planets().isEmpty());
+		onRenderThread(() -> {
+			app.getStateManager().getState(GameSessionState.class).showPlanet(home.planetId());
+			return true;
+		});
+
+		assertTrue(menuTexts().containsAll(List.of("Red: 2 x Drone", "in orbit", "Red: 3 x Drone", "leaves for " + other.name())));
+		assertFalse(menuTexts().contains("Red: 7 x Drone"));
+		assertEquals(2, onRenderThread(() -> ((Node) app.getRootNode().getChild("ships")).getChildren().size()));
+	}
+
+	/**
+	 * The panel opens at the first click, and must not be in the way of the second one.
+	 */
+	@Test
+	void should_notice_a_double_click_where_the_panel_opens() throws Exception {
+		startGame();
+		// brings the home planet from the middle to the upper right corner
+		move(640, 400, 0);
+		button(MouseInput.BUTTON_LEFT, true, 640, 400);
+		move(1150, 700, 0);
+		button(MouseInput.BUTTON_LEFT, false, 1150, 700);
+
+		click(1150, 700);
+		assertTrue(menuTexts().contains("View planet"));
+		click(1150, 700);
+		waitUntil(() -> menuTexts().contains("Back to map"));
+	}
+
+	private boolean isInScene(String name) throws Exception {
+		return onRenderThread(() -> app.getRootNode().getChild(name) != null);
 	}
 
 	/**

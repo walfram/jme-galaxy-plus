@@ -2,6 +2,7 @@ package galaxy.plus.snapshot;
 
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
 
 import java.util.Comparator;
@@ -15,12 +16,15 @@ import java.util.Optional;
  * @param player  the race the player controls
  * @param races   all races in the game
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
+ * @param ships   all ship groups, wherever they are
  */
-public record GalaxySnapshot(RaceId player, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets) {
+public record GalaxySnapshot(RaceId player, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
+							 List<ShipGroupSnapshot> ships) {
 
 	public GalaxySnapshot {
 		races = List.copyOf(races);
 		planets = List.copyOf(planets);
+		ships = List.copyOf(ships);
 	}
 
 	public GalaxySnapshot(GameContext game, RaceId player) {
@@ -28,8 +32,24 @@ public record GalaxySnapshot(RaceId player, List<RaceId> races, double mapSize, 
 				player,
 				game.races().playing().stream().map(Race::raceId).toList(),
 				game.map().size(),
-				game.planets().all().stream().map(PlanetSnapshot::new).toList()
+				game.planets().all().stream().map(PlanetSnapshot::new).toList(),
+				game.shipGroups().all().stream().map(ShipGroupSnapshot::new).toList()
 		);
+	}
+
+	/**
+	 * @throws IllegalArgumentException if there is no such planet
+	 */
+	public PlanetSnapshot planet(PlanetId id) {
+		return planets.stream().filter(planet -> planet.id().equals(id)).findFirst()
+				.orElseThrow(() -> new IllegalArgumentException("There is no planet %s".formatted(id.value())));
+	}
+
+	/**
+	 * The ship groups at a planet, also those that leave it when the turn ends.
+	 */
+	public List<ShipGroupSnapshot> shipsAt(PlanetId id) {
+		return ships.stream().filter(group -> group.isAt(id)).toList();
 	}
 
 	/**

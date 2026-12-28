@@ -240,6 +240,13 @@ public final class ShipGroups {
 
 	// --- queries -----------------------------------------------------------
 
+	/**
+	 * Every ship group in the game, wherever it is. The list doesn't change when one leaves.
+	 */
+	public List<ShipGroupState> all() {
+		return List.copyOf(states.values());
+	}
+
 	public List<InOrbit> orbiting() {
 		return all(InOrbit.class);
 	}

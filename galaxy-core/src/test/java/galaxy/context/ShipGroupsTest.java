@@ -4,6 +4,7 @@ import galaxy.Fixtures;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.ship.ShipGroup;
+import galaxy.state.ShipGroupState;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +14,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ShipGroupsTest {
+
+	@Test
+	void should_list_all_groups_wherever_they_are() {
+		ShipGroups groups = new ShipGroups();
+		ShipGroup staying = new ShipGroup(new Race("test"), Fixtures.drone());
+		ShipGroup leaving = new ShipGroup(new Race("test"), Fixtures.drone());
+		groups.orbit(staying, Fixtures.emptyPlanet());
+		groups.orbit(leaving, Fixtures.emptyPlanet());
+		groups.launch(leaving, Fixtures.emptyPlanet());
+
+		List<ShipGroupState> all = groups.all();
+		groups.remove(staying);
+
+		assertEquals(List.of(staying, leaving), all.stream().map(ShipGroupState::group).toList());
+		assertEquals(1, groups.all().size());
+	}
 
 	@Test
 	void test_ship_group_transfer() {
