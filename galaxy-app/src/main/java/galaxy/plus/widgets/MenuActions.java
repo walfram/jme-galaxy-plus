@@ -10,6 +10,11 @@ public interface MenuActions {
 	 */
 	void switchPlanetList();
 
+	/**
+	 * Opens the list of ship groups, or closes it if it is open.
+	 */
+	void switchShipGroupList();
+
 	void createShipDesign();
 
 	void showShipDesigns();

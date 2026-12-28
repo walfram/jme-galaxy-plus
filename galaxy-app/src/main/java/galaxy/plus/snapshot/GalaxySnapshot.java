@@ -4,6 +4,7 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
+import galaxy.ship.ShipGroupId;
 import galaxy.ship.TechLevels;
 
 import java.util.Comparator;
@@ -61,6 +62,22 @@ public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<T
 
 	public List<PlanetRow> planetRows() {
 		return planets.stream().map(planet -> new PlanetRow(planet, planet.belongsTo(player))).toList();
+	}
+
+	/**
+	 * The ship groups of the player, wherever they are.
+	 */
+	public List<ShipGroupRow> shipGroupRows() {
+		return ships.stream().filter(group -> group.owner().equals(player))
+				.map(group -> new ShipGroupRow(group, group.planet().map(this::planet).map(PlanetSnapshot::name)))
+				.toList();
+	}
+
+	/**
+	 * Empty if the group is no longer in the game.
+	 */
+	public Optional<ShipGroupSnapshot> shipGroup(ShipGroupId id) {
+		return ships.stream().filter(group -> group.id().equals(id)).findFirst();
 	}
 
 	/**

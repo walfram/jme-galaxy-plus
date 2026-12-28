@@ -13,7 +13,8 @@ import galaxy.plus.snapshot.GalaxySnapshot;
 
 /**
  * The bar over the map: what the player can open on the left, the turn on the right. The name of an icon appears while
- * the mouse is over it. Icons with nothing to open yet are disabled.
+ * the mouse is over it. Design icons are disabled when the player
+ * can't give orders.
  */
 public final class TopMenuWidget extends Container {
 	private final AssetManager assets;
@@ -36,8 +37,7 @@ public final class TopMenuWidget extends Container {
 		design.addClickCommands(source -> player.createShipDesign());
 		designs = add("Book", "Ship designs");
 		designs.addClickCommands(source -> player.showShipDesigns());
-		add("SpaceShip_Flight", "Ship groups").setEnabled(false);
-		add("Resource", "Active productions").setEnabled(false);
+		add("SpaceShip_Flight", "Ship groups").addClickCommands(source -> player.switchShipGroupList());
 		icons.addChild(hint);
 
 		turn = addChild(new Label(""));

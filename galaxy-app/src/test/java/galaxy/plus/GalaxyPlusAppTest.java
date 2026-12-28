@@ -418,7 +418,7 @@ class GalaxyPlusAppTest {
 		startGame();
 		click(640, 400);
 		waitUntil(() -> menuTexts().contains("View planet"));
-		for (String name : List.of("Planet list", "Create ship design", "Ship designs", "Ship groups", "Active productions")) {
+		for (String name : List.of("Planet list", "Create ship design", "Ship designs", "Ship groups")) {
 			assertFalse(menuTexts().contains(name));
 		}
 
@@ -545,6 +545,67 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> menuTexts().contains("Population"));
 		clickOnIcon(0);
 		waitUntil(() -> !menuTexts().contains("Population"));
+	}
+
+	@Test
+	void should_find_ships_in_the_list() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		play(game, generated);
+
+		clickOnIcon(3);
+		waitUntil(() -> menuTexts().contains("No ships"));
+		clickOn("Close");
+		waitUntil(() -> menuTexts().equals(MAP));
+
+		// slow, because almost all of it is cargo bay
+		ShipGroup snail = new ShipGroup(player, new ShipType("Snail", new Engines(1.0), new CargoBay(99.0)), 1);
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 5), home);
+		game.shipGroups().orbit(snail, home);
+		game.shipGroups().launch(snail, homeOf(game.races().playing().getLast(), game));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+
+		// the lists are in the same corner, so only one is open
+		clickOnIcon(0);
+		waitUntil(() -> menuTexts().contains("Population"));
+		clickOnIcon(3);
+		waitUntil(() -> menuTexts().containsAll(List.of("Ship groups: 2", "Hauler", "On the way")));
+		assertFalse(menuTexts().contains("Population"));
+
+		clickOn("Snail");
+		waitUntil(this::isMarked);
+		assertFalse(menuTexts().contains("View planet"));
+		Vector3f before = ring();
+		assertClose(before, groundAt(640, 400));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 2"));
+		assertTrue(before.distance(ring()) > 0.1f, "The ring follows the ships");
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		assertFalse(isMarked());
+
+		// at home there are others too, but the chosen ones stay chosen
+		ShipGroup mice = new ShipGroup(player, new ShipType("Mice", new Engines(1.0)), 7);
+		game.shipGroups().orbit(mice, home);
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 3"));
+		clickOnIcon(3);
+		waitUntil(() -> menuTexts().contains("Mice"));
+		clickOn("Mice");
+		waitUntil(() -> menuTexts().contains("Planet " + home.name()));
+		assertClose(new MapPosition(home.coordinates()).vector(), groundAt(640, 400));
+		clickOn("View planet");
+		waitUntil(() -> isEnabled("Send..."));
+		assertEquals("7", fieldTexts().getFirst());
+	}
+
+	private Vector3f ring() throws Exception {
+		return onRenderThread(() -> app.getRootNode().getChild("selection").getWorldTranslation().clone());
 	}
 
 	@Test

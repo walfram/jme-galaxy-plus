@@ -8,6 +8,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.shape.Line;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
+import galaxy.ship.ShipGroupId;
 import shared.jme.material.UnshadedMaterial;
 
 /**
@@ -18,11 +19,13 @@ public final class FlightModel extends Node {
 	// about 24 pixels long in a window 800 pixels high
 	private static final float SMALLEST_PER_DISTANCE = 0.0125f;
 
+	private final ShipGroupId group;
 	private final ShipModel ship;
 	private final Camera camera;
 
 	public FlightModel(ShipGroupSnapshot group, Route route, ColorRGBA colour, Camera camera, AssetManager assets) {
 		super("flight");
+		this.group = group.id();
 		this.camera = camera;
 		this.ship = new ShipModel("travelling ship", group.design(), colour, assets);
 		ship.setLocalTranslation(new MapPosition(group.place()).vector());
@@ -35,6 +38,17 @@ public final class FlightModel extends Node {
 			line.setMaterial(new UnshadedMaterial(assets, colour));
 			attachChild(line);
 		});
+	}
+
+	public boolean isOf(ShipGroupId id) {
+		return group.equals(id);
+	}
+
+	/**
+	 * Where the ships are now.
+	 */
+	public Vector3f place() {
+		return ship.getLocalTranslation();
 	}
 
 	@Override

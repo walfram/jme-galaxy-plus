@@ -16,14 +16,15 @@ import galaxy.plus.scene.Route;
 import galaxy.plus.scene.SelectionRing;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetSnapshot;
+import galaxy.ship.ShipGroupId;
 import jme3utilities.mesh.Icosphere;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The map of the galaxy: its planets in the xz plane, the ships between them, and a ring around the planet the player
- * looks at.
+ * The map of the galaxy: its planets in the xz plane, the ships between them, and a ring around the planet or
+ * ships the player looks at.
  */
 public final class StrategicViewState extends BaseAppState {
 	private static final int REFINEMENT = 2;
@@ -80,12 +81,31 @@ public final class StrategicViewState extends BaseAppState {
 		addRing(id, ColorRGBA.White, marksNode);
 	}
 
+	/**
+	 * Puts the ring around ships on their way.
+	 */
+	public void mark(ShipGroupId ships) {
+		unmark();
+		flightsNode.getChildren().stream()
+				.map(FlightModel.class::cast)
+				.filter(flight -> flight.isOf(ships))
+				.forEach(flight -> {
+					SelectionRing ring = ring(ColorRGBA.White);
+					ring.surround(flight);
+					marksNode.attachChild(ring);
+				});
+	}
+
+	private SelectionRing ring(ColorRGBA colour) {
+		return new SelectionRing(colour, getApplication().getCamera(), getApplication().getAssetManager());
+	}
+
 	private void addRing(PlanetId id, ColorRGBA colour, Node rings) {
 		planetsNode.getChildren().stream()
 				.map(PlanetGeometry.class::cast)
 				.filter(geometry -> geometry.planet().id().equals(id))
 				.forEach(geometry -> {
-					SelectionRing ring = new SelectionRing(colour, getApplication().getCamera(), getApplication().getAssetManager());
+					SelectionRing ring = ring(colour);
 					ring.surround(geometry);
 					rings.attachChild(ring);
 				});

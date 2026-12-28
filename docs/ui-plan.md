@@ -10,7 +10,7 @@ How the code is written is in [code-design.md](code-design.md), under "UI code i
 
 - **Main menu:** continue game, new game, settings, exit. New game asks for the number of races and the planets per race. Continue and new game both lead to the strategic view.
 - **Strategic view:** the map in 3D, with the planets in the xz plane. It can be dragged, turned, tilted and zoomed. The top menu is the only widget visible by default.
-- **Top menu:** icons for planet list, create ship design, ship designs, ship groups and active productions. The turn number and End turn are at its right end.
+- **Top menu:** icons for planet list, create ship design, ship designs and ship groups. The planet list shows what planets make, so there is no icon for productions. The turn number and End turn are at its right end.
 - **Planet info:** a click on a planet shows what is known about it. A double-click or "View planet" opens the planet view.
 - **Planet view:** the planet from close up, with the ship groups there. Later the terrain shows how developed the planet is.
 - **Ship design:** a view of its own, with a low-poly ship like a cigar or submarine that changes live with the parameters in its widgets.
@@ -32,10 +32,10 @@ Done:
 - [x] **Loading and unloading ships:** in the planet view, for some or all ships of a group. Ships take as much colonists, capital or materials as there is and as fits; there is no field for a smaller amount yet. Unloading colonists at a free planet settles it.
 - [x] **Ship designs:** a view with the list of designs, the chosen one as a ship, its parts and how good it is. "Copy..." starts a new design from it, and "Remove" deletes one that has no ships and isn't being built. Renaming comes with the remaining orders.
 - [x] **Planet list:** a table over the map with the planets of the player, or all of them, and what each one makes in the next turn. A click on a line brings the planet to the middle of the map and opens its info.
+- [x] **Ship groups:** a table over the map with all groups of the player: how many ships, their cargo, where they are, where they go and when they arrive. A click on a line brings the ships to the middle of the map. At a planet it also opens the planet's info, and "View planet" then has these ships chosen.
 
 Next, in a proposed order:
 
-- [ ] **Ship groups:** the list of all groups of the player, behind its icon. The planet list shows what planets make, so the icon for active productions may not be needed.
 - [ ] **Opponents:** automatic players give orders at the end of the turn.
 - [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.
 - [ ] **End of the game:** messages for winning, losing and being out of the game.

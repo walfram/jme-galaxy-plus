@@ -113,6 +113,14 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
+	 * Goes from the map to a planet, where the given ships are chosen if they are there.
+	 */
+	public void showPlanet(PlanetId id, ShipGroupId ships) {
+		showPlanet(id);
+		planetView.mark(galaxy(), ships);
+	}
+
+	/**
 	 * Lets a planet of the player make something else, from the next turn on. An unfinished ship is taken apart, so
 	 * nothing happens if the planet makes this already.
 	 *

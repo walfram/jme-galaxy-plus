@@ -4,23 +4,28 @@ import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.BaseAppState;
 import com.jme3.scene.Node;
+import com.simsilica.lemur.Panel;
 import galaxy.planet.PlanetId;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetSnapshot;
+import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.widgets.MenuActions;
 import galaxy.plus.widgets.PlanetInfoWidget;
 import galaxy.plus.widgets.PlanetListWidget;
+import galaxy.plus.widgets.ShipGroupListWidget;
 import galaxy.plus.widgets.TopBarControl;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopMenuWidget;
 import galaxy.plus.widgets.TopRightControl;
+import galaxy.ship.ShipGroupId;
 
 import java.util.Optional;
 
 /**
  * The widgets over the map. Only the top menu is visible until the player asks for another one. A click on a planet shows
- * what is known about it, and a second click shows the planet from close up. The planet list finds planets on the map.
+ * what is known about it, and a second click shows the planet from close up. The lists of planets and ship groups find them on the
+ * map, and only one of them is open at a time.
  */
 public final class StrategicUiState extends BaseAppState implements MapClicks, MenuActions {
 	private final Node widgets = new Node("strategic-widgets");
@@ -28,24 +33,30 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	private Optional<TopMenuWidget> topMenu = Optional.empty();
 	private Optional<PlanetInfoWidget> planetInfo = Optional.empty();
 	private Optional<PlanetListWidget> planetList = Optional.empty();
+	private Optional<ShipGroupListWidget> shipGroupList = Optional.empty();
 	private Optional<PlanetId> shown = Optional.empty();
+	// chosen in the list, at the planet that is shown or on their way
+	private Optional<ShipGroupId> ships = Optional.empty();
 
 	public StrategicUiState(GalaxySnapshot galaxy) {
 		this.galaxy = galaxy;
 	}
 
 	/**
-	 * Shows the galaxy as it is after a turn. The planet the player looks at stays open.
+	 * Shows the galaxy as it is after a turn. The planet the player looks at stays open, and the ring follows
+	 * ships on their way until they arrive.
 	 */
 	public void show(GalaxySnapshot next) {
 		galaxy = next;
 		topMenu.ifPresent(menu -> menu.show(galaxy));
 		planetList.ifPresent(list -> list.show(galaxy.planetRows()));
-		shown.map(galaxy::planet).ifPresent(this::showPlanet);
+		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows()));
+		shown.map(galaxy::planet).ifPresentOrElse(this::showPlanet, this::markFlight);
 	}
 
 	@Override
 	public void click(Optional<PlanetSnapshot> planet, boolean twice) {
+		choose(Optional.empty());
 		planet.ifPresentOrElse(this::showPlanet, this::closePlanet);
 		if (twice) {
 			planet.map(PlanetSnapshot::id).ifPresent(getState(GameSessionState.class)::showPlanet);
@@ -59,8 +70,8 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	public void back() {
 		if (shown.isPresent()) {
 			closePlanet();
-		} else if (isPlanetListOpen()) {
-			closePlanetList();
+		} else if (isOpen(planetList) || isOpen(shipGroupList)) {
+			closeLists();
 		} else {
 			getState(GameSessionState.class).leave();
 		}
@@ -68,11 +79,12 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 
 	@Override
 	public void switchPlanetList() {
-		if (isPlanetListOpen()) {
-			closePlanetList();
-		} else {
-			planetList.ifPresent(widgets::attachChild);
-		}
+		switchList(planetList);
+	}
+
+	@Override
+	public void switchShipGroupList() {
+		switchList(shipGroupList);
 	}
 
 	@Override
@@ -90,18 +102,63 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		getState(GameSessionState.class).endTurn();
 	}
 
-	private boolean isPlanetListOpen() {
-		return planetList.filter(widgets::hasChild).isPresent();
+	/**
+	 * They are in the same corner, so the other one closes.
+	 */
+	private void switchList(Optional<? extends Panel> list) {
+		boolean wasOpen = isOpen(list);
+		closeLists();
+		if (!wasOpen) {
+			list.ifPresent(widgets::attachChild);
+		}
 	}
 
-	private void closePlanetList() {
-		planetList.ifPresent(PlanetListWidget::removeFromParent);
+	private boolean isOpen(Optional<? extends Panel> list) {
+		return list.filter(widgets::hasChild).isPresent();
+	}
+
+	private void closeLists() {
+		planetList.ifPresent(Panel::removeFromParent);
+		shipGroupList.ifPresent(Panel::removeFromParent);
+		if (shown.isEmpty()) {
+			// without the list, nothing would tell what the ring is around
+			closePlanet();
+		}
 	}
 
 	private void findPlanet(PlanetId id) {
+		choose(Optional.empty());
 		PlanetSnapshot planet = galaxy.planet(id);
 		getState(StrategicCameraState.class).lookAt(planet.coordinates());
 		showPlanet(planet);
+	}
+
+	/**
+	 * Shows the planet the ships are at, or the ships themselves if they are on their way.
+	 */
+	private void findShips(ShipGroupSnapshot group) {
+		group.planet().ifPresentOrElse(this::findPlanet, () -> {
+			closePlanet();
+			getState(StrategicCameraState.class).lookAt(group.place());
+		});
+		choose(Optional.of(group.id()));
+		if (shown.isEmpty()) {
+			markFlight();
+		}
+	}
+
+	private void choose(Optional<ShipGroupId> group) {
+		ships = group;
+		shipGroupList.ifPresent(list -> list.mark(ships));
+	}
+
+	/**
+	 * Puts the ring around the chosen ships if they are on their way, and removes it if they aren't.
+	 */
+	private void markFlight() {
+		StrategicViewState map = getState(StrategicViewState.class);
+		ships.flatMap(galaxy::shipGroup).filter(group -> group.planet().isEmpty()).map(ShipGroupSnapshot::id)
+				.ifPresentOrElse(map::mark, map::unmark);
 	}
 
 	private void showPlanet(PlanetSnapshot planet) {
@@ -115,6 +172,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	private void closePlanet() {
+		choose(Optional.empty());
 		shown = Optional.empty();
 		planetInfo.ifPresent(PlanetInfoWidget::removeFromParent);
 		planetList.ifPresent(list -> list.mark(shown));
@@ -122,7 +180,8 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	private void viewPlanet() {
-		shown.ifPresent(getState(GameSessionState.class)::showPlanet);
+		GameSessionState session = getState(GameSessionState.class);
+		shown.ifPresent(planet -> ships.ifPresentOrElse(group -> session.showPlanet(planet, group), () -> session.showPlanet(planet)));
 	}
 
 	@Override
@@ -137,9 +196,13 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		info.addControl(new TopRightControl(app.getCamera(), menuHeight));
 		planetInfo = Optional.of(info);
 
-		PlanetListWidget list = new PlanetListWidget(this::findPlanet, this::closePlanetList);
+		PlanetListWidget list = new PlanetListWidget(this::findPlanet, this::closeLists);
 		list.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		planetList = Optional.of(list);
+
+		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, this::closeLists);
+		groups.addControl(new TopLeftControl(app.getCamera(), menuHeight));
+		shipGroupList = Optional.of(groups);
 		show(galaxy);
 	}
 
