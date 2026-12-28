@@ -2,10 +2,12 @@ package galaxy.context;
 
 import galaxy.Fixtures;
 import galaxy.Planet;
+import galaxy.Race;
 import galaxy.planet.PlanetId;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,5 +23,13 @@ class PlanetsTest {
 		source.clear();
 
 		assertEquals(1, planets.size());
+	}
+
+	@Test
+	void should_list_free_and_owned_planets() {
+		Planet free = Fixtures.emptyPlanet();
+		Planet owned = Fixtures.developedPlanet(new Race("test"));
+
+		assertEquals(List.of(free, owned), new Planets(List.of(free, owned)).all());
 	}
 }

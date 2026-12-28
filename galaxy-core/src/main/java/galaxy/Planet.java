@@ -95,6 +95,10 @@ public final class Planet {
 		return planetId;
 	}
 
+	public String name() {
+		return name;
+	}
+
 	public boolean isNamed(String name) {
 		return this.name.equals(name);
 	}

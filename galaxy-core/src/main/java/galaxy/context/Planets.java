@@ -63,6 +63,13 @@ public final class Planets {
 		planets.values().forEach(Planet::restoreEffort);
 	}
 
+	/**
+	 * Every planet of the map, whoever owns it.
+	 */
+	public List<Planet> all() {
+		return List.copyOf(planets.values());
+	}
+
 	public List<Planet> ownedBy(Race race) {
 		return planets.values().stream()
 				.filter(planet -> planet.owner().filter(race::equals).isPresent())

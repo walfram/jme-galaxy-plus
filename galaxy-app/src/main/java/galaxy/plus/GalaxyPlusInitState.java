@@ -23,7 +23,8 @@ public final class GalaxyPlusInitState extends BaseAppState {
 	private static final ColorRGBA SPACE = new ColorRGBA().setAsSrgb(0.01f, 0.01f, 0.06f, 1f);
 	private static final Vector3f VIEWPOINT = new Vector3f(60f, 80f, 160f);
 	private static final float GRID_CELL = 8f;
-	private static final int GRID_LINES = 17;
+	// wide enough for the largest map
+	private static final int GRID_LINES = 49;
 	private static final float ARROW_LENGTH = 32f;
 
 	private final InitLemurState lemur;

@@ -1,0 +1,39 @@
+package galaxy.plus.snapshot;
+
+import galaxy.Planet;
+import galaxy.Race;
+import galaxy.planet.Coordinates;
+import galaxy.planet.PlanetId;
+import galaxy.race.RaceId;
+
+import java.util.Optional;
+
+/**
+ * What a player knows about a planet at one moment. It doesn't change when the planet does.
+ *
+ * @param owner empty for a free planet
+ */
+public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, Optional<RaceId> owner,
+							 double size, double resources, double population, double industry,
+							 double colonists, double capital, double materials) {
+
+	public PlanetSnapshot(Planet planet) {
+		this(
+				planet.planetId(),
+				planet.name(),
+				planet.coordinates(),
+				planet.owner().map(Race::raceId),
+				planet.size().value(),
+				planet.resources().value(),
+				planet.population().value(),
+				planet.industry().value(),
+				planet.colonists().quantity(),
+				planet.capital().quantity(),
+				planet.materials().quantity()
+		);
+	}
+
+	public boolean belongsTo(RaceId race) {
+		return owner.filter(race::equals).isPresent();
+	}
+}

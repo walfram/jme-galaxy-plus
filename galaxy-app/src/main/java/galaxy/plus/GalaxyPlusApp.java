@@ -34,8 +34,9 @@ public class GalaxyPlusApp extends SimpleApplication {
         // responsible for additional game options widget, loading game widget, etc.
         stateManager.attach(new MainMenuViewState());
 
+        // GameSessionState holds current game session; the menu attaches it when a game starts
+
         // to come:
         // PreloadAssetsState - if anything needs preloading, this state will handle it
-        // GameSessionState - this state will hold current game session
     }
 }

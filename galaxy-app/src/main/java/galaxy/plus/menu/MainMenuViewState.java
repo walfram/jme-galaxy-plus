@@ -10,8 +10,11 @@ import com.simsilica.lemur.input.FunctionId;
 import com.simsilica.lemur.input.InputMapper;
 import com.simsilica.lemur.input.InputState;
 import com.simsilica.lemur.input.StateFunctionListener;
+import galaxy.plus.game.GameSessionState;
+import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.widgets.CentredControl;
 import galaxy.plus.widgets.Window;
+import jme3utilities.math.noise.Generator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +27,7 @@ public final class MainMenuViewState extends BaseAppState {
 	private static final String GROUP_MENU = "main-menu";
 	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_MENU, "back");
 
+	private final Generator seeds = new Generator();
 	private final Node menuNode = new Node("main-menu");
 	private final StateFunctionListener onBack = (function, value, tpf) -> {
 		if (value == InputState.Positive) {
@@ -67,12 +71,11 @@ public final class MainMenuViewState extends BaseAppState {
 		menuNode.attachChild(window);
 	}
 
-	/**
-	 * Only goes back to the menu until there is a state that holds the game.
-	 */
 	private void start(GameOptions options) {
-		logger.info("A new game would start with {}", options);
-		showMenu();
+		GeneratedGame game = new GeneratedGame(options, seeds.nextLong());
+		logger.info("Starting {}", game);
+		getStateManager().attach(new GameSessionState(game));
+		setEnabled(false);
 	}
 
 	@Override

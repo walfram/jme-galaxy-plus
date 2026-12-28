@@ -3,6 +3,7 @@ package shared.jme;
 import com.jme3.app.Application;
 import com.jme3.app.state.BaseAppState;
 import com.simsilica.lemur.GuiGlobals;
+import shared.jme.input.PromptGuiGlobals;
 import shared.jme.theme.GalaxyTheme;
 
 public class InitLemurState extends BaseAppState {
@@ -27,7 +28,7 @@ public class InitLemurState extends BaseAppState {
 	 * Tests without a window can replace this, because Lemur then leaves out the mouse, the keyboard and popups.
 	 */
 	protected void startLemur(Application application) {
-		GuiGlobals.initialize(application);
+		GuiGlobals.setInstance(new PromptGuiGlobals(application));
 	}
 
 	@Override

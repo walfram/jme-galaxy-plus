@@ -4,6 +4,8 @@ plugins {
 }
 
 dependencies {
+    implementation project(':galaxy-core')
+    implementation project(':map-generator')
     implementation project(':jme-shared')
 
     implementation libs.slf4j.api
