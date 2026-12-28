@@ -43,7 +43,8 @@ import java.util.stream.Stream;
 public final class GameSessionState extends BaseAppState {
 	private final GameContext game;
 	private final RaceId player;
-	private final TurnRunner turns = new TurnRunner();
+	private final List<RaceId> races;
+	private final TurnRunner turns;
 	private final StrategicViewState mapView;
 	private final StrategicUiState mapUi;
 	private final List<AppState> mapStates;
@@ -61,11 +62,14 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * @param player the race of the person at the screen
+	 * @param game   one that no race has left yet
+	 * @param player the race of the person at the screen; the others are played automatically
 	 */
 	public GameSessionState(GameContext game, RaceId player) {
 		this.game = game;
 		this.player = player;
+		this.races = game.races().playing().stream().map(Race::raceId).toList();
+		this.turns = new TurnRunner(new Opponents(races, player).players());
 		GalaxySnapshot galaxy = galaxy();
 		this.mapView = new StrategicViewState(galaxy);
 		this.mapUi = new StrategicUiState(galaxy);
@@ -85,11 +89,11 @@ public final class GameSessionState extends BaseAppState {
 	 * What the player sees now.
 	 */
 	public GalaxySnapshot galaxy() {
-		return new GalaxySnapshot(game, player);
+		return new GalaxySnapshot(game, player, races);
 	}
 
 	/**
-	 * Plays a turn, and shows on the map what has become of the galaxy.
+	 * Lets the opponents give their orders, plays a turn, and shows on the map what has become of the galaxy.
 	 *
 	 * @throws IllegalStateException if the game is over
 	 */

@@ -2,6 +2,7 @@ package galaxy.fullgame;
 
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.players.Habit;
 
 /**
  * Does something in one turn only.

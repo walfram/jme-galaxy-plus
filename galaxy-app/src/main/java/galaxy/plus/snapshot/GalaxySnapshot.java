@@ -19,7 +19,7 @@ import java.util.Optional;
  * @param isOver  whether the game has ended, so that no more turns can be played
  * @param player  the race the player controls
  * @param techLevels of the player, or empty if their race has left the game
- * @param races   all races in the game
+ * @param races   all races that started the game, also those that have left it, so that each keeps its colour
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
  * @param ships   all ship groups, wherever they are
  */
@@ -32,17 +32,27 @@ public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<T
 		ships = List.copyOf(ships);
 	}
 
-	public GalaxySnapshot(GameContext game, RaceId player) {
+	/**
+	 * @param races all races that started the game
+	 */
+	public GalaxySnapshot(GameContext game, RaceId player, List<RaceId> races) {
 		this(
 				game.turn().number(),
 				game.victory().isOver(),
 				player,
 				game.races().playing().stream().filter(race -> race.raceId().equals(player)).map(Race::techLevels).findFirst(),
-				game.races().playing().stream().map(Race::raceId).toList(),
+				races,
 				game.map().size(),
 				game.planets().all().stream().map(planet -> new PlanetSnapshot(planet, game.productions().atPlanet(planet))).toList(),
 				game.shipGroups().all().stream().map(state -> new ShipGroupSnapshot(state, game)).toList()
 		);
+	}
+
+	/**
+	 * A game that no race has left yet.
+	 */
+	public GalaxySnapshot(GameContext game, RaceId player) {
+		this(game, player, game.races().playing().stream().map(Race::raceId).toList());
 	}
 
 	/**

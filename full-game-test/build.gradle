@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     testImplementation project(':galaxy-core')
+    testImplementation project(':galaxy-players')
     testImplementation project(':map-generator')
 
     testImplementation libs.jackson.databind

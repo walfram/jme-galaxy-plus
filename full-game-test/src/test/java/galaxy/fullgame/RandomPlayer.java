@@ -4,6 +4,7 @@ import galaxy.Order;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.order.QuitGame;
+import galaxy.players.Player;
 import galaxy.race.RaceId;
 
 import java.util.Map;

@@ -1,4 +1,4 @@
-package galaxy.fullgame;
+package galaxy.players;
 
 import galaxy.Planet;
 import galaxy.Production;
@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 /**
  * Decides what each planet works on: industry first, then some transports, and after that research and warships in turns.
  */
-final class Development implements Habit {
+public final class Development implements Habit {
 	private static final int PERIOD = 10;
 	private static final int RESEARCH_TURNS = 4;
 	private static final int TRANSPORTS = 4;

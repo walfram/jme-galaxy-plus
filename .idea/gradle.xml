@@ -24,6 +24,7 @@
             <option value="$PROJECT_DIR$/galaxy-app" />
             <option value="$PROJECT_DIR$/galaxy-battle" />
             <option value="$PROJECT_DIR$/galaxy-core" />
+            <option value="$PROJECT_DIR$/galaxy-players" />
             <option value="$PROJECT_DIR$/hex-grid" />
             <option value="$PROJECT_DIR$/jme-shared" />
             <option value="$PROJECT_DIR$/map-generator" />

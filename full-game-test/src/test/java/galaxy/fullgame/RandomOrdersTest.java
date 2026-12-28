@@ -2,6 +2,8 @@ package galaxy.fullgame;
 
 import galaxy.Tech;
 import galaxy.context.GameContext;
+import galaxy.players.Player;
+import galaxy.players.SimplePlayer;
 import galaxy.victory.NoVictory;
 import generator.NewGame;
 import generator.classic.ClassicGeneratedPlanets;

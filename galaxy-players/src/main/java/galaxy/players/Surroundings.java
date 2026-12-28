@@ -1,4 +1,4 @@
-package galaxy.fullgame;
+package galaxy.players;
 
 import galaxy.Planet;
 import galaxy.Race;
@@ -26,11 +26,11 @@ final class Surroundings {
 	}
 
 	Stream<Planet> free() {
-		return new WholeMap(game).planets().stream().filter(planet -> planet.owner().isEmpty());
+		return game.planets().all().stream().filter(planet -> planet.owner().isEmpty());
 	}
 
 	Stream<Planet> hostile() {
-		return new WholeMap(game).planets().stream().filter(planet -> planet.owner().filter(race::atWarWith).isPresent());
+		return game.planets().all().stream().filter(planet -> planet.owner().filter(race::atWarWith).isPresent());
 	}
 
 	Stream<Planet> own() {
@@ -58,7 +58,7 @@ final class Surroundings {
 	 * All ships of the race of this type, wherever they are.
 	 */
 	int ships(ShipType type) {
-		return new WholeMap(game).ships().stream()
+		return game.shipGroups().all().stream()
 				.filter(state -> isOwn(state, type))
 				.map(ShipGroupState::group)
 				.mapToInt(ShipGroup::groupSize)

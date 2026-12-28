@@ -2,6 +2,7 @@ package galaxy.fullgame;
 
 import galaxy.context.GameContext;
 import galaxy.phase.StandardTurn;
+import galaxy.players.Player;
 
 import java.util.List;
 import java.util.Random;

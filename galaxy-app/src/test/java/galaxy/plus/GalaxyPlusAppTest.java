@@ -414,6 +414,21 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_let_opponents_give_orders_when_the_turn_ends() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race green = game.races().playing().getLast();
+		play(game, generated);
+		assertTrue(onRenderThread(() -> green.shipTypes().all().isEmpty()));
+
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+
+		assertFalse(onRenderThread(() -> green.shipTypes().all().isEmpty()));
+	}
+
+	@Test
 	void should_name_the_icon_under_the_mouse() throws Exception {
 		startGame();
 		click(640, 400);

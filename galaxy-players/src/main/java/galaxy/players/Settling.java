@@ -1,4 +1,4 @@
-package galaxy.fullgame;
+package galaxy.players;
 
 import galaxy.Planet;
 import galaxy.Race;

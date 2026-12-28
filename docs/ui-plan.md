@@ -33,10 +33,10 @@ Done:
 - [x] **Ship designs:** a view with the list of designs, the chosen one as a ship, its parts and how good it is. "Copy..." starts a new design from it, and "Remove" deletes one that has no ships and isn't being built. Renaming comes with the remaining orders.
 - [x] **Planet list:** a table over the map with the planets of the player, or all of them, and what each one makes in the next turn. A click on a line brings the planet to the middle of the map and opens its info.
 - [x] **Ship groups:** a table over the map with all groups of the player: how many ships, their cargo, where they are, where they go and when they arrive. A click on a line brings the ships to the middle of the map. At a planet it also opens the planet's info, and "View planet" then has these ships chosen.
+- [x] **Opponents:** automatic players control all other races and give their orders when the player ends the turn. They settle, do research and attack, some earlier and some later. There are no levels of difficulty.
 
 Next, in a proposed order:
 
-- [ ] **Opponents:** automatic players give orders at the end of the turn.
 - [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.
 - [ ] **End of the game:** messages for winning, losing and being out of the game.
 - [ ] **Reports:** battles, bombings, arrivals, new colonies and races leaving.
@@ -47,7 +47,7 @@ Next, in a proposed order:
 
 ## Known gaps
 
-- **The other races do nothing,** because nobody gives orders for them.
+- **Losing is silent.** Planets are bombed and the player's race can leave the game without any message.
 - **Equal ship groups join only in turns without orders from the player,** as in OpenGS. Someone who gives an order every turn collects many small groups until there is a way to join them, with `JoinEqualShipGroups`.
 - **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed.
 - **Escape on the map ends the game without asking,** and it can't be saved.
@@ -59,7 +59,6 @@ The first version is not the model for structure or looks, but these parts don't
 
 - `session`: saving, autosave, undo and playing a turn
 - `view`: texts for ship groups, how a game ended
-- `galaxy-players`: the automatic players, moved out of the tests
 
 ## Ideas for later steps
 

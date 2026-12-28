@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation project(':galaxy-core')
+    implementation project(':galaxy-players')
     implementation project(':map-generator')
     implementation project(':jme-shared')
 
