@@ -8,6 +8,7 @@ import com.jme3.math.Transform;
 import com.jme3.renderer.Camera;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
+import galaxy.Product;
 import galaxy.planet.PlanetId;
 import galaxy.plus.scene.PlanetGlobe;
 import galaxy.plus.scene.RaceColours;
@@ -16,12 +17,14 @@ import galaxy.plus.scene.ShipOrbit;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetSnapshot;
+import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
-import galaxy.plus.widgets.PlanetWidget;
+import galaxy.plus.widgets.PlanetColumnWidget;
 import galaxy.plus.widgets.ShipGroupsWidget;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
+import galaxy.ship.ShipGroupId;
 import jme3utilities.mesh.Icosphere;
 import shared.jme.mesh.FlatShadedMesh;
 
@@ -30,7 +33,8 @@ import java.util.Optional;
 
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
- * planet they show changes.
+ * planet they show changes. The player chooses here what their planets make, and which
+ * ships leave.
  */
 public final class PlanetViewState extends BaseAppState {
 	private static final int REFINEMENT = 3;
@@ -42,13 +46,17 @@ public final class PlanetViewState extends BaseAppState {
 
 	private final Mesh sphere = new FlatShadedMesh(new Icosphere(REFINEMENT, 1f));
 
-	private Optional<PlanetWidget> planetWidget = Optional.empty();
+	private Optional<PlanetColumnWidget> planetWidget = Optional.empty();
 	private Optional<ShipGroupsWidget> shipsWidget = Optional.empty();
+	private Optional<PlanetId> shown = Optional.empty();
 
 	/**
 	 * Call it before enabling this state, or while it is enabled to show something else.
+	 *
+	 * @param choices what the player can let the planet make, or empty if it doesn't take their orders
 	 */
-	public void show(GalaxySnapshot galaxy, PlanetId id) {
+	public void show(GalaxySnapshot galaxy, PlanetId id, Optional<ProductionChoices> choices) {
+		shown = Optional.of(id);
 		PlanetSnapshot planet = galaxy.planet(id);
 		List<ShipGroupSnapshot> ships = galaxy.shipsAt(id);
 		RaceColours colours = new RaceColours(galaxy.races());
@@ -67,8 +75,25 @@ public final class PlanetViewState extends BaseAppState {
 			shipsNode.attachChild(ship);
 		}
 
-		planetWidget.ifPresent(widget -> widget.show(new PlanetFacts(planet)));
-		shipsWidget.ifPresent(widget -> widget.show(new ShipGroupFacts(ships)));
+		planetWidget.ifPresent(widget -> widget.show(new PlanetFacts(planet), choices));
+		shipsWidget.ifPresent(widget -> widget.show(new ShipGroupFacts(galaxy, id)));
+	}
+
+	@Override
+	public void update(float tpf) {
+		shipsWidget.ifPresent(ShipGroupsWidget::refresh);
+	}
+
+	private void send(ShipGroupId group, int ships) {
+		getState(GameSessionState.class).chooseTarget(group, ships);
+	}
+
+	private void stay(ShipGroupId group) {
+		getState(GameSessionState.class).stay(group).ifPresent(refusal -> shipsWidget.ifPresent(widget -> widget.tell(refusal)));
+	}
+
+	private void produce(Product product) {
+		shown.ifPresent(id -> getState(GameSessionState.class).produce(id, product));
 	}
 
 	@Override
@@ -77,9 +102,9 @@ public final class PlanetViewState extends BaseAppState {
 		planetNode.attachChild(shipsNode);
 
 		Camera camera = app.getCamera();
-		PlanetWidget planet = new PlanetWidget(() -> getState(GameSessionState.class).showMap());
+		PlanetColumnWidget planet = new PlanetColumnWidget(() -> getState(GameSessionState.class).showMap(), this::produce);
 		planet.addControl(new TopRightControl(camera));
-		ShipGroupsWidget ships = new ShipGroupsWidget();
+		ShipGroupsWidget ships = new ShipGroupsWidget(this::send, this::stay);
 		ships.addControl(new TopLeftControl(camera));
 		widgets.attachChild(planet);
 		widgets.attachChild(ships);

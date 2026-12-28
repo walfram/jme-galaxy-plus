@@ -3,6 +3,7 @@ package galaxy.production;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
+import galaxy.Product;
 import galaxy.Production;
 import galaxy.ProductionStage;
 import galaxy.Race;
@@ -21,8 +22,7 @@ public final class ResearchScienceProduction implements Production {
 
 	@Override
 	public void produce() {
-		double levels = planet.effort().value() / GalaxyConstants.TECH_COST;
-		science.research(planet.owner().orElseThrow(), levels);
+		science.research(planet.owner().orElseThrow(), expected());
 	}
 
 	@Override
@@ -47,6 +47,16 @@ public final class ResearchScienceProduction implements Production {
 	@Override
 	public ProductionStage stage() {
 		return ProductionStage.RESEARCH;
+	}
+
+	@Override
+	public double expected() {
+		return planet.effort().value() / GalaxyConstants.TECH_COST;
+	}
+
+	@Override
+	public Product product() {
+		return new Product.LevelsOf(science);
 	}
 
 	@Override

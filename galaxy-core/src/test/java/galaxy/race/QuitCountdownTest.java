@@ -25,6 +25,15 @@ class QuitCountdownTest {
 	}
 
 	@Test
+	void sign_of_life_should_start_the_count_again_but_not_cancel_a_request() {
+		QuitCountdown almostOver = new QuitCountdown(0, false);
+		QuitCountdown requested = new QuitCountdown().afterRequest().afterTurn();
+
+		assertEquals(new QuitCountdown().afterOrder(), almostOver.afterSignOfLife());
+		assertEquals(requested, requested.afterSignOfLife());
+	}
+
+	@Test
 	void another_order_should_cancel_the_request() {
 		QuitCountdown cancelled = new QuitCountdown().afterRequest().afterTurn().afterOrder();
 

@@ -37,6 +37,13 @@ public record QuitCountdown(int turnsLeft, boolean quitting) {
 		return new QuitCountdown(GalaxyConstants.TURNS_WITHOUT_ORDERS, false);
 	}
 
+	/**
+	 * The player is there, but has given no order: the count starts again, unless the player asked to quit.
+	 */
+	public QuitCountdown afterSignOfLife() {
+		return quitting ? this : afterOrder();
+	}
+
 	public QuitCountdown afterRequest() {
 		return new QuitCountdown(GalaxyConstants.TURNS_BEFORE_QUITTING, true);
 	}

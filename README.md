@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, there is only the start of the game app (`./gradlew :galaxy-app:run`), which shows the map of a new game and its planets in 3D, designs ships, and plays turns without other orders. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won. What is missing is the rest of that app, and a few less important rules; see [docs/problems.md](docs/problems.md) for the details and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, there is only the start of the game app (`./gradlew :galaxy-app:run`), which shows the map of a new game and its planets in 3D, designs ships, chooses what planets produce, sends ships, and plays turns without other orders. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won. What is missing is the rest of that app, and a few less important rules; see [docs/problems.md](docs/problems.md) for the details and what comes next.
 
 ## Modules
 

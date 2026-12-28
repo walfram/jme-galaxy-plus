@@ -28,6 +28,14 @@ public interface Production {
 
 	ProductionStage stage();
 
+	Product product();
+
+	/**
+	 * How much of the product {@link #produce} would make now: units of goods, levels of a tech or science, or
+	 * mass of ships, with that of an unfinished one. Changes nothing.
+	 */
+	double expected();
+
 	/**
 	 * Writes the kind of production and its progress. The planet is written by
 	 * {@link galaxy.context.Productions}.

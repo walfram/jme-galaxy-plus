@@ -145,6 +145,13 @@ public final class Race {
 	}
 
 	/**
+	 * The race's player is there, even without giving an order. A request to quit still holds.
+	 */
+	public void noteSignOfLife() {
+		quitCountdown = quitCountdown.afterSignOfLife();
+	}
+
+	/**
 	 * The race will leave the game in a few turns, unless its player gives another order.
 	 */
 	public void askToQuit() {

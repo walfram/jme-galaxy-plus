@@ -332,9 +332,11 @@ palettes.each { p ->
             insets = new Insets3f(1, 4, 1, 4)
             color = p.normalText
             highlightColor = p.activeText
-            focusColor = p.activeText
+            // the selector shows which one was clicked
+            focusColor = p.normalText
             shadowColor = null
-            background = null
+            // can't be seen, but without it only the letters would react to the mouse
+            background = new QuadBackgroundComponent(color(0, 0, 0, 0))
             textVAlignment = VAlignment.Center
         }
     }

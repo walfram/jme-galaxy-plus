@@ -229,16 +229,22 @@ public final class Planet {
 	 * @param effortAllowance effort added to the planet's own
 	 */
 	public double manufacture(double effortPerUnit, double effortAllowance) {
+		double made = manufacturable(effortPerUnit, effortAllowance);
+		withdrawMaterials(Math.min(made, materials.quantity()));
+		return made;
+	}
+
+	/**
+	 * How much {@link #manufacture(double, double)} would make now. Changes nothing.
+	 */
+	public double manufacturable(double effortPerUnit, double effortAllowance) {
 		double stored = materials.quantity();
 		double effort = effort().value() + effortAllowance;
 		double extra = effort - stored * effortPerUnit;
 
-		if (extra < 0.0) {
-			return withdrawMaterials(effort / effortPerUnit).quantity();
-		}
-
-		withdrawMaterials(stored);
-		return stored + extra * resources.value() / (effortPerUnit * resources.value() + 1.0);
+		return extra < 0.0
+				? effort / effortPerUnit
+				: stored + extra * resources.value() / (effortPerUnit * resources.value() + 1.0);
 	}
 
 	/**

@@ -3,6 +3,7 @@ package galaxy.production;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
+import galaxy.Product;
 import galaxy.Production;
 import galaxy.ProductionStage;
 import galaxy.cargo.Capital;
@@ -34,6 +35,16 @@ public final class CapitalProduction implements Production {
 	@Override
 	public ProductionStage stage() {
 		return ProductionStage.GOODS;
+	}
+
+	@Override
+	public double expected() {
+		return planet.manufacturable(GalaxyConstants.CAPITAL_COST, 0.0);
+	}
+
+	@Override
+	public Product product() {
+		return new Product.CapitalGoods();
 	}
 
 	@Override

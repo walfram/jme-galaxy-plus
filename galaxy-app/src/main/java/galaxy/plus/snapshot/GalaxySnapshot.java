@@ -39,8 +39,8 @@ public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<T
 				game.races().playing().stream().filter(race -> race.raceId().equals(player)).map(Race::techLevels).findFirst(),
 				game.races().playing().stream().map(Race::raceId).toList(),
 				game.map().size(),
-				game.planets().all().stream().map(PlanetSnapshot::new).toList(),
-				game.shipGroups().all().stream().map(ShipGroupSnapshot::new).toList()
+				game.planets().all().stream().map(planet -> new PlanetSnapshot(planet, game.productions().atPlanet(planet))).toList(),
+				game.shipGroups().all().stream().map(state -> new ShipGroupSnapshot(state, game)).toList()
 		);
 	}
 

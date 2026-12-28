@@ -27,7 +27,8 @@ public record PlanetFacts(PlanetSnapshot planet) {
 				number("Industry", planet.industry()),
 				number("Colonists", planet.colonists()),
 				number("Capital", planet.capital()),
-				number("Materials", planet.materials())
+				number("Materials", planet.materials()),
+				new Fact("Produces", planet.output().map(PlanetOutput::name).orElse("nothing"))
 		);
 	}
 

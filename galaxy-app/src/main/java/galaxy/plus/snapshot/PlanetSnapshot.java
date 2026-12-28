@@ -1,6 +1,7 @@
 package galaxy.plus.snapshot;
 
 import galaxy.Planet;
+import galaxy.Production;
 import galaxy.Race;
 import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
@@ -11,13 +12,14 @@ import java.util.Optional;
 /**
  * What a player knows about a planet at one moment. It doesn't change when the planet does.
  *
- * @param owner empty for a free planet
+ * @param owner  empty for a free planet
+ * @param output what it makes, if anything
  */
 public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, Optional<RaceId> owner,
 							 double size, double resources, double population, double industry,
-							 double colonists, double capital, double materials) {
+							 double colonists, double capital, double materials, Optional<PlanetOutput> output) {
 
-	public PlanetSnapshot(Planet planet) {
+	public PlanetSnapshot(Planet planet, Optional<Production> production) {
 		this(
 				planet.planetId(),
 				planet.name(),
@@ -29,7 +31,8 @@ public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, 
 				planet.industry().value(),
 				planet.colonists().quantity(),
 				planet.capital().quantity(),
-				planet.materials().quantity()
+				planet.materials().quantity(),
+				production.map(PlanetOutput::new)
 		);
 	}
 

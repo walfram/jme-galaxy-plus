@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import common.JsonChildren;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,13 @@ public final class Sciences {
 	 */
 	public boolean contains(Science science) {
 		return science.equals(sciences.get(science.name()));
+	}
+
+	/**
+	 * Sorted by name.
+	 */
+	public List<Science> all() {
+		return sciences.values().stream().sorted(Comparator.comparing(Science::name)).toList();
 	}
 
 	public int size() {

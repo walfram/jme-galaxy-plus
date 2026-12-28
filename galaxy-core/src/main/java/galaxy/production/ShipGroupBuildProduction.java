@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import common.JsonNumber;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
+import galaxy.Product;
 import galaxy.Production;
 import galaxy.ProductionStage;
 import galaxy.Race;
@@ -81,6 +82,16 @@ public final class ShipGroupBuildProduction implements Production {
 	@Override
 	public ProductionStage stage() {
 		return ProductionStage.GOODS;
+	}
+
+	@Override
+	public double expected() {
+		return planet.manufacturable(GalaxyConstants.SHIP_COST, GalaxyConstants.SHIP_EFFORT_ALLOWANCE) + massFromPrevTurn;
+	}
+
+	@Override
+	public Product product() {
+		return new Product.ShipsOf(shipType);
 	}
 
 	@Override

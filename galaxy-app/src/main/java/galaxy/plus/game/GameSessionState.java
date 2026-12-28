@@ -4,22 +4,35 @@ import com.jme3.app.Application;
 import com.jme3.app.state.AppState;
 import com.jme3.app.state.AppStateManager;
 import com.jme3.app.state.BaseAppState;
+import galaxy.Order;
+import galaxy.Planet;
+import galaxy.Product;
+import galaxy.Production;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.order.DefineShipType;
+import galaxy.order.SendShipGroup;
+import galaxy.order.SendShips;
+import galaxy.order.StartProduction;
 import galaxy.planet.PlanetId;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.snapshot.GalaxySnapshot;
+import galaxy.plus.snapshot.Mission;
+import galaxy.plus.snapshot.ProductionChoices;
+import galaxy.production.PlanetFactory;
 import galaxy.race.RaceId;
+import galaxy.ship.ShipGroup;
+import galaxy.ship.ShipGroupId;
 import galaxy.ship.ShipType;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
  * Holds the game that is being played. It is attached only while there is one, and brings the states that show it:
- * those of the map, of a single planet, and of ship design. Only one of these views is enabled at a time.
+ * those of the map, of choosing a target for ships there, of a single planet, and of ship design. Only one of these views is enabled at a time.
  */
 public final class GameSessionState extends BaseAppState {
 	private final GameContext game;
@@ -30,6 +43,8 @@ public final class GameSessionState extends BaseAppState {
 	private final List<AppState> mapStates;
 	private final PlanetViewState planetView = new PlanetViewState();
 	private final ShipDesignState shipDesign = new ShipDesignState();
+	private final TargetState target = new TargetState();
+	private final List<AppState> targetStates;
 	private final List<AppState> planetStates;
 	private final List<AppState> designStates;
 
@@ -47,7 +62,9 @@ public final class GameSessionState extends BaseAppState {
 		this.mapView = new StrategicViewState(galaxy);
 		this.mapUi = new StrategicUiState(galaxy);
 		// they are updated in this order, so the camera has moved before anything is drawn
-		this.mapStates = List.of(new InputManagementState(), new StrategicCameraState(galaxy), mapView, mapUi);
+		StrategicCameraState mapCamera = new StrategicCameraState(galaxy);
+		this.mapStates = List.of(new InputManagementState(mapUi), mapCamera, mapView, mapUi);
+		this.targetStates = List.of(new InputManagementState(target), mapCamera, mapView, target);
 		CloseUpInputState closeUpInput = new CloseUpInputState();
 		CloseUpCameraState closeUpCamera = new CloseUpCameraState();
 		this.planetStates = List.of(closeUpInput, closeUpCamera, planetView);
@@ -69,6 +86,10 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public void endTurn() {
 		turns.play(game);
+		refreshMap();
+	}
+
+	private void refreshMap() {
 		GalaxySnapshot galaxy = galaxy();
 		mapView.show(galaxy);
 		mapUi.show(galaxy);
@@ -78,8 +99,33 @@ public final class GameSessionState extends BaseAppState {
 	 * Goes from the map to a planet, as it is now.
 	 */
 	public void showPlanet(PlanetId id) {
-		planetView.show(galaxy(), id);
+		planetView.show(galaxy(), id, choices(id));
 		enable(planetStates);
+	}
+
+	/**
+	 * Lets a planet of the player make something else, from the next turn on. An unfinished ship is taken apart, so
+	 * nothing happens if the planet makes this already.
+	 *
+	 * @throws IllegalStateException if the player can't give orders to this planet
+	 */
+	public void produce(PlanetId id, Product product) {
+		Planet planet = game.planets().findById(id);
+		if (game.productions().atPlanet(planet).map(Production::product).filter(product::equals).isPresent()) {
+			return;
+		}
+		game.give(new StartProduction(race(), planet, new PlanetFactory(planet, game.shipGroups()).productionOf(product)));
+		planetView.show(galaxy(), id, choices(id));
+	}
+
+	/**
+	 * Empty if the player can't give orders to this planet.
+	 */
+	private Optional<ProductionChoices> choices(PlanetId id) {
+		GalaxySnapshot galaxy = galaxy();
+		return galaxy.takesOrders() && galaxy.planet(id).belongsTo(player)
+				? Optional.of(new ProductionChoices(game, game.planets().findById(id)))
+				: Optional.empty();
 	}
 
 	/**
@@ -99,8 +145,64 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> define(ShipType design) {
+		return give(() -> new DefineShipType(race(), design));
+	}
+
+	/**
+	 * Goes from a planet to the map, where the player chooses the destination of some ships.
+	 */
+	public void chooseTarget(ShipGroupId id, int ships) {
+		ShipGroup group = group(id);
+		Mission mission = new Mission(game, group, ships, origin(group));
+		mapView.show(galaxy());
+		mapView.showReach(mission.reachable());
+		target.show(mission);
+		enable(targetStates);
+	}
+
+	/**
+	 * Sends ships of a group to a planet when the turn ends, and shows the map if the game allows it. The others of the
+	 * group stay where they are.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> send(ShipGroupId id, int ships, PlanetId destination) {
+		Optional<String> refusal = give(() -> new SendShips(race(), group(id), ships, new ShipGroupId(), origin(group(id)), game.planets().findById(destination)));
+		if (refusal.isEmpty()) {
+			showMap();
+		}
+		return refusal;
+	}
+
+	/**
+	 * Lets ships that were to leave a planet stay there.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> stay(ShipGroupId id) {
+		Planet planet = origin(group(id));
+		Optional<String> refusal = give(() -> new SendShipGroup(race(), group(id), planet, planet));
+		if (refusal.isEmpty()) {
+			planetView.show(galaxy(), planet.planetId(), choices(planet.planetId()));
+		}
+		return refusal;
+	}
+
+	private ShipGroup group(ShipGroupId id) {
+		return game.shipGroups().findById(id).orElseThrow(() -> new IllegalStateException("These ships are no longer in the game"));
+	}
+
+	private Planet origin(ShipGroup group) {
+		return game.shipGroups().departurePlanet(group)
+				.orElseThrow(() -> new IllegalStateException("%s can't be sent now".formatted(group.label())));
+	}
+
+	/**
+	 * @return why the game refused the order, or empty if it didn't
+	 */
+	private Optional<String> give(Supplier<Order> order) {
 		try {
-			game.give(new DefineShipType(race(), design));
+			game.give(order.get());
 			return Optional.empty();
 		} catch (IllegalArgumentException | IllegalStateException refusal) {
 			return Optional.of(refusal.getMessage());
@@ -113,9 +215,10 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * Goes back to the map, which looks as the player left it.
+	 * Goes back to the map, which looks as the player left it, apart from the orders given meanwhile.
 	 */
 	public void showMap() {
+		refreshMap();
 		enable(mapStates);
 	}
 
@@ -125,10 +228,10 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * Those of all views. The planet and ship design share some.
+	 * Those of all views, which share some.
 	 */
 	private List<AppState> states() {
-		return Stream.of(mapStates, planetStates, designStates).flatMap(List::stream).distinct().toList();
+		return Stream.of(mapStates, targetStates, planetStates, designStates).flatMap(List::stream).distinct().toList();
 	}
 
 	/**

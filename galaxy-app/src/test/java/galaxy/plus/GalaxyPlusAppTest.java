@@ -17,7 +17,10 @@ import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.TextField;
 import galaxy.Planet;
+import galaxy.Product;
+import galaxy.Production;
 import galaxy.Race;
+import galaxy.Tech;
 import galaxy.context.GameContext;
 import galaxy.context.Victory;
 import galaxy.plus.game.GameSessionState;
@@ -26,9 +29,11 @@ import galaxy.plus.menu.GameOptions;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.scene.GroundPoint;
 import galaxy.plus.widgets.IconButton;
+import galaxy.ship.CargoBay;
 import galaxy.ship.Engines;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
+import galaxy.state.Launched;
 import galaxy.victory.NoVictory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +42,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Field;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
@@ -45,6 +51,7 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -353,7 +360,8 @@ class GalaxyPlusAppTest {
 			return true;
 		});
 
-		assertTrue(menuTexts().containsAll(List.of("Red: 2 x Drone", "in orbit", "Red: 3 x Drone", "leaves for " + other.name())));
+		assertTrue(menuTexts().containsAll(List.of("Red: 2 x Drone", "Send...")));
+		assertTrue(textStartingWith("Red: 3 x Drone").startsWith("Red: 3 x Drone to " + other.name()));
 		assertFalse(menuTexts().contains("Red: 7 x Drone"));
 		assertEquals(2, onRenderThread(() -> ((Node) app.getRootNode().getChild("ships")).getChildren().size()));
 	}
@@ -488,6 +496,200 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> isInScene("barrels"));
 		clickOn("Back to map");
 		waitUntil(() -> menuTexts().contains("Turn 0"));
+	}
+
+	@Test
+	void should_choose_what_a_planet_makes() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		player.shipTypes().add(new ShipType("Mice", new Engines(1.0)));
+		Planet home = homeOf(player, game);
+		play(game, generated);
+		click(640, 400);
+		waitUntil(() -> menuTexts().containsAll(List.of("Produces", "Capital")));
+		clickOn("View planet");
+		waitUntil(() -> menuTexts().contains("Production next turn"));
+		Vector3f location = cameraLocation();
+
+		Vector3f row = middleOf(textStartingWith("Research engines: +"));
+		move((int) row.x, (int) row.y, 120);
+		assertEquals(location, cameraLocation(), "The wheel belongs to the list");
+		clickOn(textStartingWith("Research engines: +"));
+		waitUntil(() -> menuTexts().contains("Research engines"));
+		assertEquals(new Product.TechLevelsOf(Tech.ENGINES), product(home, game));
+		clickOn(textStartingWith("Mice: "));
+		waitUntil(() -> menuTexts().contains("Mice"));
+		assertEquals(new Product.ShipsOf(player.shipType("Mice")), product(home, game));
+		assertEquals(location, cameraLocation(), "Choosing doesn't move the camera");
+
+		Production chosen = onRenderThread(() -> game.productions().atPlanet(home).orElseThrow());
+		clickOn(textStartingWith("Mice: "));
+		assertSame(chosen, onRenderThread(() -> game.productions().atPlanet(home).orElseThrow()), "The unfinished ship stays");
+
+		clickOn("Back to map");
+		waitUntil(() -> menuTexts().containsAll(List.of("View planet", "Mice")));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		clickOn("View planet");
+		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.matches("Red: \\d+ x Mice")));
+	}
+
+	@Test
+	void should_not_decide_for_planets_of_others() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Planet mine = homeOf(game.races().playing().getFirst(), game);
+		Planet other = homeOf(game.races().playing().getLast(), game);
+		play(game, generated);
+
+		showPlanet(mine);
+		assertTrue(menuTexts().contains("Production next turn"));
+		showPlanet(other);
+		assertFalse(menuTexts().contains("Production next turn"));
+		assertTrue(menuTexts().contains("Produces"));
+		showPlanet(mine);
+		assertTrue(menuTexts().contains("Production next turn"));
+	}
+
+	@Test
+	void should_send_some_ships_and_change_the_mind() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		Planet near = game.planets().ownedBy(player).stream().filter(planet -> !planet.equals(home)).findFirst().orElseThrow();
+		Planet far = homeOf(game.races().playing().getLast(), game);
+		game.shipGroups().orbit(new ShipGroup(player, new ShipType("Mice", new Engines(1.0)), 5), home);
+		play(game, generated);
+
+		showPlanet(home);
+		waitUntil(() -> isEnabled("Send..."));
+		assertFalse(isEnabled("Let them stay"));
+		clickOnStep("-", 0);
+		clickOnStep("-", 0);
+		clickOn("Send...");
+		waitUntil(() -> menuTexts().containsAll(List.of("Send 3 x Mice", "Cancel")));
+		assertFalse(menuTexts().contains("End turn"));
+		assertTrue(onRenderThread(() -> !((Node) app.getRootNode().getChild("reach")).getChildren().isEmpty()));
+
+		clickOnPlanet(far);
+		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.startsWith("Planet %s is too far away".formatted(far.name()))));
+		assertEquals(0, onRenderThread(() -> game.shipGroups().launched().size()));
+
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().contains("Red: 5 x Mice"));
+		clickOnStep("-", 0);
+		clickOnStep("-", 0);
+		clickOn("Send...");
+		waitUntil(() -> menuTexts().contains("Send 3 x Mice"));
+		clickOnPlanet(near);
+		waitUntil(() -> menuTexts().contains("End turn"));
+		assertEquals(List.of(near), onRenderThread(() -> game.shipGroups().launched().stream().map(Launched::destination).toList()));
+		assertTrue(isInScene("route"));
+		assertFalse(isInScene("travelling ship"), "They are still at the planet");
+		assertTrue(onRenderThread(() -> ((Node) app.getRootNode().getChild("reach")).getChildren().isEmpty()));
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Red: 2 x Mice"));
+		clickOn(textStartingWith("Red: 3 x Mice to " + near.name()));
+		waitUntil(() -> isEnabled("Let them stay"));
+		clickOn("Let them stay");
+		waitUntil(() -> menuTexts().contains("Red: 3 x Mice"));
+		assertEquals(0, onRenderThread(() -> game.shipGroups().launched().size()));
+		clickOn("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+		assertFalse(isInScene("route"));
+	}
+
+	@Test
+	void should_show_ships_between_planets() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		// slow, because almost all of it is cargo bay
+		ShipGroup slow = new ShipGroup(player, new ShipType("Snail", new Engines(1.0), new CargoBay(99.0)), 1);
+		game.shipGroups().orbit(slow, home);
+		game.shipGroups().launch(slow, homeOf(game.races().playing().getLast(), game));
+		play(game, generated);
+		assertFalse(isInScene("travelling ship"));
+
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		assertTrue(isInScene("travelling ship") && isInScene("route"));
+	}
+
+	@Test
+	void should_choose_a_line_with_a_click_beside_its_text() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Planet home = homeOf(game.races().playing().getFirst(), game);
+		play(game, generated);
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Production next turn"));
+
+		String line = textStartingWith("Materials: +");
+		Vector3f end = onRenderThread(() -> {
+			Label label = labels().stream().filter(shown -> line.equals(shown.getText())).findFirst().orElseThrow();
+			return label.getWorldTranslation().add(label.getSize().x - 5f, -label.getSize().y / 2f, 0f);
+		});
+		click((int) end.x, (int) end.y);
+		waitUntil(() -> product(home, game).equals(new Product.RawMaterials()));
+	}
+
+	private boolean isEnabled(String button) throws Exception {
+		return onRenderThread(() -> labels().stream().filter(label -> button.equals(label.getText()))
+				.map(Button.class::cast).anyMatch(Button::isEnabled));
+	}
+
+	/**
+	 * Zooms out until the planet is in the window, but not under the panel in the corner.
+	 */
+	private void clickOnPlanet(Planet planet) throws Exception {
+		String name = "planet " + planet.planetId().value();
+		for (int i = 0; i < 30; i++) {
+			Vector3f seen = onRenderThread(() -> app.getCamera().getScreenCoordinates(app.getRootNode().getChild(name).getWorldTranslation()));
+			if (seen.x > 320f && seen.x < 1270f && seen.y > 10f && seen.y < 790f) {
+				click((int) seen.x, (int) seen.y);
+				return;
+			}
+			move(640, 400, -120);
+		}
+		throw new IllegalStateException("The planet can't be seen");
+	}
+
+	private Product product(Planet planet, GameContext game) throws Exception {
+		return onRenderThread(() -> game.productions().atPlanet(planet).orElseThrow().product());
+	}
+
+	private Planet homeOf(Race race, GameContext game) {
+		return game.planets().ownedBy(race).stream().max(Comparator.comparingDouble(planet -> planet.size().value())).orElseThrow();
+	}
+
+	private void play(GameContext game, GeneratedGame generated) throws Exception {
+		onRenderThread(() -> {
+			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
+			return app.getStateManager().attach(new GameSessionState(game, generated.player()));
+		});
+		waitUntil(() -> !planets().isEmpty());
+	}
+
+	private void showPlanet(Planet planet) throws Exception {
+		onRenderThread(() -> {
+			app.getStateManager().getState(GameSessionState.class).showPlanet(planet.planetId());
+			return true;
+		});
+	}
+
+	private String textStartingWith(String start) throws Exception {
+		return menuTexts().stream().filter(text -> text.startsWith(start)).findFirst().orElseThrow();
 	}
 
 	private void type(String text) throws Exception {

@@ -1,5 +1,7 @@
 package galaxy.plus.snapshot;
 
+import galaxy.Product;
+import galaxy.Tech;
 import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
@@ -22,7 +24,8 @@ class PlanetFactsTest {
 				new Fact("Owner", "Red"),
 				new Fact("Position", "1.50 : -2.00"),
 				new Fact("Population", "500.00"),
-				new Fact("Materials", "3.00")
+				new Fact("Materials", "3.00"),
+				new Fact("Produces", "Research engines")
 		)));
 	}
 
@@ -35,6 +38,6 @@ class PlanetFactsTest {
 	}
 
 	private PlanetSnapshot planet(Optional<RaceId> owner) {
-		return new PlanetSnapshot(new PlanetId("7"), "Terra", new Coordinates(1.5, -2), owner, 1000, 10, 500, 400, 0, 0, 3);
+		return new PlanetSnapshot(new PlanetId("7"), "Terra", new Coordinates(1.5, -2), owner, 1000, 10, 500, 400, 0, 0, 3, owner.map(race -> new PlanetOutput(new Product.TechLevelsOf(Tech.ENGINES), 0.1)));
 	}
 }

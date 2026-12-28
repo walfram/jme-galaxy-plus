@@ -51,6 +51,13 @@ public final class ShipTypes {
 		return shipType.equals(shipTypes.get(shipType.name()));
 	}
 
+	/**
+	 * Sorted by name.
+	 */
+	public List<ShipType> all() {
+		return shipTypes.values().stream().sorted(Comparator.comparing(ShipType::name)).toList();
+	}
+
 	public int size() {
 		return shipTypes.size();
 	}

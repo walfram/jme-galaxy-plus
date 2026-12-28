@@ -26,13 +26,14 @@ Done:
 - [x] **Planet view,** with one ship for each ship group.
 - [x] **Top menu, turn number and End turn.** The icons are disabled until there is something to open. Turns run without orders.
 - [x] **Ship design view:** the live ship, its parameters and how good it is with the player's tech levels. Impossible designs can't be saved. The ships at a planet look like their designs.
+- [x] **Production:** the planet view lists what a planet of the player can make, with the amount for the next turn. A click chooses it. Ship designs can be built.
+- [x] **Sending ships:** "Send..." in the planet view starts it for some or all ships of a group. The map then asks for the target, marks the planets within reach and says why others aren't. Ships on their way and their routes are on the map. A launch can be changed or cancelled until the turn ends.
 
 Next, in a proposed order:
 
 - [ ] **Ship designs:** the list behind its icon.
-- [ ] **Orders:** choose what a planet produces, and show why an order was refused.
 - [ ] **Planet list, ship groups and active productions.** Active productions could also be a column of the planet list.
-- [ ] **Sending ships,** then splitting, loading and unloading. Ships in flight appear on the map.
+- [ ] **Loading and unloading ships.** The game can refuse these orders, so the reason has to be shown.
 - [ ] **Opponents:** automatic players give orders at the end of the turn.
 - [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.
 - [ ] **End of the game:** messages for winning, losing and being out of the game.
@@ -45,7 +46,7 @@ Next, in a proposed order:
 ## Known gaps
 
 - **The other races do nothing,** because nobody gives orders for them.
-- **`TurnRunner` calls `Race.noteOrder` for every race,** so that silent races aren't removed. As a side effect, equal ship groups don't join by themselves. This has to change before ships can be built; see [problems.md](problems.md).
+- **Equal ship groups join only in turns without orders from the player,** as in OpenGS. Someone who gives an order every turn collects many small groups until there is a way to join them, with `JoinEqualShipGroups`.
 - **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed.
 - **Escape on the map ends the game without asking,** and it can't be saved.
 - **The whole map is visible** to the player.
@@ -57,7 +58,6 @@ The first version is not the model for structure or looks, but these parts don't
 - `session`: saving, autosave, undo and playing a turn
 - `view`: texts for ship groups, how a game ended
 - `galaxy-players`: the automatic players, moved out of the tests
-- Core additions: `Race.noteSignOfLife`, and queries for productions and travel
 
 ## Ideas for later steps
 

@@ -23,7 +23,7 @@ final class TurnRunner {
 	 * @throws IllegalStateException if the game is over
 	 */
 	void play(GameContext game) {
-		game.races().playing().forEach(Race::noteOrder);
+		game.races().playing().forEach(Race::noteSignOfLife);
 		turn.execute(game);
 	}
 }

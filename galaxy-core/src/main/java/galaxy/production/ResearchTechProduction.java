@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.GalaxyConstants;
 import galaxy.Planet;
+import galaxy.Product;
 import galaxy.Production;
 import galaxy.ProductionStage;
 import galaxy.Tech;
@@ -30,8 +31,7 @@ public final class ResearchTechProduction implements Production {
 
 	@Override
 	public void produce() {
-		double delta = planet.effort().value() / GalaxyConstants.TECH_COST;
-		planet.owner().orElseThrow().research(tech, delta);
+		planet.owner().orElseThrow().research(tech, expected());
 	}
 
 	@Override
@@ -47,6 +47,16 @@ public final class ResearchTechProduction implements Production {
 	@Override
 	public ProductionStage stage() {
 		return ProductionStage.RESEARCH;
+	}
+
+	@Override
+	public double expected() {
+		return planet.effort().value() / GalaxyConstants.TECH_COST;
+	}
+
+	@Override
+	public Product product() {
+		return new Product.TechLevelsOf(tech);
 	}
 
 	@Override

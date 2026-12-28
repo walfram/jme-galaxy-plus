@@ -17,7 +17,7 @@ import java.util.Optional;
 
 /**
  * Which keys and mouse buttons do what at a planet and in ship design: dragging with the left or the right button turns and tilts the
- * view, the wheel zooms, and Escape goes back to the map.
+ * view, the wheel zooms unless the mouse is over a panel, and Escape goes back to the map.
  */
 public final class CloseUpInputState extends BaseAppState {
 	private static final String GROUP_CLOSE_UP = "close-up";
@@ -27,7 +27,7 @@ public final class CloseUpInputState extends BaseAppState {
 	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_CLOSE_UP, "back");
 
 	private final StateFunctionListener onRotate = (function, value, tpf) -> hold(value != InputState.Off);
-	private final AnalogFunctionListener onZoom = (function, value, tpf) -> getState(CloseUpCameraState.class).zoom(value);
+	private final AnalogFunctionListener onZoom = (function, value, tpf) -> zoom(value);
 	private final StateFunctionListener onBack = (function, value, tpf) -> {
 		if (value != InputState.Off) {
 			getState(GameSessionState.class).showMap();
@@ -58,6 +58,12 @@ public final class CloseUpInputState extends BaseAppState {
 			getState(CloseUpCameraState.class).rotate(cursor.subtract(lastCursor));
 		}
 		lastCursor = cursor;
+	}
+
+	private void zoom(double steps) {
+		if (!new PanelUnderCursor(getApplication()).isPresent()) {
+			getState(CloseUpCameraState.class).zoom(steps);
+		}
 	}
 
 	private void hold(boolean pressed) {
