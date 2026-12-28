@@ -52,6 +52,11 @@ public final class ShipDesignWidget extends Window {
 		buttons.addChild(new Button("Back to map"), 1).addClickCommands(source -> onBack.run());
 	}
 
+	public void show(DesignDraft draft) {
+		name.setText(draft.name());
+		parts.forEach((part, field) -> field.show(draft.text(part)));
+	}
+
 	/**
 	 * What the player has typed so far.
 	 */

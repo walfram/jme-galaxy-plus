@@ -82,6 +82,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks {
 	protected void initialize(Application app) {
 		TopMenuWidget menu = new TopMenuWidget(app.getAssetManager(),
 				() -> getState(GameSessionState.class).showShipDesign(),
+				() -> getState(GameSessionState.class).showDesignList(),
 				() -> getState(GameSessionState.class).endTurn());
 		float menuHeight = menu.getPreferredSize().y;
 		menu.addControl(new TopBarControl(app.getCamera()));

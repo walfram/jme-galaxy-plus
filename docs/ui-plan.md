@@ -14,6 +14,7 @@ How the code is written is in [code-design.md](code-design.md), under "UI code i
 - **Planet info:** a click on a planet shows what is known about it. A double-click or "View planet" opens the planet view.
 - **Planet view:** the planet from close up, with the ship groups there. Later the terrain shows how developed the planet is.
 - **Ship design:** a view of its own, with a low-poly ship like a cigar or submarine that changes live with the parameters in its widgets.
+- **Ship designs:** a view like ship design, with the list of designs in place of the fields.
 - **Debug grid and arrows** are visible in every view for now.
 
 ## Steps
@@ -29,10 +30,10 @@ Done:
 - [x] **Production:** the planet view lists what a planet of the player can make, with the amount for the next turn. A click chooses it. Ship designs can be built.
 - [x] **Sending ships:** "Send..." in the planet view starts it for some or all ships of a group. The map then asks for the target, marks the planets within reach and says why others aren't. Ships on their way and their routes are on the map. A launch can be changed or cancelled until the turn ends.
 - [x] **Loading and unloading ships:** in the planet view, for some or all ships of a group. Ships take as much colonists, capital or materials as there is and as fits; there is no field for a smaller amount yet. Unloading colonists at a free planet settles it.
+- [x] **Ship designs:** a view with the list of designs, the chosen one as a ship, its parts and how good it is. "Copy..." starts a new design from it, and "Remove" deletes one that has no ships and isn't being built. Renaming comes with the remaining orders.
 
 Next, in a proposed order:
 
-- [ ] **Ship designs:** the list behind its icon.
 - [ ] **Planet list, ship groups and active productions.** Active productions could also be a column of the planet list.
 - [ ] **Opponents:** automatic players give orders at the end of the turn.
 - [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.

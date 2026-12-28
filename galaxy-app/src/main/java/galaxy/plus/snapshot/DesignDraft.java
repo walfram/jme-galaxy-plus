@@ -7,8 +7,6 @@ import galaxy.ship.Shields;
 import galaxy.ship.ShipType;
 import galaxy.ship.Weapons;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +18,6 @@ import java.util.stream.Stream;
  * @param parts the text for each part
  */
 public record DesignDraft(String name, Map<ShipPart, String> parts) {
-	private static final int DECIMALS = 2;
 	// longer names don't fit into the lists
 	private static final int LONGEST_NAME = 15;
 	// what the font can show
@@ -35,6 +32,18 @@ public record DesignDraft(String name, Map<ShipPart, String> parts) {
 	 */
 	public DesignDraft() {
 		this("", Map.of(ShipPart.ENGINES, "1"));
+	}
+
+	/**
+	 * The parts of another design. It has no name, because two designs can't share one.
+	 */
+	public DesignDraft(ShipType source) {
+		this("", Map.of(
+				ShipPart.ENGINES, new PartSize(source.engines().size()).text(),
+				ShipPart.GUNS, String.valueOf(source.weapons().guns()),
+				ShipPart.CALIBER, new PartSize(source.weapons().caliber()).text(),
+				ShipPart.SHIELDS, new PartSize(source.shields().size()).text(),
+				ShipPart.CARGO, new PartSize(source.cargoBay().size()).text()));
 	}
 
 	public String text(ShipPart part) {
@@ -56,8 +65,7 @@ public record DesignDraft(String name, Map<ShipPart, String> parts) {
 	 * With one part bigger or smaller, but never below 0.
 	 */
 	public DesignDraft changed(ShipPart part, int by) {
-		BigDecimal number = new BigDecimal(Math.max(0.0, number(part) + by));
-		return with(part, number.setScale(DECIMALS, RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString());
+		return with(part, new PartSize(Math.max(0.0, number(part) + by)).text());
 	}
 
 	/**

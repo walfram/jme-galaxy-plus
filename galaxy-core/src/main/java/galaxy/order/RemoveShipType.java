@@ -25,11 +25,11 @@ public final class RemoveShipType implements Order {
 	@Override
 	public void applyTo(GameContext context) {
 		if (context.shipGroups().contains(race, shipType)) {
-			throw new IllegalStateException("Cannot remove ship type %s, race %s still has such ships".formatted(shipType.name(), race.raceId()));
+			throw new IllegalStateException("Cannot remove ship type %s, race %s still has such ships".formatted(shipType.name(), race.raceId().value()));
 		}
 
 		if (context.productions().isBuilding(race, shipType)) {
-			throw new IllegalStateException("Cannot remove ship type %s, race %s is still building it".formatted(shipType.name(), race.raceId()));
+			throw new IllegalStateException("Cannot remove ship type %s, race %s is still building it".formatted(shipType.name(), race.raceId().value()));
 		}
 
 		race.shipTypes().remove(shipType);

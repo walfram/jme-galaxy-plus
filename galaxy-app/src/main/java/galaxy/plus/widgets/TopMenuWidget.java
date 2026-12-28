@@ -20,10 +20,11 @@ public final class TopMenuWidget extends Container {
 	private final Container icons;
 	private final Label hint = new Label("", new ElementId("dim.label"));
 	private final IconButton design;
+	private final IconButton designs;
 	private final Label turn;
 	private final Button endTurn;
 
-	public TopMenuWidget(AssetManager assets, Runnable onDesign, Runnable onEndTurn) {
+	public TopMenuWidget(AssetManager assets, Runnable onDesign, Runnable onDesigns, Runnable onEndTurn) {
 		super(new SpringGridLayout(Axis.X, Axis.Y, FillMode.First, FillMode.Even), new ElementId("bar.container"));
 		this.assets = assets;
 		// clicks beside the buttons are not meant for the map behind
@@ -33,7 +34,8 @@ public final class TopMenuWidget extends Container {
 		add("Planet", "Planet list").setEnabled(false);
 		design = add("Wrench", "Create ship design");
 		design.addClickCommands(source -> onDesign.run());
-		add("Book", "Ship designs").setEnabled(false);
+		designs = add("Book", "Ship designs");
+		designs.addClickCommands(source -> onDesigns.run());
 		add("SpaceShip_Flight", "Ship groups").setEnabled(false);
 		add("Resource", "Active productions").setEnabled(false);
 		icons.addChild(hint);
@@ -47,6 +49,7 @@ public final class TopMenuWidget extends Container {
 		turn.setText((galaxy.isOver() ? "Game over in turn %d" : "Turn %d").formatted(galaxy.turn()));
 		endTurn.setEnabled(!galaxy.isOver());
 		design.setEnabled(galaxy.takesOrders());
+		designs.setEnabled(galaxy.takesOrders());
 	}
 
 	private IconButton add(String icon, String name) {

@@ -506,6 +506,58 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_look_at_ship_designs_copy_and_remove_them() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		player.shipTypes().all().forEach(player.shipTypes()::remove);
+		play(game, generated);
+
+		clickOnIcon(2);
+		waitUntil(() -> menuTexts().contains("No ship designs yet"));
+		assertFalse(isInScene("nozzle"));
+		assertFalse(menuTexts().contains("With your tech levels"));
+		clickOn("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+
+		ShipType mice = new ShipType("Mice", new Engines(2.5));
+		player.shipTypes().add(HAULER);
+		player.shipTypes().add(mice);
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 5), homeOf(player, game));
+		clickOnIcon(2);
+		waitUntil(() -> menuTexts().containsAll(List.of("Hauler: 5 ships", "Mice", "With your tech levels")));
+		assertTrue(isInScene("nozzle"));
+		assertFalse(isEnabled("Remove"), "There are such ships");
+
+		clickOn("Mice");
+		waitUntil(() -> isEnabled("Remove"));
+		assertTrue(menuTexts().contains("2.50"));
+		clickOn("Copy...");
+		waitUntil(() -> menuTexts().containsAll(List.of("New ship design", "Give the design a name")));
+		assertTrue(onRenderThread(() -> fieldTexts().contains("2.5")));
+		clickOn("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+
+		clickOnIcon(2);
+		waitUntil(() -> isEnabled("Remove"));
+		clickOn("Remove");
+		waitUntil(() -> !menuTexts().contains("Mice"));
+		assertEquals(List.of(HAULER), player.shipTypes().all());
+		assertTrue(menuTexts().contains("Hauler"), "The other one is chosen now");
+	}
+
+	private List<String> fieldTexts() {
+		List<String> result = new ArrayList<>();
+		app.getGuiNode().depthFirstTraversal(spatial -> {
+			if (spatial instanceof TextField field) {
+				result.add(field.getText());
+			}
+		});
+		return result;
+	}
+
+	@Test
 	void should_choose_what_a_planet_makes() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

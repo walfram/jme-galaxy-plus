@@ -4,12 +4,10 @@ import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.BaseAppState;
 import com.jme3.math.ColorRGBA;
-import com.jme3.math.FastMath;
 import com.jme3.renderer.Camera;
 import com.jme3.scene.Node;
+import galaxy.plus.scene.DisplayedShip;
 import galaxy.plus.scene.RaceColours;
-import galaxy.plus.scene.ShipHull;
-import galaxy.plus.scene.ShipModel;
 import galaxy.plus.snapshot.DesignDraft;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.ShipFigures;
@@ -27,12 +25,10 @@ import java.util.Optional;
  * design stays as the player left it until they come back.
  */
 public final class ShipDesignState extends BaseAppState {
-	// of a ship model
-	private static final float MODEL_LENGTH = 2f;
-
 	private final Node shipNode = new Node("ship-design");
 	private final Node widgets = new Node("ship-design-widgets");
 
+	private Optional<DisplayedShip> ship = Optional.empty();
 	private Optional<ShipDesignWidget> designWidget = Optional.empty();
 	private Optional<ShipFiguresWidget> figuresWidget = Optional.empty();
 	private Optional<DesignDraft> shown = Optional.empty();
@@ -50,6 +46,13 @@ public final class ShipDesignState extends BaseAppState {
 		shown = Optional.empty();
 	}
 
+	/**
+	 * Replaces what the player was working on.
+	 */
+	public void start(DesignDraft draft) {
+		designWidget.ifPresent(widget -> widget.show(draft));
+	}
+
 	@Override
 	public void update(float tpf) {
 		designWidget.map(ShipDesignWidget::draft).filter(draft -> shown.filter(draft::equals).isEmpty()).ifPresent(this::show);
@@ -58,9 +61,7 @@ public final class ShipDesignState extends BaseAppState {
 	private void show(DesignDraft draft) {
 		shown = Optional.of(draft);
 		ShipType design = draft.design();
-		shipNode.detachAllChildren();
-		shipNode.attachChild(new ShipModel("ship", design, colour, getApplication().getAssetManager()));
-		shipNode.setLocalScale(new ShipHull(design).length() / MODEL_LENGTH);
+		ship.ifPresent(node -> node.show(design, colour));
 
 		figuresWidget.ifPresent(widget -> widget.show(new ShipFigures(design, levels)));
 		designWidget.ifPresent(widget -> widget.tell(draft.problem().orElse(""), draft.problem().isEmpty()));
@@ -76,8 +77,9 @@ public final class ShipDesignState extends BaseAppState {
 
 	@Override
 	protected void initialize(Application app) {
-		// seen from the side, with the nose to the right
-		shipNode.rotate(0f, FastMath.HALF_PI, 0f);
+		DisplayedShip displayed = new DisplayedShip(app.getAssetManager());
+		shipNode.attachChild(displayed);
+		ship = Optional.of(displayed);
 
 		Camera camera = app.getCamera();
 		ShipDesignWidget design = new ShipDesignWidget(new DesignDraft(), this::save, () -> getState(GameSessionState.class).showMap());

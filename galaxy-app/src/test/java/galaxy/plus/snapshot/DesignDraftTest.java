@@ -35,6 +35,17 @@ class DesignDraftTest {
 	}
 
 	@Test
+	void should_copy_the_parts_but_not_the_name() {
+		ShipType source = new ShipType("Cruiser", new Engines(49.5), new Weapons(2, 20.0), new Shields(18.25), new CargoBay(1.0));
+
+		DesignDraft copy = new DesignDraft(source);
+
+		assertEquals("49.5", copy.text(ShipPart.ENGINES));
+		assertEquals(source, copy.named("Cruiser").design());
+		assertEquals("", copy.name());
+	}
+
+	@Test
 	void should_say_what_is_wrong() {
 		assertEquals(Optional.empty(), draft.problem());
 		for (String wrong : List.of("", "x", "-1", "1e5", "NaN", "1,5", ".5")) {

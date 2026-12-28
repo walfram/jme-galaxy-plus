@@ -13,15 +13,18 @@ import galaxy.context.GameContext;
 import galaxy.order.DefineShipType;
 import galaxy.order.LoadPartOfGroup;
 import galaxy.order.SendShipGroup;
+import galaxy.order.RemoveShipType;
 import galaxy.order.SendPartOfGroup;
 import galaxy.order.StartProduction;
 import galaxy.order.UnloadPartOfGroup;
 import galaxy.planet.PlanetId;
 import galaxy.plus.menu.MainMenuViewState;
+import galaxy.plus.snapshot.DesignDraft;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.ProductionChoices;
+import galaxy.plus.snapshot.ShipDesign;
 import galaxy.production.PlanetFactory;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipGroup;
@@ -35,7 +38,7 @@ import java.util.stream.Stream;
 
 /**
  * Holds the game that is being played. It is attached only while there is one, and brings the states that show it:
- * those of the map, of choosing a target for ships there, of a single planet, and of ship design. Only one of these views is enabled at a time.
+ * those of the map, of choosing a target for ships there, of a single planet, of ship design and of the list of designs. Only one of these views is enabled at a time.
  */
 public final class GameSessionState extends BaseAppState {
 	private final GameContext game;
@@ -46,10 +49,12 @@ public final class GameSessionState extends BaseAppState {
 	private final List<AppState> mapStates;
 	private final PlanetViewState planetView = new PlanetViewState();
 	private final ShipDesignState shipDesign = new ShipDesignState();
+	private final DesignListState designList = new DesignListState();
 	private final TargetState target = new TargetState();
 	private final List<AppState> targetStates;
 	private final List<AppState> planetStates;
 	private final List<AppState> designStates;
+	private final List<AppState> designListStates;
 
 	public GameSessionState(GeneratedGame generated) {
 		this(generated.start(), generated.player());
@@ -72,6 +77,7 @@ public final class GameSessionState extends BaseAppState {
 		CloseUpCameraState closeUpCamera = new CloseUpCameraState();
 		this.planetStates = List.of(closeUpInput, closeUpCamera, planetView);
 		this.designStates = List.of(closeUpInput, closeUpCamera, shipDesign);
+		this.designListStates = List.of(closeUpInput, closeUpCamera, designList);
 		enable(mapStates);
 	}
 
@@ -140,6 +146,44 @@ public final class GameSessionState extends BaseAppState {
 			shipDesign.show(galaxy, levels);
 			enable(designStates);
 		});
+	}
+
+	/**
+	 * Goes to ship design, where the player finds the parts of an existing design instead of what was there.
+	 */
+	public void copyShipDesign(ShipType source) {
+		shipDesign.start(new DesignDraft(source));
+		showShipDesign();
+	}
+
+	/**
+	 * Goes from the map to the list of ship designs, if the player's race is still in the game.
+	 */
+	public void showDesignList() {
+		refreshDesignList();
+		if (galaxy().techLevels().isPresent()) {
+			enable(designListStates);
+		}
+	}
+
+	private void refreshDesignList() {
+		GalaxySnapshot galaxy = galaxy();
+		galaxy.techLevels().ifPresent(levels -> designList.show(galaxy, levels, race().shipTypes().all().stream()
+				.map(type -> new ShipDesign(type, race(), game))
+				.toList()));
+	}
+
+	/**
+	 * Removes a ship design that is no longer used.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> remove(ShipType design) {
+		Optional<String> refusal = give(() -> new RemoveShipType(race(), design));
+		if (refusal.isEmpty()) {
+			refreshDesignList();
+		}
+		return refusal;
 	}
 
 	/**
@@ -274,7 +318,7 @@ public final class GameSessionState extends BaseAppState {
 	 * Those of all views, which share some.
 	 */
 	private List<AppState> states() {
-		return Stream.of(mapStates, targetStates, planetStates, designStates).flatMap(List::stream).distinct().toList();
+		return Stream.of(mapStates, targetStates, planetStates, designStates, designListStates).flatMap(List::stream).distinct().toList();
 	}
 
 	/**
