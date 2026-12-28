@@ -11,12 +11,15 @@ import galaxy.Production;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.order.DefineShipType;
+import galaxy.order.LoadPartOfGroup;
 import galaxy.order.SendShipGroup;
-import galaxy.order.SendShips;
+import galaxy.order.SendPartOfGroup;
 import galaxy.order.StartProduction;
+import galaxy.order.UnloadPartOfGroup;
 import galaxy.planet.PlanetId;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.snapshot.GalaxySnapshot;
+import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.production.PlanetFactory;
@@ -167,7 +170,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> send(ShipGroupId id, int ships, PlanetId destination) {
-		Optional<String> refusal = give(() -> new SendShips(race(), group(id), ships, new ShipGroupId(), origin(group(id)), game.planets().findById(destination)));
+		Optional<String> refusal = give(() -> new SendPartOfGroup(race(), group(id), ships, new ShipGroupId(), origin(group(id)), game.planets().findById(destination)));
 		if (refusal.isEmpty()) {
 			showMap();
 		}
@@ -184,6 +187,46 @@ public final class GameSessionState extends BaseAppState {
 		Optional<String> refusal = give(() -> new SendShipGroup(race(), group(id), planet, planet));
 		if (refusal.isEmpty()) {
 			planetView.show(galaxy(), planet.planetId(), choices(planet.planetId()));
+		}
+		return refusal;
+	}
+
+	/**
+	 * Loads ships of a group with as much of the planet's goods as there is and as fits. The others of the group stay
+	 * as they are.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> load(ShipGroupId id, int ships, Goods goods) {
+		ShipGroupId loaded = new ShipGroupId();
+		return handleCargo(id, loaded, () -> {
+			ShipGroup group = group(id);
+			double space = new ShipGroup(group, ships).availableCapacity();
+			return new LoadPartOfGroup(race(), group, ships, loaded, goods.cargo(space));
+		});
+	}
+
+	/**
+	 * Unloads everything from ships of a group. Colonists settle a free planet.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> unload(ShipGroupId id, int ships) {
+		ShipGroupId unloaded = new ShipGroupId();
+		return handleCargo(id, unloaded, () -> new UnloadPartOfGroup(race(), group(id), ships, unloaded));
+	}
+
+	/**
+	 * @param part the ID the ships get if others of their group stay behind
+	 */
+	private Optional<String> handleCargo(ShipGroupId id, ShipGroupId part, Supplier<Order> order) {
+		Optional<String> refusal = give(order);
+		if (refusal.isEmpty()) {
+			// the ships that were loaded are probably the ones to send next
+			ShipGroup handled = game.shipGroups().findById(part).orElseGet(() -> group(id));
+			PlanetId planet = game.shipGroups().planetInReach(handled).orElseThrow().planetId();
+			planetView.show(galaxy(), planet, choices(planet));
+			planetView.mark(galaxy(), handled.shipGroupId());
 		}
 		return refusal;
 	}

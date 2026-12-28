@@ -7,6 +7,7 @@ import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -34,6 +35,13 @@ public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, 
 				planet.materials().quantity(),
 				production.map(PlanetOutput::new)
 		);
+	}
+
+	/**
+	 * What can be loaded onto ships here.
+	 */
+	public Map<Goods, Double> stock() {
+		return Map.of(Goods.COLONISTS, colonists, Goods.CAPITAL, capital, Goods.MATERIALS, materials);
 	}
 
 	public boolean belongsTo(RaceId race) {

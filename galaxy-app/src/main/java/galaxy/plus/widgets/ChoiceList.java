@@ -1,6 +1,8 @@
 package galaxy.plus.widgets;
 
 import com.simsilica.lemur.ListBox;
+import com.simsilica.lemur.component.BorderLayout;
+import com.simsilica.lemur.core.GuiControl;
 import com.simsilica.lemur.core.VersionedList;
 import com.simsilica.lemur.list.DefaultCellRenderer;
 import com.simsilica.lemur.style.ElementId;
@@ -38,7 +40,21 @@ public final class ChoiceList<T> extends ListBox<T> {
 		if (lines != getVisibleItems()) {
 			setVisibleItems(lines);
 		}
+		showSlider(choices.size() > MOST_LINES);
 		getSelectionModel().clear();
 		marked.ifPresent(getSelectionModel()::setSelection);
+	}
+
+	/**
+	 * The slider is higher than a few lines, so it would stretch them.
+	 */
+	private void showSlider(boolean isNeeded) {
+		BorderLayout layout = getControl(GuiControl.class).getLayout();
+		boolean isShown = layout.getChildren().contains(getSlider());
+		if (isNeeded && !isShown) {
+			layout.addChild(BorderLayout.Position.East, getSlider());
+		} else if (!isNeeded && isShown) {
+			layout.removeChild(getSlider());
+		}
 	}
 }

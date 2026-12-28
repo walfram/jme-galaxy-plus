@@ -55,7 +55,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **Planets can't be given away** (from reading). OpenGS has an order for it that is off by default (`GiftShipsOrPlanet`, `GiftPlanet`).
 - [ ] **Game settings.** Only the victory condition can be set per game so far, in the map generator's properties file. **Decided:** once there is a UI, the settings of a game come from an object such as `GameOptions`. After how many turns silent races leave is fixed (`GalaxyConstants`), and their planets always explode, while OpenGS has settings for both (`Quit.*`, `Galaxy.ExplodePlanets`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [ ] **Other ways to end a game** (from reading). OpenGS can also end it after a number of turns (`LimitedTurn`), at a random turn (`RandomTurn`), when one race is far enough ahead of the second (`Breakaway`), by an alliance that needs a smaller share the bigger it is (`ProgressiveAllianceVictory`), and for teams or species. Its game master can also continue a finished game.
-- [ ] **People can't play the game yet.** The app shows the map and planets of a new game, ends turns, defines ship types, chooses what planets produce and sends ships, but can't give other orders, save or load. That still works only from code, as `full-game-test` does. See the [UI plan](ui-plan.md).
+- [ ] **People can't play the game yet.** The app shows the map and planets of a new game, ends turns, defines ship types, chooses what planets produce, and sends, loads and unloads ships, but can't give other orders, save or load. That still works only from code, as `full-game-test` does. See the [UI plan](ui-plan.md).
 
 ## Decisions to make
 
@@ -65,7 +65,7 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 
 ## Differences from OpenGS on purpose
 
-- **Orders for ship groups take no number of ships.** To send, load, give away or scrap only some of them, split the group first.
+- **Orders for ship groups take no number of ships.** To give away, scrap or upgrade only some of them, split the group first. `SendPartOfGroup`, `LoadPartOfGroup` and `UnloadPartOfGroup` do that by themselves.
 - **Any order cancels an earlier `QuitGame`.** In OpenGS it takes a new list of orders.
 - **Rounding errors are ignored** when cargo, places and free space are compared. OpenGS compares some of them exactly, so equal groups may stay apart there that ours joins.
 - **Gifts of a fleet:** its groups are handed over in the order they joined the game, in OpenGS in the order they joined the fleet. It only matters when two new ship types get numbers: which one is `_2` and which `_3`.

@@ -25,7 +25,7 @@ import java.util.Optional;
  * @param planet   the one it is at, empty between planets
  * @param journey  empty if it stays
  */
-public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, int ships, boolean canStart, Coordinates place,
+public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, int ships, Hold hold, boolean canStart, Coordinates place,
 								Optional<PlanetId> planet, Optional<Journey> journey) {
 
 	public ShipGroupSnapshot(ShipGroupState state, GameContext game) {
@@ -58,7 +58,8 @@ public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, i
 	}
 
 	private ShipGroupSnapshot(ShipGroup group, boolean canStart, Coordinates place, Optional<Planet> planet, Optional<Planet> destination, GameContext game) {
-		this(group.shipGroupId(), group.owner().raceId(), group.type(), group.groupSize(), canStart, place, planet.map(Planet::planetId),
+		this(group.shipGroupId(), group.owner().raceId(), group.type(), group.groupSize(),
+				new Hold(group, game.shipGroups().planetInReach(group).isPresent()), canStart, place, planet.map(Planet::planetId),
 				destination.map(goal -> new Journey(goal.name(), goal.coordinates(),
 						new Travel(game.map(), game.shipGroups().travelSpeed(group)).turns(place, goal.coordinates()))));
 	}
@@ -68,10 +69,10 @@ public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, i
 	}
 
 	/**
-	 * One line about the group, such as "Red: 3 x Drone" or "Red: 3 x Drone to 18, 2 turns".
+	 * One line about the group, such as "Red: 3 x Drone" or "Red: 3 x Drone (12.50 colonists) to 18, 2 turns".
 	 */
 	public String text() {
-		String who = "%s: %d x %s".formatted(owner.value(), ships, design.name());
+		String who = "%s: %d x %s%s".formatted(owner.value(), ships, design.name(), hold.text().map(" (%s)"::formatted).orElse(""));
 		return journey.map(way -> who + " " + way.text()).orElse(who);
 	}
 }

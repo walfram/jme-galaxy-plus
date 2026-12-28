@@ -2,7 +2,7 @@
 
 A Java 21 reimplementation of **Galaxy Plus**, the turn-based space strategy game, intended to have a 3D interface built on [jMonkeyEngine](https://jmonkeyengine.org/). The rules follow [Open Galaxy Server (OpenGS)](https://sourceforge.net/projects/opengs/).
 
-The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, there is only the start of the game app (`./gradlew :galaxy-app:run`), which shows the map of a new game and its planets in 3D, designs ships, chooses what planets produce, sends ships, and plays turns without other orders. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won. What is missing is the rest of that app, and a few less important rules; see [docs/problems.md](docs/problems.md) for the details and what comes next.
+The project is currently a **game-rules library with tests, not a playable game**: apart from the [map generator](#map-generator) and [battle simulator](#battle-simulator) console apps, there is only the start of the game app (`./gradlew :galaxy-app:run`), which shows the map of a new game and its planets in 3D, designs ships, chooses what planets produce, sends, loads and unloads ships, and plays turns without other orders. A turn runs combat, bombing, ship upgrades, production, population growth, movement, unloading and cargo routes, races can leave the game, and it can be won. What is missing is the rest of that app, and a few less important rules; see [docs/problems.md](docs/problems.md) for the details and what comes next.
 
 ## Modules
 
@@ -19,7 +19,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 ### How `galaxy-core` fits together
 
 - **`GameContext`** holds the whole game state: the turn number, how the game is won, the map, races, planets, ship groups, productions, cargo routes and the battles and bombings of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles and bombings. A new game is at turn 0, and each run of `StandardTurn` starts by adding 1.
-- **`Order`** is a player action, given with `GameContext.give`, which also notes that the race gave orders this turn. Examples are `SendShipGroup` and `StartProduction`. Orders for ship groups apply to the whole group; to send, load or upgrade only some ships, split them off first with `SplitShipGroup`, which gives them the ID you choose.
+- **`Order`** is a player action, given with `GameContext.give`, which also notes that the race gave orders this turn. Examples are `SendShipGroup` and `StartProduction`. Orders for ship groups apply to the whole group, except `SendPartOfGroup`, `LoadPartOfGroup` and `UnloadPartOfGroup`, which take a number of ships. For the others, split some ships off first with `SplitShipGroup`, which gives them the ID you choose.
 - **`SendShipGroup`** can be given again until the turn runs: the last destination counts, and sending a group back to the planet it starts from cancels the launch. The range is checked each time, so a launch from a planet out of range can't be cancelled, only redirected.
 - **`SendingRange`** says where a race can send ships: up to 40 times its engine level away from any planet it owns, wherever the ships are. A race without planets can't send any.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
@@ -33,9 +33,9 @@ The orders, all in the package `galaxy.order`:
 |---|---|
 | Planets | `StartProduction`, `NamePlanet` |
 | Ship types and sciences | `DefineShipType`, `NameShipType`, `RemoveShipType`, `DefineScience`, `RemoveScience` |
-| Ship groups | `SendShipGroup`, `SplitShipGroup`, `JoinEqualShipGroups`, `UpgradeShipGroup`, `ScrapShipGroup`, `GiftShipGroup` |
+| Ship groups | `SendShipGroup`, `SendPartOfGroup`, `SplitShipGroup`, `JoinEqualShipGroups`, `UpgradeShipGroup`, `ScrapShipGroup`, `GiftShipGroup` |
 | Fleets | [Nine of their own](#how-fleets-work), `ScrapFleet`, `GiftFleet` |
-| Cargo | `LoadShipGroup`, `UnloadShipGroup`, `SetRoute`, `CancelRoute`, `ChangeAutoUnload` |
+| Cargo | `LoadShipGroup`, `LoadPartOfGroup`, `UnloadShipGroup`, `UnloadPartOfGroup`, `SetRoute`, `CancelRoute`, `ChangeAutoUnload` |
 | The race | `DiplomacyChange`, `VoteFor`, `QuitGame` |
 
 ### How battles work

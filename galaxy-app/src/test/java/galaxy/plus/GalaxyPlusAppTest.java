@@ -21,6 +21,8 @@ import galaxy.Product;
 import galaxy.Production;
 import galaxy.Race;
 import galaxy.Tech;
+import galaxy.cargo.Colonists;
+import galaxy.cargo.Materials;
 import galaxy.context.GameContext;
 import galaxy.context.Victory;
 import galaxy.plus.game.GameSessionState;
@@ -33,6 +35,8 @@ import galaxy.ship.CargoBay;
 import galaxy.ship.Engines;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
+import galaxy.ship.Shields;
+import galaxy.ship.Weapons;
 import galaxy.state.Launched;
 import galaxy.victory.NoVictory;
 import org.junit.jupiter.api.AfterEach;
@@ -44,6 +48,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -62,6 +67,8 @@ class GalaxyPlusAppTest {
 	private static final List<String> MENU = List.of("Galaxy Plus", "Continue game", "New game", "Settings", "Exit");
 	// what is visible over a new map
 	private static final List<String> MAP = List.of("Turn 0", "End turn");
+
+	private static final ShipType HAULER = new ShipType("Hauler", new Engines(10.0), new Weapons(), new Shields(), new CargoBay(10.0));
 
 	private GalaxyPlusApp app;
 
@@ -626,6 +633,66 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_load_some_ships_and_unload_them() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		home.unloadMaterials(new Materials(100.0));
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 5), home);
+		play(game, generated);
+
+		showPlanet(home);
+		waitUntil(() -> isEnabled("Materials"));
+		assertFalse(isEnabled("Unload"));
+		assertFalse(isEnabled("Capital"));
+		clickOnStep("-", 0);
+		clickOnStep("-", 0);
+		clickOnButton("Materials");
+		waitUntil(() -> menuTexts().contains("Red: 2 x Hauler"));
+		assertTrue(textStartingWith("Red: 3 x Hauler (").endsWith(" materials)"));
+
+		// the loaded ones are chosen now
+		waitUntil(() -> isEnabled("Unload"));
+		clickOnButton("Unload");
+		waitUntil(() -> menuTexts().contains("Red: 3 x Hauler"));
+		assertEquals(100.0, onRenderThread(() -> home.materials().quantity()), 1e-6);
+	}
+
+	@Test
+	void should_settle_a_free_planet() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet free = game.planets().all().stream().filter(planet -> planet.owner().isEmpty()).findFirst().orElseThrow();
+		ShipGroup settlers = new ShipGroup(player, HAULER);
+		settlers.load(new Colonists(1.0));
+		game.shipGroups().orbit(settlers, free);
+		play(game, generated);
+
+		showPlanet(free);
+		waitUntil(() -> isEnabled("Unload"));
+		assertFalse(menuTexts().contains("Production next turn"));
+		float line = onRenderThread(() -> labels().stream().filter(label -> label.getText().startsWith("Red: 1 x Hauler (")).findFirst().orElseThrow().getSize().y);
+		assertTrue(line < 40f, "A single line isn't stretched, but was " + line);
+		clickOnButton("Unload");
+
+		waitUntil(() -> menuTexts().contains("Production next turn"));
+		assertEquals(Optional.of(player), onRenderThread(free::owner));
+		assertTrue(menuTexts().contains("Red: 1 x Hauler"));
+	}
+
+	private void clickOnButton(String text) throws Exception {
+		Vector3f middle = onRenderThread(() -> {
+			Label button = labels().stream().filter(label -> label instanceof Button && text.equals(label.getText())).findFirst().orElseThrow();
+			return button.getWorldTranslation().add(button.getSize().x / 2f, -button.getSize().y / 2f, 0f);
+		});
+		click((int) middle.x, (int) middle.y);
+	}
+
+	@Test
 	void should_choose_a_line_with_a_click_beside_its_text() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
@@ -645,7 +712,7 @@ class GalaxyPlusAppTest {
 	}
 
 	private boolean isEnabled(String button) throws Exception {
-		return onRenderThread(() -> labels().stream().filter(label -> button.equals(label.getText()))
+		return onRenderThread(() -> labels().stream().filter(label -> label instanceof Button && button.equals(label.getText()))
 				.map(Button.class::cast).anyMatch(Button::isEnabled));
 	}
 

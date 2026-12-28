@@ -3,26 +3,58 @@ package galaxy.plus.snapshot;
 import galaxy.planet.PlanetId;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * The ship groups at a planet, and which of them the player can send away.
+ * The ship groups at a planet, and what the player can do with them.
  *
- * @param sendable part of the groups
+ * @param sendable       those of the groups that the player can send away
+ * @param carriers       those of the groups that the player can load or unload, if there is something to load or unload
+ * @param stock          what the player can take from the planet, empty if it isn't theirs
+ * @param takesColonists whether the player's colonists can live here
  */
-public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnapshot> sendable) {
+public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnapshot> sendable, List<ShipGroupSnapshot> carriers,
+							 Map<Goods, Double> stock, boolean takesColonists) {
 
 	public ShipGroupFacts {
 		groups = List.copyOf(groups);
 		sendable = List.copyOf(sendable);
+		carriers = List.copyOf(carriers);
+		stock = Map.copyOf(stock);
+	}
+
+	/**
+	 * No ships at all.
+	 */
+	public ShipGroupFacts() {
+		this(List.of(), List.of(), List.of(), Map.of(), false);
 	}
 
 	public ShipGroupFacts(GalaxySnapshot galaxy, PlanetId planet) {
-		this(galaxy.shipsAt(planet), galaxy.shipsAt(planet).stream()
-				.filter(group -> galaxy.takesOrders() && group.owner().equals(galaxy.player()) && group.canStart())
+		this(galaxy, galaxy.planet(planet), galaxy.shipsAt(planet), galaxy.shipsAt(planet).stream()
+				.filter(group -> galaxy.takesOrders() && group.owner().equals(galaxy.player()))
 				.toList());
+	}
+
+	private ShipGroupFacts(GalaxySnapshot galaxy, PlanetSnapshot planet, List<ShipGroupSnapshot> groups, List<ShipGroupSnapshot> own) {
+		this(
+				groups,
+				own.stream().filter(ShipGroupSnapshot::canStart).toList(),
+				own.stream().filter(group -> group.hold().isOpen() && group.hold().capacity() > 0.0).toList(),
+				planet.belongsTo(galaxy.player()) ? planet.stock() : Map.of(),
+				planet.owner().isEmpty() || planet.belongsTo(galaxy.player())
+		);
 	}
 
 	public boolean canSend(ShipGroupSnapshot group) {
 		return sendable.contains(group);
+	}
+
+	public boolean canLoad(ShipGroupSnapshot group, Goods goods) {
+		return carriers.contains(group) && stock.getOrDefault(goods, 0.0) > 0.0 && group.hold().takes(goods);
+	}
+
+	public boolean canUnload(ShipGroupSnapshot group) {
+		return carriers.contains(group) && group.hold().cargo().quantity() > 0.0 && (takesColonists || !group.hold().hasColonists());
 	}
 }

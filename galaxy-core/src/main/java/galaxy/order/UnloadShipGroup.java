@@ -48,28 +48,38 @@ public final class UnloadShipGroup implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
-		if (!shipGroup.owner().equals(race)) {
-			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
-		}
-
-		Planet planet = context.shipGroups().planetInReach(shipGroup)
-				.orElseThrow(() -> new IllegalStateException("Ship group %s is not at a planet".formatted(shipGroup.shipGroupId())));
-
-		if (shipGroup.cargo().quantity() <= 0.0) {
-			throw new IllegalStateException("Ship group %s has no cargo on board".formatted(shipGroup.shipGroupId()));
-		}
-
-		boolean colonists = shipGroup.cargo() instanceof Colonists;
-		if (colonists && planet.owner().filter(owner -> !owner.equals(race)).isPresent()) {
-			throw new IllegalStateException("Planet %s belongs to another race, cannot unload colonists".formatted(planet.planetId()));
-		}
-
-		quantity.ifPresent(this::requirePossible);
-
-		if (colonists && planet.owner().isEmpty()) {
+		check(context);
+		Planet planet = requirePlanet(context);
+		if (shipGroup.cargo() instanceof Colonists && planet.owner().isEmpty()) {
 			new NewColony(planet, race).foundIn(context);
 		}
 		planet.unload(shipGroup.unload(quantity.orElse(shipGroup.cargo().quantity())));
+	}
+
+	/**
+	 * Refuses the order if it can't be carried out. Changes nothing.
+	 */
+	void check(GameContext context) {
+		if (!shipGroup.owner().equals(race)) {
+			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.label(), race.raceId().value()));
+		}
+
+		Planet planet = requirePlanet(context);
+
+		if (shipGroup.cargo().quantity() <= 0.0) {
+			throw new IllegalStateException("Ship group %s has no cargo on board".formatted(shipGroup.label()));
+		}
+
+		if (shipGroup.cargo() instanceof Colonists && planet.owner().filter(owner -> !owner.equals(race)).isPresent()) {
+			throw new IllegalStateException("Planet %s belongs to another race, cannot unload colonists".formatted(planet.name()));
+		}
+
+		quantity.ifPresent(this::requirePossible);
+	}
+
+	private Planet requirePlanet(GameContext context) {
+		return context.shipGroups().planetInReach(shipGroup)
+				.orElseThrow(() -> new IllegalStateException("Ship group %s is not at a planet".formatted(shipGroup.label())));
 	}
 
 	private void requirePossible(double requested) {
@@ -80,7 +90,7 @@ public final class UnloadShipGroup implements Order {
 			throw new IllegalArgumentException("Unload at least 0.01 per ship, requested %s for %d ships".formatted(requested, ships));
 		}
 		if (requested > onBoard + GalaxyConstants.CARGO_ALLOWANCE * ships) {
-			throw new IllegalArgumentException("Ship group %s carries only %s, requested %s".formatted(shipGroup.shipGroupId(), onBoard, requested));
+			throw new IllegalArgumentException("Ship group %s carries only %s, requested %s".formatted(shipGroup.label(), onBoard, requested));
 		}
 	}
 }

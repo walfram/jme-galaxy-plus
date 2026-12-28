@@ -25,7 +25,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class SendShipsTest {
+class SendPartOfGroupTest {
 	private static final ShipGroupId NEW = new ShipGroupId("new");
 
 	private final Race race = new Race("Red");
@@ -68,6 +68,6 @@ class SendShipsTest {
 	}
 
 	private Order send(int ships, Planet destination) {
-		return new SendShips(race, group, ships, NEW, home, destination);
+		return new SendPartOfGroup(race, group, ships, NEW, home, destination);
 	}
 }

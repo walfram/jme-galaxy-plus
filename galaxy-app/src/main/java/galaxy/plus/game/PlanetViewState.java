@@ -15,6 +15,7 @@ import galaxy.plus.scene.RaceColours;
 import galaxy.plus.scene.ShipModel;
 import galaxy.plus.scene.ShipOrbit;
 import galaxy.plus.snapshot.GalaxySnapshot;
+import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.plus.snapshot.ProductionChoices;
@@ -22,6 +23,7 @@ import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.widgets.PlanetColumnWidget;
 import galaxy.plus.widgets.ShipGroupsWidget;
+import galaxy.plus.widgets.ShipOrders;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
 import galaxy.ship.ShipGroupId;
@@ -33,10 +35,10 @@ import java.util.Optional;
 
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
- * planet they show changes. The player chooses here what their planets make, and which
- * ships leave.
+ * planet they show changes. The player chooses here what their planets make, which
+ * ships leave, and what they carry.
  */
-public final class PlanetViewState extends BaseAppState {
+public final class PlanetViewState extends BaseAppState implements ShipOrders {
 	private static final int REFINEMENT = 3;
 
 	private final Node planetNode = new Node("planet");
@@ -84,12 +86,35 @@ public final class PlanetViewState extends BaseAppState {
 		shipsWidget.ifPresent(ShipGroupsWidget::refresh);
 	}
 
-	private void send(ShipGroupId group, int ships) {
+	/**
+	 * Chooses one of the groups at the planet that is shown.
+	 */
+	public void mark(GalaxySnapshot galaxy, ShipGroupId group) {
+		shown.ifPresent(id -> shipsWidget.ifPresent(widget -> widget.show(new ShipGroupFacts(galaxy, id), group)));
+	}
+
+	@Override
+	public void send(ShipGroupId group, int ships) {
 		getState(GameSessionState.class).chooseTarget(group, ships);
 	}
 
-	private void stay(ShipGroupId group) {
-		getState(GameSessionState.class).stay(group).ifPresent(refusal -> shipsWidget.ifPresent(widget -> widget.tell(refusal)));
+	@Override
+	public void stay(ShipGroupId group) {
+		tell(getState(GameSessionState.class).stay(group));
+	}
+
+	@Override
+	public void load(ShipGroupId group, int ships, Goods goods) {
+		tell(getState(GameSessionState.class).load(group, ships, goods));
+	}
+
+	@Override
+	public void unload(ShipGroupId group, int ships) {
+		tell(getState(GameSessionState.class).unload(group, ships));
+	}
+
+	private void tell(Optional<String> refusal) {
+		refusal.ifPresent(text -> shipsWidget.ifPresent(widget -> widget.tell(text)));
 	}
 
 	private void produce(Product product) {
@@ -104,7 +129,7 @@ public final class PlanetViewState extends BaseAppState {
 		Camera camera = app.getCamera();
 		PlanetColumnWidget planet = new PlanetColumnWidget(() -> getState(GameSessionState.class).showMap(), this::produce);
 		planet.addControl(new TopRightControl(camera));
-		ShipGroupsWidget ships = new ShipGroupsWidget(this::send, this::stay);
+		ShipGroupsWidget ships = new ShipGroupsWidget(this);
 		ships.addControl(new TopLeftControl(camera));
 		widgets.attachChild(planet);
 		widgets.attachChild(ships);

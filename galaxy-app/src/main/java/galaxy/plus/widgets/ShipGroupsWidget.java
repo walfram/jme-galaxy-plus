@@ -5,18 +5,21 @@ import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import com.simsilica.lemur.style.ElementId;
+import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.ShipCount;
 import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.ship.ShipGroupId;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
- * The ship groups at a planet. The player chooses one of their own, and how many of its ships to send.
+ * The ship groups at a planet. The player chooses one of their own, and how many of its ships to send, load or unload.
  */
 public final class ShipGroupsWidget extends Window {
 	private static final float WIDTH = 270f;
@@ -27,15 +30,14 @@ public final class ShipGroupsWidget extends Window {
 	private final NumberField count = new NumberField("", () -> change(-1), () -> change(1));
 	private final Button send = new Button("Send...");
 	private final Button stay = new Button("Let them stay");
+	private final Container cargo = new Container();
+	private final Map<Goods, Button> load = new EnumMap<>(Goods.class);
+	private final Button unload = new Button("Unload");
 	private final Label message = new Label("");
 
-	private ShipGroupFacts facts = new ShipGroupFacts(List.of(), List.of());
+	private ShipGroupFacts facts = new ShipGroupFacts();
 
-	/**
-	 * @param onSend gets the group, and how many of its ships are to go
-	 * @param onStay gets the group that is not to leave after all
-	 */
-	public ShipGroupsWidget(BiConsumer<ShipGroupId, Integer> onSend, Consumer<ShipGroupId> onStay) {
+	public ShipGroupsWidget(ShipOrders player) {
 		super("Ship groups");
 		addMouseListener(ConsumingMouseListener.INSTANCE);
 		message.setMaxWidth(WIDTH);
@@ -44,26 +46,55 @@ public final class ShipGroupsWidget extends Window {
 		ships.addChild(new Label("Ships"));
 		ships.addChild(count, 1);
 		Container buttons = orders.addChild(new Container());
-		buttons.addChild(send).addClickCommands(source -> chosen().ifPresent(group ->
-				count(group).number().ifPresent(number -> onSend.accept(group.id(), number))));
-		buttons.addChild(stay, 1).addClickCommands(source -> chosen().map(ShipGroupSnapshot::id).ifPresent(onStay));
+		buttons.addChild(send).addClickCommands(source -> withShips(player::send));
+		buttons.addChild(stay, 1).addClickCommands(source -> chosen().map(ShipGroupSnapshot::id).ifPresent(player::stay));
+
+		Container goods = cargo.addChild(new Container());
+		goods.addChild(new Label("Load"));
+		for (Goods kind : Goods.values()) {
+			Button button = goods.addChild(new Button(kind.label()), kind.ordinal() + 1);
+			button.addClickCommands(source -> withShips((group, number) -> player.load(group, number, kind)));
+			load.put(kind, button);
+		}
+		cargo.addChild(unload).addClickCommands(source -> withShips(player::unload));
 	}
 
 	/**
-	 * The chosen group stays chosen if it is still there. Otherwise it is the first one that can be sent.
+	 * Does something with the chosen group and the number of ships that was typed.
+	 */
+	private void withShips(BiConsumer<ShipGroupId, Integer> order) {
+		chosen().ifPresent(group -> count(group).number().ifPresent(number -> order.accept(group.id(), number)));
+	}
+
+	/**
+	 * The chosen group stays chosen if it is still there. Otherwise it is the first one the player can do
+	 * something with.
 	 */
 	public void show(ShipGroupFacts next) {
-		Optional<ShipGroupSnapshot> before = list.chosen();
+		show(next, chosen().map(ShipGroupSnapshot::id));
+	}
+
+	/**
+	 * Chooses the given group, if it is there.
+	 */
+	public void show(ShipGroupFacts next, ShipGroupId group) {
+		show(next, Optional.of(group));
+	}
+
+	private void show(ShipGroupFacts next, Optional<ShipGroupId> wanted) {
 		facts = next;
 		List<ShipGroupId> ids = facts.groups().stream().map(ShipGroupSnapshot::id).toList();
-		Optional<Integer> marked = before.map(ShipGroupSnapshot::id).filter(ids::contains).map(ids::indexOf)
-				.or(() -> facts.sendable().stream().findFirst().map(facts.groups()::indexOf));
+		Optional<Integer> marked = wanted.filter(ids::contains).map(ids::indexOf)
+				.or(() -> Stream.concat(facts.sendable().stream(), facts.carriers().stream()).findFirst().map(facts.groups()::indexOf));
 		list.show(facts.groups(), marked);
 
-		List.of(none, list, orders, message).forEach(this::removeChild);
+		List.of(none, list, orders, cargo, message).forEach(this::removeChild);
 		addChild(facts.groups().isEmpty() ? none : list);
-		if (!facts.sendable().isEmpty()) {
+		if (!facts.sendable().isEmpty() || !facts.carriers().isEmpty()) {
 			addChild(orders);
+		}
+		if (!facts.carriers().isEmpty()) {
+			addChild(cargo);
 		}
 		chosen().ifPresent(this::choose);
 	}
@@ -77,7 +108,10 @@ public final class ShipGroupsWidget extends Window {
 	 * Enables what can be done with the group and the number of ships that was typed.
 	 */
 	public void refresh() {
-		send.setEnabled(chosen().filter(facts::canSend).flatMap(group -> count(group).number()).isPresent());
+		Optional<ShipGroupSnapshot> counted = chosen().filter(group -> count(group).number().isPresent());
+		send.setEnabled(counted.filter(facts::canSend).isPresent());
+		load.forEach((goods, button) -> button.setEnabled(counted.filter(group -> facts.canLoad(group, goods)).isPresent()));
+		unload.setEnabled(counted.filter(facts::canUnload).isPresent());
 		stay.setEnabled(chosen().filter(facts::canSend).flatMap(ShipGroupSnapshot::journey).isPresent());
 	}
 

@@ -28,12 +28,12 @@ Done:
 - [x] **Ship design view:** the live ship, its parameters and how good it is with the player's tech levels. Impossible designs can't be saved. The ships at a planet look like their designs.
 - [x] **Production:** the planet view lists what a planet of the player can make, with the amount for the next turn. A click chooses it. Ship designs can be built.
 - [x] **Sending ships:** "Send..." in the planet view starts it for some or all ships of a group. The map then asks for the target, marks the planets within reach and says why others aren't. Ships on their way and their routes are on the map. A launch can be changed or cancelled until the turn ends.
+- [x] **Loading and unloading ships:** in the planet view, for some or all ships of a group. Ships take as much colonists, capital or materials as there is and as fits; there is no field for a smaller amount yet. Unloading colonists at a free planet settles it.
 
 Next, in a proposed order:
 
 - [ ] **Ship designs:** the list behind its icon.
 - [ ] **Planet list, ship groups and active productions.** Active productions could also be a column of the planet list.
-- [ ] **Loading and unloading ships.** The game can refuse these orders, so the reason has to be shown.
 - [ ] **Opponents:** automatic players give orders at the end of the turn.
 - [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.
 - [ ] **End of the game:** messages for winning, losing and being out of the game.
