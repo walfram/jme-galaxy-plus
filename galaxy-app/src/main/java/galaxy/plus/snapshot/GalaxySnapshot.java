@@ -17,16 +17,18 @@ import java.util.Optional;
  *
  * @param turn    0 before the first turn has been played
  * @param isOver  whether the game has ended, so that no more turns can be played
+ * @param winners empty as long as the game goes on, or if nobody has won it
  * @param player  the race the player controls
  * @param techLevels of the player, or empty if their race has left the game
  * @param races   all races that started the game, also those that have left it, so that each keeps its colour
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
  * @param ships   all ship groups, wherever they are
  */
-public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
+public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
 							 List<ShipGroupSnapshot> ships) {
 
 	public GalaxySnapshot {
+		winners = List.copyOf(winners);
 		races = List.copyOf(races);
 		planets = List.copyOf(planets);
 		ships = List.copyOf(ships);
@@ -39,6 +41,7 @@ public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<T
 		this(
 				game.turn().number(),
 				game.victory().isOver(),
+				game.victory().winners(),
 				player,
 				game.races().playing().stream().filter(race -> race.raceId().equals(player)).map(Race::techLevels).findFirst(),
 				races,
@@ -60,6 +63,24 @@ public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<T
 	 */
 	public boolean takesOrders() {
 		return !isOver && techLevels.isPresent();
+	}
+
+	/**
+	 * How the game has ended for the player, or empty if they still play.
+	 */
+	public Optional<Ending> ending() {
+		if (isOver) {
+			return Optional.of(new Ending(this));
+		}
+		return techLevels.isPresent() ? Optional.empty() : Optional.of(new Ending(player));
+	}
+
+	/**
+	 * How much of all votes the winners have, from 0 to 1. It is their share of the population.
+	 */
+	double shareOfWinners() {
+		return planets.stream().filter(planet -> planet.owner().filter(winners::contains).isPresent()).mapToDouble(PlanetSnapshot::population).sum()
+				/ planets.stream().filter(planet -> planet.owner().isPresent()).mapToDouble(PlanetSnapshot::population).sum();
 	}
 
 	/**

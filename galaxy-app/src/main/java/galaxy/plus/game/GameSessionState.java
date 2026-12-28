@@ -47,6 +47,7 @@ public final class GameSessionState extends BaseAppState {
 	private final TurnRunner turns;
 	private final StrategicViewState mapView;
 	private final StrategicUiState mapUi;
+	private final EndingState ending;
 	private final List<AppState> mapStates;
 	private final PlanetViewState planetView = new PlanetViewState();
 	private final ShipDesignState shipDesign = new ShipDesignState();
@@ -73,9 +74,10 @@ public final class GameSessionState extends BaseAppState {
 		GalaxySnapshot galaxy = galaxy();
 		this.mapView = new StrategicViewState(galaxy);
 		this.mapUi = new StrategicUiState(galaxy);
+		this.ending = new EndingState(galaxy, mapUi);
 		// they are updated in this order, so the camera has moved before anything is drawn
 		StrategicCameraState mapCamera = new StrategicCameraState(galaxy);
-		this.mapStates = List.of(new InputManagementState(mapUi), mapCamera, mapView, mapUi);
+		this.mapStates = List.of(new InputManagementState(ending), mapCamera, mapView, mapUi, ending);
 		this.targetStates = List.of(new InputManagementState(target), mapCamera, mapView, target);
 		CloseUpInputState closeUpInput = new CloseUpInputState();
 		CloseUpCameraState closeUpCamera = new CloseUpCameraState();
@@ -106,6 +108,7 @@ public final class GameSessionState extends BaseAppState {
 		GalaxySnapshot galaxy = galaxy();
 		mapView.show(galaxy);
 		mapUi.show(galaxy);
+		ending.show(galaxy);
 	}
 
 	/**

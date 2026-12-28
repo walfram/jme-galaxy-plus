@@ -82,7 +82,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 ### Input
 
 - **Lemur's `InputMapper` with one `FunctionId` group per view.** `onEnable` activates the group, `onDisable` deactivates it. Mappings are made only once, because the mapper outlives a game.
-- **`MapClicks` decides what a click on the map means.** The input state only recognises it. A view in which clicks mean something else, such as `TargetState`, is a new implementation.
+- **`MapClicks` decides what a click on the map means.** The input state only recognises it. A view in which clicks mean something else, such as `TargetState`, is a new implementation. `EndingState` wraps another one, so that Escape closes its message first.
 - **Listeners are fields,** so that the same object can be removed again.
 
 ### Style

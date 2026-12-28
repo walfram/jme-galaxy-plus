@@ -34,11 +34,11 @@ Done:
 - [x] **Planet list:** a table over the map with the planets of the player, or all of them, and what each one makes in the next turn. A click on a line brings the planet to the middle of the map and opens its info.
 - [x] **Ship groups:** a table over the map with all groups of the player: how many ships, their cargo, where they are, where they go and when they arrive. A click on a line brings the ships to the middle of the map. At a planet it also opens the planet's info, and "View planet" then has these ships chosen.
 - [x] **Opponents:** automatic players control all other races and give their orders when the player ends the turn. They settle, do research and attack, some earlier and some later. There are no levels of difficulty.
+- [x] **End of the game:** a message in the middle of the map says that the player has won or lost, or is out of the game while others play on. It names the winners and their share of the votes. The player can stay and look at the map, or go to the main menu.
 
 Next, in a proposed order:
 
 - [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.
-- [ ] **End of the game:** messages for winning, losing and being out of the game.
 - [ ] **Reports:** battles, bombings, arrivals, new colonies and races leaving.
 - [ ] **Settings,** such as the theme.
 - [ ] **Remaining orders:** sciences, upgrades, diplomacy and votes, fleets, cargo routes, gifts, scrapping and names.
@@ -47,7 +47,7 @@ Next, in a proposed order:
 
 ## Known gaps
 
-- **Losing is silent.** Planets are bombed and the player's race can leave the game without any message.
+- **Attacks are silent.** Planets are bombed and ships destroyed without any message, until there are reports.
 - **Equal ship groups join only in turns without orders from the player,** as in OpenGS. Someone who gives an order every turn collects many small groups until there is a way to join them, with `JoinEqualShipGroups`.
 - **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed.
 - **Escape on the map ends the game without asking,** and it can't be saved.
@@ -58,7 +58,6 @@ Next, in a proposed order:
 The first version is not the model for structure or looks, but these parts don't depend on jMonkeyEngine and can be taken over when a step needs them:
 
 - `session`: saving, autosave, undo and playing a turn
-- `view`: texts for ship groups, how a game ended
 
 ## Ideas for later steps
 

@@ -456,9 +456,56 @@ class GalaxyPlusAppTest {
 			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
 			return app.getStateManager().attach(new GameSessionState(over, generated.player()));
 		});
+		waitUntil(() -> menuTexts().contains("No race is left in turn 0, so nobody has won."));
+		clickOn("Look at the map");
 		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 0", "End turn")));
 		assertFalse(onRenderThread(() -> labels().stream().filter(label -> "End turn".equals(label.getText()))
 				.map(Button.class::cast).findFirst().orElseThrow().isEnabled()));
+	}
+
+	@Test
+	void should_tell_once_that_the_player_is_out_and_then_who_has_won() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(3, 5), 1);
+		GameContext game = generated.start();
+		Race red = game.races().playing().getFirst();
+		Race green = game.races().playing().get(1);
+		Race blue = game.races().playing().getLast();
+		play(game, generated);
+
+		// the race without anything leaves at the start of the next turn
+		destroy(red, game);
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("You are out of the game"));
+		clickOn("Keep watching");
+		waitUntil(() -> !menuTexts().contains("You are out of the game"));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 2"));
+		assertFalse(menuTexts().contains("You are out of the game"), "It is told only once");
+
+		destroy(blue, game);
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("You have lost"));
+		assertTrue(textStartingWith(green.raceId().value()).startsWith("Green won in turn 3, with 100.0% of all votes"));
+
+		// Escape closes the message first, and only then leaves the game
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 3", "End turn")));
+		key(true);
+		key(false);
+		waitForMenu();
+	}
+
+	private void destroy(Race race, GameContext game) throws Exception {
+		onRenderThread(() -> {
+			for (Planet planet : game.planets().ownedBy(race)) {
+				planet.clear();
+				game.productions().abandon(planet);
+			}
+			game.shipGroups().removeAllOf(race);
+			return true;
+		});
 	}
 
 	private void clickOnIcon(int number) throws Exception {
