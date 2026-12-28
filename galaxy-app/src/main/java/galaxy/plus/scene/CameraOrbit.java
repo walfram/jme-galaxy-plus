@@ -43,6 +43,13 @@ public record CameraOrbit(Vector3f target, float turn, float tilt, float distanc
 		).multLocal(distance).addLocal(target);
 	}
 
+	/**
+	 * Looks at another place from the same side and distance.
+	 */
+	public CameraOrbit around(Vector3f place) {
+		return new CameraOrbit(place, turn, tilt, distance, mapSize);
+	}
+
 	public CameraOrbit moved(Vector3f way) {
 		return new CameraOrbit(target.add(way), turn, tilt, distance, mapSize);
 	}

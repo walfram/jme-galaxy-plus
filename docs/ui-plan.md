@@ -31,10 +31,11 @@ Done:
 - [x] **Sending ships:** "Send..." in the planet view starts it for some or all ships of a group. The map then asks for the target, marks the planets within reach and says why others aren't. Ships on their way and their routes are on the map. A launch can be changed or cancelled until the turn ends.
 - [x] **Loading and unloading ships:** in the planet view, for some or all ships of a group. Ships take as much colonists, capital or materials as there is and as fits; there is no field for a smaller amount yet. Unloading colonists at a free planet settles it.
 - [x] **Ship designs:** a view with the list of designs, the chosen one as a ship, its parts and how good it is. "Copy..." starts a new design from it, and "Remove" deletes one that has no ships and isn't being built. Renaming comes with the remaining orders.
+- [x] **Planet list:** a table over the map with the planets of the player, or all of them, and what each one makes in the next turn. A click on a line brings the planet to the middle of the map and opens its info.
 
 Next, in a proposed order:
 
-- [ ] **Planet list, ship groups and active productions.** Active productions could also be a column of the planet list.
+- [ ] **Ship groups:** the list of all groups of the player, behind its icon. The planet list shows what planets make, so the icon for active productions may not be needed.
 - [ ] **Opponents:** automatic players give orders at the end of the turn.
 - [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.
 - [ ] **End of the game:** messages for winning, losing and being out of the game.

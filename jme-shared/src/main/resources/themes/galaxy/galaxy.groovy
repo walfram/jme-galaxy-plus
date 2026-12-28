@@ -322,6 +322,29 @@ palettes.each { p ->
 
     // Lists
 
+    // A line with several columns. Like that of a list item, its background can't be seen, but reacts to the mouse.
+    selector("list.row", p.style) {
+        insets = new Insets3f(1, 4, 1, 4)
+        background = new QuadBackgroundComponent(color(0, 0, 0, 0))
+    }
+
+    // As far from the edge as the lines below, which are inside a list
+    selector("list.titles", p.style) {
+        insets = new Insets3f(0, 12, 0, 12)
+        background = null
+    }
+
+    ["list.cell", "list.title.cell"].each { id ->
+        selector(id, p.style) {
+            color = p.normalText
+            textVAlignment = VAlignment.Center
+        }
+    }
+
+    selector("list.title.cell", p.style) {
+        color = p.dimText
+    }
+
     selector("list.container", p.style) {
         background = panel(p.inset, 6, 6)
         insets = new Insets3f(2, 2, 2, 2)

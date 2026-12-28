@@ -33,7 +33,7 @@ public final class InputManagementState extends BaseAppState {
 	private final DoubleClick doubleClick = new DoubleClick();
 	private final StateFunctionListener onSelect = (function, value, tpf) -> holdLeft(value != InputState.Off);
 	private final StateFunctionListener onRotate = (function, value, tpf) -> holdRight(value != InputState.Off);
-	private final AnalogFunctionListener onZoom = (function, value, tpf) -> getState(StrategicCameraState.class).zoom(value, cursor());
+	private final AnalogFunctionListener onZoom = (function, value, tpf) -> zoom(value);
 	private final StateFunctionListener onBack = (function, value, tpf) -> {
 		if (value != InputState.Off) {
 			back();
@@ -108,6 +108,15 @@ public final class InputManagementState extends BaseAppState {
 		} else if (!aside) {
 			panels.ifPresent(PanelsAside::takeBack);
 			panels = Optional.empty();
+		}
+	}
+
+	/**
+	 * Over a list the wheel is for scrolling.
+	 */
+	private void zoom(double steps) {
+		if (!new PanelUnderCursor(getApplication()).isPresent()) {
+			getState(StrategicCameraState.class).zoom(steps, cursor());
 		}
 	}
 

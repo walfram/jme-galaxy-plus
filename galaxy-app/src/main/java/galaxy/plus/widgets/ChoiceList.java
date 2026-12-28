@@ -4,6 +4,7 @@ import com.simsilica.lemur.ListBox;
 import com.simsilica.lemur.component.BorderLayout;
 import com.simsilica.lemur.core.GuiControl;
 import com.simsilica.lemur.core.VersionedList;
+import com.simsilica.lemur.list.CellRenderer;
 import com.simsilica.lemur.list.DefaultCellRenderer;
 import com.simsilica.lemur.style.ElementId;
 
@@ -18,10 +19,17 @@ import java.util.function.Function;
 public final class ChoiceList<T> extends ListBox<T> {
 	private static final int MOST_LINES = 10;
 
+	public ChoiceList(Function<T, String> toText, Consumer<T> onChoose) {
+		this(new DefaultCellRenderer<>(new ElementId("list.item"), null, toText::apply), onChoose);
+	}
+
+	/**
+	 * @param lines makes them, if they are more than a text
+	 */
 	// Lemur takes the commands as a generic array
 	@SuppressWarnings("unchecked")
-	public ChoiceList(Function<T, String> toText, Consumer<T> onChoose) {
-		super(new VersionedList<>(), new DefaultCellRenderer<>(new ElementId("list.item"), null, toText::apply), null);
+	public ChoiceList(CellRenderer<T> lines, Consumer<T> onChoose) {
+		super(new VersionedList<>(), lines, null);
 		addClickCommands(source -> chosen().ifPresent(onChoose));
 	}
 

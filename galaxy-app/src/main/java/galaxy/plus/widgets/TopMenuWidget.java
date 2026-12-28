@@ -24,25 +24,25 @@ public final class TopMenuWidget extends Container {
 	private final Label turn;
 	private final Button endTurn;
 
-	public TopMenuWidget(AssetManager assets, Runnable onDesign, Runnable onDesigns, Runnable onEndTurn) {
+	public TopMenuWidget(AssetManager assets, MenuActions player) {
 		super(new SpringGridLayout(Axis.X, Axis.Y, FillMode.First, FillMode.Even), new ElementId("bar.container"));
 		this.assets = assets;
 		// clicks beside the buttons are not meant for the map behind
 		addMouseListener(ConsumingMouseListener.INSTANCE);
 
 		icons = addChild(new Container(new SpringGridLayout(Axis.X, Axis.Y, FillMode.Last, FillMode.Even)));
-		add("Planet", "Planet list").setEnabled(false);
+		add("Planet", "Planet list").addClickCommands(source -> player.switchPlanetList());
 		design = add("Wrench", "Create ship design");
-		design.addClickCommands(source -> onDesign.run());
+		design.addClickCommands(source -> player.createShipDesign());
 		designs = add("Book", "Ship designs");
-		designs.addClickCommands(source -> onDesigns.run());
+		designs.addClickCommands(source -> player.showShipDesigns());
 		add("SpaceShip_Flight", "Ship groups").setEnabled(false);
 		add("Resource", "Active productions").setEnabled(false);
 		icons.addChild(hint);
 
 		turn = addChild(new Label(""));
 		endTurn = addChild(new Button("End turn"));
-		endTurn.addClickCommands(source -> onEndTurn.run());
+		endTurn.addClickCommands(source -> player.endTurn());
 	}
 
 	public void show(GalaxySnapshot galaxy) {

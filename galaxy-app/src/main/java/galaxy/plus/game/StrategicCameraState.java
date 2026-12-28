@@ -5,6 +5,7 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
 import com.jme3.renderer.Camera;
+import galaxy.planet.Coordinates;
 import galaxy.plus.scene.CameraOrbit;
 import galaxy.plus.scene.GroundPoint;
 import galaxy.plus.scene.MapPosition;
@@ -29,6 +30,13 @@ public final class StrategicCameraState extends BaseAppState {
 		this.orbit = new CameraOrbit(
 				galaxy.home().map(home -> new MapPosition(home.coordinates()).vector()).orElse(Vector3f.ZERO),
 				(float) galaxy.mapSize());
+	}
+
+	/**
+	 * Brings a place to the middle of the window.
+	 */
+	public void lookAt(Coordinates place) {
+		look(orbit.around(new MapPosition(place).vector()));
 	}
 
 	/**

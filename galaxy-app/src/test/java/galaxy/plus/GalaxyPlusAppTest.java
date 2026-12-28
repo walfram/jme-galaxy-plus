@@ -30,6 +30,7 @@ import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.menu.GameOptions;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.scene.GroundPoint;
+import galaxy.plus.scene.MapPosition;
 import galaxy.plus.widgets.IconButton;
 import galaxy.ship.CargoBay;
 import galaxy.ship.Engines;
@@ -503,6 +504,47 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> isInScene("barrels"));
 		clickOn("Back to map");
 		waitUntil(() -> menuTexts().contains("Turn 0"));
+	}
+
+	@Test
+	void should_find_planets_in_the_list() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet foreign = game.planets().ownedBy(game.races().playing().getLast()).getFirst();
+		play(game, generated);
+
+		clickOnIcon(0);
+		waitUntil(() -> menuTexts().contains("Planets: " + game.planets().ownedBy(player).size()));
+		assertFalse(menuTexts().contains("Green"));
+		assertTrue(menuTexts().stream().anyMatch(text -> text.strip().startsWith("Capital: +")));
+
+		float height = cameraLocation().y;
+		Vector3f title = middleOf("Population");
+		move((int) title.x, (int) title.y, 120);
+		clickOn("Planets of others too");
+		waitUntil(() -> menuTexts().contains("Planets: " + game.planets().all().size()));
+		assertEquals(height, cameraLocation().y, 0.01f, "The wheel is for the list there");
+
+		clickOn(foreign.name());
+		waitUntil(() -> menuTexts().contains("Planet " + foreign.name()));
+		assertTrue(isMarked());
+		assertClose(new MapPosition(foreign.coordinates()).vector(), groundAt(640, 400));
+
+		// the planet closes first, then the list
+		key(true);
+		key(false);
+		waitUntil(() -> !menuTexts().contains("View planet"));
+		assertTrue(menuTexts().contains("Population"));
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().equals(MAP));
+
+		clickOnIcon(0);
+		waitUntil(() -> menuTexts().contains("Population"));
+		clickOnIcon(0);
+		waitUntil(() -> !menuTexts().contains("Population"));
 	}
 
 	@Test

@@ -59,6 +59,10 @@ public record GalaxySnapshot(int turn, boolean isOver, RaceId player, Optional<T
 				.orElseThrow(() -> new IllegalArgumentException("There is no planet %s".formatted(id.value())));
 	}
 
+	public List<PlanetRow> planetRows() {
+		return planets.stream().map(planet -> new PlanetRow(planet, planet.belongsTo(player))).toList();
+	}
+
 	/**
 	 * The ship groups at a planet, also those that leave it when the turn ends.
 	 */
