@@ -1,6 +1,6 @@
 # Code design
 
-How the design rules apply in the active modules: `galaxy-core`, `galaxy-battle`, `map-generator`, `hex-grid`, `jme-shared` and `full-game-test`. It is about design, not formatting.
+How the design rules apply in the active modules: `galaxy-app`, `galaxy-core`, `galaxy-battle`, `map-generator`, `hex-grid`, `jme-shared` and `full-game-test`. It is about design, not formatting.
 
 The rules in short: SOLID, composition first, immutable objects where possible, no getters or setters, no `null`, no static methods. The general rules are in the maintainer's personal `~/.claude/CLAUDE.md`, which is not in this repository. This file holds examples from the code and what is specific to this project.
 
@@ -30,5 +30,67 @@ Open design questions are listed in [problems.md](problems.md), under "Decisions
   - Small values read and write their own key: `new Size(planetJson)` reads `size` and `serializeTo` puts it back. `Materials` is the exception: `Planet` reads and writes its `materials`, because `Materials.serializeTo` writes a ship group's cargo. `CappedPopulation` and `CappedIndustry` write the keys that `PopulationOf` and `IndustryOf` read.
 - **Real objects in tests:** build a real `Planet`, `Race` or `GameContext` rather than a mock; `Fixtures` has ready-made ones. A mocked planet has no owner, so it can't show that an order forgot to check it.
 - **Rules don't depend on the UI:** `galaxy-core` and `galaxy-battle` must not depend on `jme-shared`.
-- **jMonkeyEngine:** inheritance is fine where the engine expects a subclass.
+- **jMonkeyEngine and Lemur:** inheritance is fine and expected, for app states, widgets, geometries and controls. See [UI code in `galaxy-app`](#ui-code-in-galaxy-app).
 - **Random numbers in battles:** battles must use them in the same order as OpenGS, so results can be compared. This explains some details in `Hunter`, `BattleShips` and `ArmedFirst` that look unnecessary. `BattleRegressionTest` fails if the order changes.
+
+## UI code in `galaxy-app`
+
+The code in `galaxy.plus` is the model for new UI code. Look at a similar class there before writing a new one.
+
+### Packages
+
+| Package | Contents |
+|---|---|
+| `galaxy.plus` | The app, and the states that every view needs: `GalaxyPlusInitState`, `DebugShapesState` |
+| `menu` | The main menu and the options of a new game |
+| `game` | The game being played: its session, views, cameras, input and turns |
+| `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit` |
+| `widgets` | Lemur panels, and the controls that place them |
+| `snapshot` | What the player sees, as plain data without jMonkeyEngine or Lemur |
+
+`scene` and `widgets` don't use `game` or `menu`.
+
+### App states
+
+- **A view is an app state** that extends `BaseAppState`. Plain data for a view is called a snapshot, never a view.
+- **One state, one job.** The map is made of `StrategicViewState` (what is drawn), `StrategicCameraState`, `StrategicUiState` (widgets) and `InputManagementState` (mouse and keys). A new view is split the same way where it needs these parts.
+- **Build once, then attach and detach.** Nodes are fields. `initialize` fills them, `onEnable` attaches the root node, `onDisable` detaches it and `cleanup` empties it. A view that is hidden keeps everything as the player left it.
+- **`show(...)` changes the content.** `PlanetViewState.show(galaxy, planetId)` keeps its nodes and widgets, and only replaces the planet and ships in them. `StrategicViewState.show(galaxy)` does the same after a turn.
+- **`GameSessionState` switches between views.** It holds the states of each view as a list, and enables one list at a time. Views ask it to switch and don't enable each other.
+- **States that belong together are attached in `stateAttached`** and detached in `stateDetached`. Attached in `initialize`, they would start a frame later.
+- **`onDisable` doesn't call other states.** When the program closes, they may already be gone.
+- **Widgets that need the engine** are created in `initialize` and kept in an `Optional` field until then, never in a `null` one.
+- **An empty lifecycle method says why** in a short comment, such as `// the camera belongs to the engine`.
+
+### Widgets and scene objects
+
+- **Extend the engine's class.** A widget is a `final` class that extends `Container`, `Button` or our `Window`, and an object in space extends `Geometry`. No builder classes that return a ready panel.
+- **A widget knows nothing about the game.** Its constructor takes a `Runnable` for each thing the player can do, such as `new PlanetInfoWidget(onView, onClose)`, and `show(...)` takes what it displays. The state connects the two.
+- **Text comes from the snapshot package.** `PlanetFacts` and `ShipGroupFacts` turn data into lines, so wording and number formats are tested without the engine.
+- **Position is a control:** `CentredControl`, `TopRightControl` and `TopBarControl` keep a panel in place, also when the window changes its size.
+- **Looks belong in the theme.** Colours, margins and backgrounds are in `galaxy.groovy`, under an `ElementId`. See [lemur-themes.md](lemur-themes.md).
+- **What doesn't work yet is visible but disabled,** such as "Settings" in the main menu.
+- **Keep the screen clean.** Only the top menu is visible on the map until the player asks for something.
+
+### Data and calculations
+
+- **The UI reads snapshots, not the live game.** `GalaxySnapshot` and `PlanetSnapshot` are immutable records. Only `GameSessionState` holds the `GameContext`. Everything else keeps IDs, such as `PlanetId`.
+- **Calculations are small records or classes of their own,** without app states: `CameraOrbit` returns a new orbit from `moved`, `turned` and `zoomed`, and `ClickOrDrag` and `DoubleClick` decide what a mouse movement means. They have unit tests.
+- **Random numbers** for the UI come from `jme3utilities.math.noise.Generator`.
+
+### Input
+
+- **Lemur's `InputMapper` with one `FunctionId` group per view.** `onEnable` activates the group, `onDisable` deactivates it. Mappings are made only once, because the mapper outlives a game.
+- **Listeners are fields,** so that the same object can be removed again.
+
+### Style
+
+- **Names say what a thing is or does** in the words of the game: `PlanetGlobe`, `SelectionRing`, `endTurn()`. States end in `State`, widgets in `Widget`, controls in `Control`.
+- **Numbers are named constants** at the top of the class, such as `ZOOM_PER_STEP`, with a comment where the value isn't obvious.
+- **Comments explain why,** or what a caller must know. They don't repeat the code. Each class has one or two sentences about its job.
+- **Methods are short,** and a class rarely has more than 100 lines. New files use tabs.
+
+### Tests
+
+- **`GalaxyPlusAppTest` runs the real program without a window,** with real clicks and keys. Each new thing the player can do gets a test there.
+- How something looks is checked by running the app.

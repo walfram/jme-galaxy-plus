@@ -7,7 +7,7 @@ Tick items off as they are fixed; ticked items are removed in later clean-ups an
 - **confirmed**: reproduced by running the code, or shown by a saved failing test
 - **from reading**: seen in the code, not reproduced
 
-**Summary:** the design is good and worth keeping. The rules of a normal game are complete: a game can be started from a generated map, played and won. Automatic players do so in the `full-game-test` module. People can't play it yet, so the UI comes next.
+**Summary:** the design is good and worth keeping. The rules of a normal game are complete: a game can be started from a generated map, played and won. Automatic players do so in the `full-game-test` module. People can't play it yet, so the UI is being built.
 
 ## What is good
 
@@ -54,7 +54,8 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **Planets can't be given away** (from reading). OpenGS has an order for it that is off by default (`GiftShipsOrPlanet`, `GiftPlanet`).
 - [ ] **Game settings.** Only the victory condition can be set per game so far, in the map generator's properties file. **Decided:** once there is a UI, the settings of a game come from an object such as `GameOptions`. After how many turns silent races leave is fixed (`GalaxyConstants`), and their planets always explode, while OpenGS has settings for both (`Quit.*`, `Galaxy.ExplodePlanets`). The sending range is fixed at 40, while OpenGS reads it from the settings, where 0 means no limit (`Galaxy.MaxDistanceToSend`).
 - [ ] **Other ways to end a game** (from reading). OpenGS can also end it after a number of turns (`LimitedTurn`), at a random turn (`RandomTurn`), when one race is far enough ahead of the second (`Breakaway`), by an alliance that needs a smaller share the bigger it is (`ProgressiveAllianceVictory`), and for teams or species. Its game master can also continue a finished game.
-- [ ] **People can't play the game yet.** A saved game can only be loaded, given orders and run from code, as `full-game-test` does. It needs a UI with views for the galaxy (strategic), planets and ship design.
+- [ ] **People can't play the game yet.** The app shows the map and planets of a new game and ends turns, but can't give orders, save or load. That still works only from code, as `full-game-test` does. See the [UI plan](ui-plan.md).
+- [ ] **Equal ship groups don't join by themselves in the app** (from reading). `TurnRunner` in `galaxy-app` calls `Race.noteOrder` for every race, so that silent ones aren't removed, but `JoinShipGroups` skips races that gave orders. It needs a way to show that a player is there without counting as an order, such as `Race.noteSignOfLife` on the branch `ui-alpha`. No effect until ships can be built in the app.
 
 ## Decisions to make
 
