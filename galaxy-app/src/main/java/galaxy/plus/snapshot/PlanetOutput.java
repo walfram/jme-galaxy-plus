@@ -3,8 +3,6 @@ package galaxy.plus.snapshot;
 import galaxy.Product;
 import galaxy.Production;
 
-import java.util.Locale;
-
 /**
  * What a planet makes, or could make, in the next turn.
  *
@@ -22,7 +20,7 @@ public record PlanetOutput(Product product, double amount) {
 		return switch (product) {
 			case Product.CapitalGoods capital -> "Capital";
 			case Product.RawMaterials materials -> "Materials";
-			case Product.TechLevelsOf research -> "Research " + research.tech().name().toLowerCase(Locale.ROOT);
+			case Product.TechLevelsOf research -> "Research " + new TechName(research.tech()).inSentence();
 			case Product.LevelsOf research -> "Research " + research.science().name();
 			case Product.ShipsOf ships -> ships.type().name();
 		};

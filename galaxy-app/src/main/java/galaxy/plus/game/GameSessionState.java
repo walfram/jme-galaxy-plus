@@ -9,8 +9,10 @@ import galaxy.Planet;
 import galaxy.Product;
 import galaxy.Production;
 import galaxy.Race;
+import galaxy.Science;
 import galaxy.context.GameContext;
 import galaxy.order.CancelRoute;
+import galaxy.order.DefineScience;
 import galaxy.order.DefineShipType;
 import galaxy.order.DiplomacyChange;
 import galaxy.order.DisbandFleet;
@@ -23,6 +25,7 @@ import galaxy.order.LoadPartOfGroup;
 import galaxy.order.SendShipGroup;
 import galaxy.order.NamePlanet;
 import galaxy.order.NameShipType;
+import galaxy.order.RemoveScience;
 import galaxy.order.RemoveShipType;
 import galaxy.order.RenameFleet;
 import galaxy.order.ScrapPartOfGroup;
@@ -49,6 +52,7 @@ import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.Policy;
 import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.RoutePlan;
+import galaxy.plus.snapshot.ScienceDraft;
 import galaxy.plus.snapshot.ShipDesign;
 import galaxy.plus.snapshot.TypedName;
 import galaxy.production.PlanetFactory;
@@ -315,6 +319,32 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public Optional<String> define(ShipType design) {
 		return give("designing " + design.name(), () -> new DefineShipType(race(), design));
+	}
+
+	/**
+	 * Lets the player's planets research a new mix of techs.
+	 *
+	 * @return why it can't be, or empty if it can
+	 */
+	public Optional<String> define(ScienceDraft draft) {
+		Optional<String> refusal = draft.problem().or(() -> give("creating science " + draft.science().name(), () -> new DefineScience(race(), draft.science())));
+		if (refusal.isEmpty()) {
+			refreshMap();
+		}
+		return refusal;
+	}
+
+	/**
+	 * Removes a science that no planet of the player researches.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> remove(Science science) {
+		Optional<String> refusal = give("removing science " + science.name(), () -> new RemoveScience(race(), science));
+		if (refusal.isEmpty()) {
+			refreshMap();
+		}
+		return refusal;
 	}
 
 	/**

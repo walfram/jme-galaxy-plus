@@ -25,6 +25,11 @@ public interface MenuActions {
 	 */
 	void switchDiplomacy();
 
+	/**
+	 * Opens the list of sciences, or closes it if it is open.
+	 */
+	void switchSciences();
+
 	void createShipDesign();
 
 	void showShipDesigns();

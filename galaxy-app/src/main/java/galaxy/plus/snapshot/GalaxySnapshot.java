@@ -29,11 +29,12 @@ import java.util.Optional;
  * @param approaches unknown ships that come to planets of the player
  * @param unidentified where other unknown ships are
  * @param hasEqualShips whether some ship groups of the player could be joined
+ * @param sciences of the player, sorted by name
  * @param routes  the cargo routes of the player; those of others are not known
  * @param standings the races that are still in the game
  */
 public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
-							 List<ShipGroupSnapshot> ships, List<ApproachRow> approaches, List<Coordinates> unidentified, boolean hasEqualShips, List<RouteSnapshot> routes, List<RaceSnapshot> standings) {
+							 List<ShipGroupSnapshot> ships, List<ApproachRow> approaches, List<Coordinates> unidentified, boolean hasEqualShips, List<ScienceRow> sciences, List<RouteSnapshot> routes, List<RaceSnapshot> standings) {
 
 	public GalaxySnapshot {
 		winners = List.copyOf(winners);
@@ -42,6 +43,7 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 		ships = List.copyOf(ships);
 		approaches = List.copyOf(approaches);
 		unidentified = List.copyOf(unidentified);
+		sciences = List.copyOf(sciences);
 		routes = List.copyOf(routes);
 		standings = List.copyOf(standings);
 	}
@@ -67,6 +69,7 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 				sight.approaches().stream().map(approach -> new ApproachRow(approach, sight, game.map())).toList(),
 				sight.unidentified(),
 				own.filter(game.shipGroups()::hasEqual).isPresent(),
+				own.stream().flatMap(race -> race.sciences().all().stream().map(science -> new ScienceRow(science, race, game))).toList(),
 				own.stream()
 						.flatMap(race -> game.planets().ownedBy(race).stream().flatMap(planet -> game.routes().from(planet).stream())
 								.map(route -> new RouteSnapshot(route, new SendingRange(race, game.planets(), game.map()))))

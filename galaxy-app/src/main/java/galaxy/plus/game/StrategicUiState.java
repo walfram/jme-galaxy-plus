@@ -5,11 +5,13 @@ import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.BaseAppState;
 import com.jme3.scene.Node;
 import com.simsilica.lemur.Panel;
+import galaxy.Science;
 import galaxy.planet.PlanetId;
 import galaxy.plus.snapshot.DiplomacyFacts;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetSnapshot;
+import galaxy.plus.snapshot.ScienceDraft;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.snapshot.TurnReport;
 import galaxy.plus.widgets.DiplomacyWidget;
@@ -17,6 +19,7 @@ import galaxy.plus.widgets.MenuActions;
 import galaxy.plus.widgets.PlanetInfoWidget;
 import galaxy.plus.widgets.PlanetListWidget;
 import galaxy.plus.widgets.ReportWidget;
+import galaxy.plus.widgets.ScienceWidget;
 import galaxy.plus.widgets.ShipGroupListWidget;
 import galaxy.plus.widgets.TopBarControl;
 import galaxy.plus.widgets.TopLeftControl;
@@ -30,7 +33,7 @@ import java.util.Optional;
  * The widgets over the map. Only the top menu is visible until the player asks for another one or is
  * attacked. A click on a planet shows
  * what is known about it, and a second click shows the planet from close up. The lists of planets, ship groups and news find them on
- * the map. Only one of these lists and the list of races is open at a time.
+ * the map. Only one of these lists, the list of races and that of sciences is open at a time.
  */
 public final class StrategicUiState extends BaseAppState implements MapClicks, MenuActions {
 	private final Node widgets = new Node("strategic-widgets");
@@ -42,6 +45,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	private Optional<ShipGroupListWidget> shipGroupList = Optional.empty();
 	private Optional<ReportWidget> reportWidget = Optional.empty();
 	private Optional<DiplomacyWidget> diplomacy = Optional.empty();
+	private Optional<ScienceWidget> sciences = Optional.empty();
 	private Optional<PlanetId> shown = Optional.empty();
 	// chosen in the list, at the planet that is shown or on their way
 	private Optional<ShipGroupId> ships = Optional.empty();
@@ -72,6 +76,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		planetList.ifPresent(list -> list.show(galaxy.planetRows()));
 		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows(), galaxy.canJoinShips(), galaxy.approaches()));
 		diplomacy.ifPresent(panel -> panel.show(new DiplomacyFacts(galaxy)));
+		sciences.ifPresent(panel -> panel.show(galaxy.sciences(), galaxy.takesOrders()));
 		shown.map(galaxy::planet).ifPresentOrElse(this::showPlanet, this::markFlight);
 	}
 
@@ -92,7 +97,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	public void back() {
 		if (shown.isPresent()) {
 			closePlanet();
-		} else if (isOpen(planetList) || isOpen(shipGroupList) || isOpen(reportWidget) || isOpen(diplomacy)) {
+		} else if (isOpen(planetList) || isOpen(shipGroupList) || isOpen(reportWidget) || isOpen(diplomacy) || isOpen(sciences)) {
 			closeLists();
 		} else {
 			getState(GameSessionState.class).leave();
@@ -117,6 +122,11 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	@Override
 	public void switchDiplomacy() {
 		switchList(diplomacy);
+	}
+
+	@Override
+	public void switchSciences() {
+		switchList(sciences);
 	}
 
 	@Override
@@ -166,10 +176,21 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		shipGroupList.ifPresent(Panel::removeFromParent);
 		reportWidget.ifPresent(Panel::removeFromParent);
 		diplomacy.ifPresent(Panel::removeFromParent);
+		sciences.ifPresent(Panel::removeFromParent);
 		if (shown.isEmpty()) {
 			// without the list, nothing would tell what the ring is around
 			closePlanet();
 		}
+	}
+
+	private void create(ScienceDraft draft) {
+		Optional<String> refusal = getState(GameSessionState.class).define(draft);
+		sciences.ifPresent(panel -> refusal.ifPresentOrElse(panel::tell, () -> panel.finish(draft.science().name())));
+	}
+
+	private void remove(Science science) {
+		Optional<String> refusal = getState(GameSessionState.class).remove(science);
+		sciences.ifPresent(panel -> refusal.ifPresent(panel::tell));
 	}
 
 	private void findPlanet(PlanetId id) {
@@ -258,6 +279,10 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 				race -> getState(GameSessionState.class).voteFor(race), this::closeLists);
 		others.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		diplomacy = Optional.of(others);
+
+		ScienceWidget mixes = new ScienceWidget(this::create, this::remove, this::closeLists);
+		mixes.addControl(new TopLeftControl(app.getCamera(), menuHeight));
+		sciences = Optional.of(mixes);
 		show(galaxy);
 	}
 

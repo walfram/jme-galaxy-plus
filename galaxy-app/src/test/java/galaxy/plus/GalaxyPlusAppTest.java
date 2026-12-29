@@ -41,6 +41,7 @@ import galaxy.ship.Engines;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
 import galaxy.ship.Shields;
+import galaxy.ship.TechLevels;
 import galaxy.ship.Weapons;
 import galaxy.state.Launched;
 import galaxy.victory.NoVictory;
@@ -1258,6 +1259,65 @@ class GalaxyPlusAppTest {
 		key(true);
 		key(false);
 		waitUntil(() -> !menuTexts().contains("Diplomacy"));
+	}
+
+	@Test
+	void should_create_a_science_research_it_and_remove_it() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		play(game, generated);
+
+		clickOnIcon(6);
+		waitUntil(() -> menuTexts().containsAll(List.of("New science", "Create")));
+		assertFalse(isEnabled("Copy"));
+		assertFalse(isEnabled("Remove"));
+		clickOnButton("Create");
+		waitUntil(() -> menuTexts().contains("Type a name first"));
+
+		typeName(0, "Fleet tech");
+		// more engines, no cargo
+		clickOnStep("+", 0);
+		clickOnStep("-", 3);
+		clickOnButton("Create");
+		waitUntil(() -> menuTexts().containsAll(List.of("Fleet tech", "50.0%", "25.0%", "0.0%")));
+		assertFalse(menuTexts().contains("Type a name first"));
+		assertEquals(List.of("", "1", "1", "1", "1"), onRenderThread(this::fieldTexts));
+		clickOnButton("Copy");
+		waitUntil(() -> fieldTexts().equals(List.of("", "2", "1", "1", "0")));
+		typeName(0, "Fleet tech");
+		clickOnButton("Create");
+		waitUntil(() -> menuTexts().contains("Science Fleet tech is already defined"));
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Production next turn"));
+		clickOn(textStartingWith("Research Fleet tech: +"));
+		waitUntil(() -> menuTexts().contains("Research Fleet tech"));
+		clickOnButton("Back to map");
+		waitUntil(() -> menuTexts().contains("New science"));
+		assertFalse(isEnabled("Remove"), "A planet researches it");
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		TechLevels levels = onRenderThread(player::techLevels);
+		assertEquals(2.0 * (levels.weapons().value() - 1.0), levels.engines().value() - 1.0, 1e-9);
+		assertEquals(1.0, levels.cargo().value());
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Production next turn"));
+		clickOn(textStartingWith("Materials: +"));
+		waitUntil(() -> product(home, game).equals(new Product.RawMaterials()));
+		clickOnButton("Back to map");
+		waitUntil(() -> isEnabled("Remove"));
+		clickOnButton("Remove");
+		waitUntil(() -> !menuTexts().contains("Fleet tech"));
+		assertEquals(0, onRenderThread(player.sciences()::size));
+		clickOn("Undo");
+		waitUntil(() -> menuTexts().contains("Fleet tech"));
+		key(true);
+		key(false);
+		waitUntil(() -> !menuTexts().contains("Sciences") && !menuTexts().contains("New science"));
 	}
 
 	@Test

@@ -45,6 +45,7 @@ public final class TopMenuWidget extends Container {
 		add("SpaceShip_Flight", "Ship groups").addClickCommands(source -> player.switchShipGroupList());
 		add("Transmitter", "Report of the last turn").addClickCommands(source -> player.switchReport());
 		add("Hand", "Diplomacy").addClickCommands(source -> player.switchDiplomacy());
+		add("Telescope", "Sciences").addClickCommands(source -> player.switchSciences());
 		icons.addChild(hint);
 
 		turn = addChild(new Label(""));

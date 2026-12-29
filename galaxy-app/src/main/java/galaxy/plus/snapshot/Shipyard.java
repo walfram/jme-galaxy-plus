@@ -36,7 +36,7 @@ public record Shipyard(TechLevels available, boolean isOwn, double effort) {
 			TechLevels reached = affordable(group, wanted, ships, usable);
 			String from = new Amount(group.levels().level(tech).value()).text();
 			String to = new Amount(reached.level(tech).value()).text();
-			offers.add(offer(name(tech), new HighestLevel(tech), from.equals(to) ? from : from + " to " + to, group, reached, ships, usable));
+			offers.add(offer(new TechName(tech).text(), new HighestLevel(tech), from.equals(to) ? from : from + " to " + to, group, reached, ships, usable));
 		}
 		TechLevels highest = group.levels().max(fitted);
 		if (techs.size() > 1) {
@@ -65,15 +65,6 @@ public record Shipyard(TechLevels available, boolean isOwn, double effort) {
 
 	private double cost(ShipGroupSnapshot group, TechLevels wanted, int ships) {
 		return group.design().upgradeCost(group.levels(), wanted) * ships;
-	}
-
-	private String name(Tech tech) {
-		return switch (tech) {
-			case ENGINES -> "Engines";
-			case WEAPONS -> "Weapons";
-			case SHIELDS -> "Shields";
-			case CARGO -> "Cargo";
-		};
 	}
 
 	private String note(ShipGroupSnapshot group, boolean canImprove) {

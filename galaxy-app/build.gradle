@@ -20,3 +20,8 @@ application {
     // the engine loads native libraries, which newer JDKs warn about
     applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
 }
+
+tasks.named('test') {
+    // every app test starts the whole program, and Groovy's caches would keep all of them and their images in memory
+    jvmArgs '-XX:SoftRefLRUPolicyMSPerMB=0'
+}

@@ -25,7 +25,7 @@ public final class RemoveScience implements Order {
 	@Override
 	public void applyTo(GameContext context) {
 		if (context.productions().isResearching(race, science)) {
-			throw new IllegalStateException("Cannot remove science %s, race %s is still researching it".formatted(science.name(), race.raceId()));
+			throw new IllegalStateException("Cannot remove science %s, race %s is still researching it".formatted(science.name(), race.raceId().value()));
 		}
 
 		race.sciences().remove(science);
