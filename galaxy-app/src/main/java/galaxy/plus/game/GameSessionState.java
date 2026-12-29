@@ -10,6 +10,7 @@ import galaxy.Product;
 import galaxy.Production;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.order.CancelRoute;
 import galaxy.order.DefineShipType;
 import galaxy.order.JoinEqualShipGroups;
 import galaxy.order.LoadPartOfGroup;
@@ -19,6 +20,7 @@ import galaxy.order.NameShipType;
 import galaxy.order.RemoveShipType;
 import galaxy.order.ScrapPartOfGroup;
 import galaxy.order.SendPartOfGroup;
+import galaxy.order.SetRoute;
 import galaxy.order.StartProduction;
 import galaxy.order.UnloadPartOfGroup;
 import galaxy.order.UpgradePartOfGroup;
@@ -29,11 +31,13 @@ import galaxy.plus.saving.PlayedGame;
 import galaxy.plus.saving.SaveFailure;
 import galaxy.plus.saving.UndoHistory;
 import galaxy.plus.snapshot.DesignDraft;
+import galaxy.plus.snapshot.Freight;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.LastTurn;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.ProductionChoices;
+import galaxy.plus.snapshot.RoutePlan;
 import galaxy.plus.snapshot.ShipDesign;
 import galaxy.plus.snapshot.TypedName;
 import galaxy.production.PlanetFactory;
@@ -45,12 +49,13 @@ import galaxy.upgrade.UpgradeTarget;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
  * Holds the game that is being played. It is attached only while there is one, and brings the states that show it:
- * those of the map, of choosing a target for ships there, of a single planet, of ship design and of the list of designs. Only one of these views is enabled at a time.
+ * those of the map, of choosing a target there, of a single planet, of ship design and of the list of designs. Only one of these views is enabled at a time.
  */
 public final class GameSessionState extends BaseAppState {
 	private final RaceId player;
@@ -298,10 +303,52 @@ public final class GameSessionState extends BaseAppState {
 	public void chooseTarget(ShipGroupId id, int ships) {
 		ShipGroup group = group(id);
 		Mission mission = new Mission(game(), group, ships, origin(group));
+		chooseTarget(mission, destination -> send(id, ships, destination));
+	}
+
+	/**
+	 * Goes from a planet to the map, where the player chooses where a cargo route of this planet goes.
+	 */
+	public void chooseRoute(PlanetId source, Freight freight) {
+		Mission mission = new RoutePlan(game(), race(), game().planets().findById(source), freight).mission();
+		chooseTarget(mission, destination -> setRoute(source, freight, destination));
+	}
+
+	private void chooseTarget(Mission mission, Function<PlanetId, Optional<String>> onChoose) {
 		mapView.show(galaxy());
 		mapView.showReach(mission.reachable());
-		target.show(mission);
+		target.show(mission, onChoose);
 		enable(targetStates);
+	}
+
+	/**
+	 * Lets ships take goods from a planet of the player to another one every turn, and shows the first planet again.
+	 *
+	 * @return why it can't be, or empty if it can
+	 */
+	public Optional<String> setRoute(PlanetId source, Freight freight, PlanetId destination) {
+		if (source.equals(destination)) {
+			return Optional.of("Choose another planet, because the route starts here");
+		}
+		Optional<String> refusal = give("route: " + freight.label(), () ->
+				new SetRoute(race(), game().planets().findById(source), freight.cargo(), game().planets().findById(destination)));
+		if (refusal.isEmpty()) {
+			showPlanet(source);
+		}
+		return refusal;
+	}
+
+	/**
+	 * Ends a cargo route. Ships on their way go on.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> endRoute(PlanetId source, Freight freight) {
+		Optional<String> refusal = give("ending route: " + freight.label(), () -> new CancelRoute(race(), game().planets().findById(source), freight.cargo()));
+		if (refusal.isEmpty()) {
+			refreshPlanet(source);
+		}
+		return refusal;
 	}
 
 	/**

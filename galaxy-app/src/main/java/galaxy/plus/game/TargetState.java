@@ -11,26 +11,29 @@ import galaxy.plus.widgets.TargetWidget;
 import galaxy.plus.widgets.TopLeftControl;
 
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
- * The player chooses on the map where to send ships. It tells how far the planet under the mouse is, and a click on it
- * gives the order.
+ * The player chooses on the map where to send ships, or where a cargo route goes. It tells about the planet under the mouse
+ * whether it can be reached, and a click on it gives the order.
  */
 public final class TargetState extends BaseAppState implements MapClicks {
-	private static final String QUESTION = "Click on the planet to send them to. Those with a green ring are within reach.";
-
 	private final Node widgets = new Node("target-widgets");
 	private Optional<TargetWidget> widget = Optional.empty();
 	private Optional<Mission> mission = Optional.empty();
+	private Function<PlanetId, Optional<String>> order = planet -> Optional.empty();
 	private Optional<PlanetId> pointed = Optional.empty();
 
 	/**
 	 * Call it before enabling this state.
+	 *
+	 * @param onChoose gives the order for the planet that was clicked, and says why the game refused it, if it did
 	 */
-	public void show(Mission next) {
+	public void show(Mission next, Function<PlanetId, Optional<String>> onChoose) {
+		order = onChoose;
 		mission = Optional.of(next);
 		pointed = Optional.empty();
-		widget.ifPresent(panel -> panel.show(next.title(), QUESTION));
+		widget.ifPresent(panel -> panel.show(next.title(), next.question()));
 	}
 
 	@Override
@@ -39,7 +42,7 @@ public final class TargetState extends BaseAppState implements MapClicks {
 		// only when it changes, so that a refusal stays readable
 		if (!now.equals(pointed)) {
 			pointed = now;
-			tell(now.flatMap(id -> mission.map(ships -> ships.target(id).text())).orElse(QUESTION));
+			mission.ifPresent(errand -> tell(now.map(id -> errand.target(id).text()).orElse(errand.question())));
 		}
 	}
 
@@ -49,8 +52,7 @@ public final class TargetState extends BaseAppState implements MapClicks {
 
 	@Override
 	public void click(Optional<PlanetSnapshot> planet, boolean twice) {
-		planet.ifPresent(target -> mission.flatMap(ships ->
-				getState(GameSessionState.class).send(ships.group(), ships.ships(), target.id())).ifPresent(this::tell));
+		planet.map(PlanetSnapshot::id).flatMap(order).ifPresent(this::tell);
 	}
 
 	@Override

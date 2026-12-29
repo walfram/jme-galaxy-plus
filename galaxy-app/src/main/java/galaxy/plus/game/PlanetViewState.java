@@ -14,14 +14,17 @@ import galaxy.plus.scene.PlanetGlobe;
 import galaxy.plus.scene.RaceColours;
 import galaxy.plus.scene.ShipModel;
 import galaxy.plus.scene.ShipOrbit;
+import galaxy.plus.snapshot.Freight;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.PlanetFacts;
+import galaxy.plus.snapshot.PlanetRoutes;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.widgets.PlanetColumnWidget;
+import galaxy.plus.widgets.PlanetOrders;
 import galaxy.plus.widgets.ShipGroupsWidget;
 import galaxy.plus.widgets.ShipOrders;
 import galaxy.plus.widgets.TopLeftControl;
@@ -37,9 +40,9 @@ import java.util.Optional;
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
  * planet they show changes. The player names their planets here, and chooses what
- * these make, which ships leave, what they carry, and which are upgraded or scrapped.
+ * these make, where their cargo routes go, which ships leave, what they carry, and which are upgraded or scrapped.
  */
-public final class PlanetViewState extends BaseAppState implements ShipOrders {
+public final class PlanetViewState extends BaseAppState implements ShipOrders, PlanetOrders {
 	private static final int REFINEMENT = 3;
 
 	private final Node planetNode = new Node("planet");
@@ -78,7 +81,7 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 			shipsNode.attachChild(ship);
 		}
 
-		planetWidget.ifPresent(widget -> widget.show(new PlanetFacts(planet), choices));
+		planetWidget.ifPresent(widget -> widget.show(new PlanetFacts(planet), choices, new PlanetRoutes(galaxy, id)));
 		shipsWidget.ifPresent(widget -> widget.show(new ShipGroupFacts(galaxy, id)));
 	}
 
@@ -135,16 +138,35 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 		refusal.ifPresent(text -> shipsWidget.ifPresent(widget -> widget.tell(text)));
 	}
 
-	private void rename(String name) {
+	@Override
+	public void chooseRoute(Freight freight) {
+		shown.ifPresent(id -> getState(GameSessionState.class).chooseRoute(id, freight));
+	}
+
+	@Override
+	public void endRoute(Freight freight) {
+		shown.flatMap(id -> getState(GameSessionState.class).endRoute(id, freight))
+				.ifPresent(refusal -> planetWidget.ifPresent(widget -> widget.tell(refusal)));
+	}
+
+	@Override
+	public void leave() {
+		getState(GameSessionState.class).showMap();
+	}
+
+	@Override
+	public void rename(String name) {
 		shown.flatMap(id -> getState(GameSessionState.class).rename(id, name))
 				.ifPresent(refusal -> planetWidget.ifPresent(widget -> widget.tell(refusal)));
 	}
 
-	private void undo() {
+	@Override
+	public void undo() {
 		shown.ifPresent(getState(GameSessionState.class)::undo);
 	}
 
-	private void produce(Product product) {
+	@Override
+	public void produce(Product product) {
 		shown.ifPresent(id -> getState(GameSessionState.class).produce(id, product));
 	}
 
@@ -154,7 +176,7 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 		planetNode.attachChild(shipsNode);
 
 		Camera camera = app.getCamera();
-		PlanetColumnWidget planet = new PlanetColumnWidget(this::rename, this::undo, () -> getState(GameSessionState.class).showMap(), this::produce);
+		PlanetColumnWidget planet = new PlanetColumnWidget(this);
 		planet.addControl(new TopRightControl(camera));
 		ShipGroupsWidget ships = new ShipGroupsWidget(this);
 		ships.addControl(new TopLeftControl(camera));

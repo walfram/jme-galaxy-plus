@@ -6,38 +6,43 @@ import galaxy.context.GameContext;
 import galaxy.context.SendingRange;
 import galaxy.planet.PlanetId;
 import galaxy.ship.ShipGroup;
-import galaxy.ship.ShipGroupId;
 
 import java.util.List;
 
 /**
- * Ships the player wants to send, and what each planet would be as their destination.
+ * Something the player looks for a planet for, and what each planet would be as the destination.
  *
- * @param ships  how many of the group go
- * @param origin where they start
+ * @param question what the player reads as long as no planet is under the mouse
+ * @param origin   where it starts
  */
-public record Mission(ShipGroupId group, int ships, String design, PlanetId origin, List<Target> targets) {
+public record Mission(String title, String question, PlanetId origin, List<Target> targets) {
 
 	public Mission {
 		targets = List.copyOf(targets);
 	}
 
+	/**
+	 * Sends ships.
+	 *
+	 * @param ships how many of the group go
+	 */
 	public Mission(GameContext game, ShipGroup group, int ships, Planet origin) {
 		this(group, ships, origin, game, new SendingRange(group.owner(), game.planets(), game.map()), new Travel(game.map(), group.speed()));
 	}
 
 	private Mission(ShipGroup group, int ships, Planet origin, GameContext game, SendingRange range, Travel travel) {
-		this(group.shipGroupId(), ships, group.type().name(), origin.planetId(), game.planets().all().stream()
-				.map(planet -> range.covers(planet)
-						? new Target(planet.planetId(), true, planet.equals(origin)
-								? "They stay at planet %s".formatted(planet.name())
-								: "Planet %s: %s".formatted(planet.name(), new Turns(travel.turns(origin.coordinates(), planet.coordinates())).text()))
-						: new Target(planet.planetId(), false, range.explain(planet)))
-				.toList());
-	}
-
-	public String title() {
-		return "Send %d x %s".formatted(ships, design);
+		this(
+				"Send %d x %s".formatted(ships, group.type().name()),
+				"Click on the planet to send them to. Those with a green ring are within reach.",
+				origin.planetId(),
+				game.planets().all().stream()
+						.map(planet -> range.covers(planet)
+								? new Target(planet.planetId(), true, planet.equals(origin)
+										? "They stay at planet %s".formatted(planet.name())
+										: "Planet %s: %s".formatted(planet.name(), new Turns(travel.turns(origin.coordinates(), planet.coordinates())).text()))
+								: new Target(planet.planetId(), false, range.explain(planet)))
+						.toList()
+		);
 	}
 
 	/**
@@ -49,7 +54,7 @@ public record Mission(ShipGroupId group, int ships, String design, PlanetId orig
 	}
 
 	/**
-	 * Where the ships can go, without the planet they are at.
+	 * Where it can go, without the planet it starts at.
 	 */
 	public List<PlanetId> reachable() {
 		return targets.stream().filter(Target::isReachable).map(Target::planet).filter(id -> !id.equals(origin)).toList();

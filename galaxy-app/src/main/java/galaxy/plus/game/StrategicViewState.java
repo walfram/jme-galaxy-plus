@@ -13,6 +13,7 @@ import galaxy.plus.scene.PlanetGeometry;
 import galaxy.plus.scene.PlanetPicking;
 import galaxy.plus.scene.RaceColours;
 import galaxy.plus.scene.Route;
+import galaxy.plus.scene.RouteModel;
 import galaxy.plus.scene.SelectionRing;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetSnapshot;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The map of the galaxy: its planets in the xz plane, the ships between them, and a ring around the planet or
+ * The map of the galaxy: its planets in the xz plane, the ships between them, the player's cargo routes, and a ring around the planet or
  * ships the player looks at.
  */
 public final class StrategicViewState extends BaseAppState {
@@ -34,6 +35,7 @@ public final class StrategicViewState extends BaseAppState {
 	private final Node galaxyNode = new Node("galaxy");
 	private final Node planetsNode = new Node("planets");
 	private final Node flightsNode = new Node("flights");
+	private final Node routesNode = new Node("cargo-routes");
 	private final Node reachNode = new Node("reach");
 	private final Node marksNode = new Node("marks");
 	private GalaxySnapshot galaxy;
@@ -50,6 +52,7 @@ public final class StrategicViewState extends BaseAppState {
 		galaxy = next;
 		planetsNode.detachAllChildren();
 		flightsNode.detachAllChildren();
+		routesNode.detachAllChildren();
 		reachNode.detachAllChildren();
 		RaceColours colours = new RaceColours(galaxy.races());
 		galaxy.planets().forEach(planet -> planetsNode.attachChild(
@@ -58,6 +61,9 @@ public final class StrategicViewState extends BaseAppState {
 		galaxy.ships().forEach(group -> group.journey().ifPresent(journey -> flightsNode.attachChild(
 				new FlightModel(group, new Route(map, group.place(), journey.goal()), colours.of(Optional.of(group.owner())),
 						getApplication().getCamera(), getApplication().getAssetManager()))));
+		galaxy.routes().forEach(route -> routesNode.attachChild(new RouteModel(
+				new Route(map, galaxy.planet(route.source()).coordinates(), galaxy.planet(route.destination()).coordinates()), route.isInReach(),
+				getApplication().getCamera(), getApplication().getAssetManager())));
 	}
 
 	/**
@@ -120,6 +126,7 @@ public final class StrategicViewState extends BaseAppState {
 		show(galaxy);
 		galaxyNode.attachChild(planetsNode);
 		galaxyNode.attachChild(flightsNode);
+		galaxyNode.attachChild(routesNode);
 		galaxyNode.attachChild(reachNode);
 		galaxyNode.attachChild(marksNode);
 	}

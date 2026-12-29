@@ -2,6 +2,7 @@ package galaxy.plus.snapshot;
 
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.SendingRange;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipGroupId;
@@ -24,15 +25,17 @@ import java.util.Optional;
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
  * @param ships   all ship groups, wherever they are
  * @param hasEqualShips whether some ship groups of the player could be joined
+ * @param routes  the cargo routes of the player; those of others are not known
  */
 public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
-							 List<ShipGroupSnapshot> ships, boolean hasEqualShips) {
+							 List<ShipGroupSnapshot> ships, boolean hasEqualShips, List<RouteSnapshot> routes) {
 
 	public GalaxySnapshot {
 		winners = List.copyOf(winners);
 		races = List.copyOf(races);
 		planets = List.copyOf(planets);
 		ships = List.copyOf(ships);
+		routes = List.copyOf(routes);
 	}
 
 	/**
@@ -49,7 +52,11 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 				game.map().size(),
 				game.planets().all().stream().map(planet -> new PlanetSnapshot(planet, game.productions().atPlanet(planet))).toList(),
 				game.shipGroups().all().stream().map(state -> new ShipGroupSnapshot(state, game)).toList(),
-				game.races().playing().stream().filter(race -> race.raceId().equals(player)).anyMatch(game.shipGroups()::hasEqual)
+				game.races().playing().stream().filter(race -> race.raceId().equals(player)).anyMatch(game.shipGroups()::hasEqual),
+				game.races().playing().stream().filter(race -> race.raceId().equals(player))
+						.flatMap(race -> game.planets().ownedBy(race).stream().flatMap(planet -> game.routes().from(planet).stream())
+								.map(route -> new RouteSnapshot(route, new SendingRange(race, game.planets(), game.map()))))
+						.toList()
 		);
 	}
 

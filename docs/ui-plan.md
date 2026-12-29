@@ -42,11 +42,12 @@ Done:
 - [x] **Ship upgrades:** the planet view shows the tech levels of the chosen ships, and what it costs the planet to raise one or all of them. Some or all ships of a group can be upgraded. If the planet's effort isn't enough, the levels shown are those the ships would get. A chosen level below the highest can't be ordered yet.
 - [x] **Scrapping:** in the planet view, for some or all ships of a group, at any planet. The player is asked first, and sees what the planet gets and how many colonists would be lost.
 - [x] **Undo:** takes back the orders of the current turn one by one, on the map and in the planet view. The button says which order is next. Not for turns that have ended, and not after Continue game.
+- [x] **Cargo routes:** "Cargo routes..." in the planet view shows where a planet sends colonists, capital, materials and empty ships every turn. The player chooses the target on the map, as for ships, and can end a route. The map shows the player's routes with an arrow, darker if the target is too far away for now.
 
 Next, in a proposed order:
 
 - [ ] **Settings,** such as the theme.
-- [ ] **Remaining orders:** sciences, diplomacy and votes, fleets, cargo routes and gifts.
+- [ ] **Remaining orders:** sciences, diplomacy and votes, fleets and gifts.
 - [ ] **Visibility:** what a race can see, with rules in the core checked against OpenGS.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 

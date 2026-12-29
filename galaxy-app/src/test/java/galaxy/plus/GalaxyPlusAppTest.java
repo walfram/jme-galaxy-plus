@@ -1094,6 +1094,55 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_set_a_cargo_route_and_end_it() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		Planet near = game.planets().ownedBy(player).stream().filter(planet -> !planet.equals(home)).findFirst().orElseThrow();
+		home.unloadMaterials(new Materials(100.0));
+		play(game, generated);
+
+		showPlanet(home);
+		waitUntil(() -> isEnabled("Cargo routes..."));
+		clickOnButton("Cargo routes...");
+		waitUntil(() -> menuTexts().containsAll(List.of("Cargo routes", "Colonists", "Empty ships")));
+		assertFalse(menuTexts().contains("Production next turn"));
+		assertFalse(isEnabled("End"));
+
+		// for materials
+		clickOnStep("Set...", 2);
+		waitUntil(() -> menuTexts().containsAll(List.of("Cargo route: Materials", "Cancel")));
+		clickOnPlanet(home);
+		waitUntil(() -> menuTexts().contains("Choose another planet, because the route starts here"));
+		clickOnPlanet(near);
+		waitUntil(() -> menuTexts().containsAll(List.of("to " + near.name(), "Undo route: Materials")));
+		assertEquals(List.of(near), onRenderThread(() -> game.routes().from(home).stream().map(galaxy.context.Route::destination).toList()));
+
+		clickOnButton("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+		assertTrue(isInScene("cargo route"));
+		onRenderThread(() -> {
+			game.shipGroups().orbit(new ShipGroup(player, HAULER, 1), home);
+			return true;
+		});
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		assertTrue(onRenderThread(() -> game.shipGroups().atPlanet(home).isEmpty()), "The ships have left by themselves");
+
+		showPlanet(home);
+		waitUntil(() -> isEnabled("End"));
+		clickOnStep("End", 2);
+		waitUntil(() -> !isEnabled("End"));
+		clickOnButton("Production...");
+		waitUntil(() -> menuTexts().contains("Production next turn"));
+		clickOnButton("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+		assertFalse(isInScene("cargo route"));
+	}
+
+	@Test
 	void should_take_orders_back() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

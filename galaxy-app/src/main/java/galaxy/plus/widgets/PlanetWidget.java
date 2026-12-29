@@ -6,7 +6,6 @@ import com.simsilica.lemur.event.ConsumingMouseListener;
 import galaxy.plus.snapshot.PlanetFacts;
 
 import java.util.Optional;
-import java.util.function.Consumer;
 
 /**
  * What is known about the planet seen from close up, a field to rename it if it is the player's, a
@@ -19,15 +18,15 @@ public final class PlanetWidget extends Window {
 	private final Container undoing;
 	private final Button undo = new Button("Undo");
 
-	public PlanetWidget(Consumer<String> onRename, Runnable onUndo, Runnable onBack) {
+	public PlanetWidget(PlanetOrders player) {
 		super("Planet");
 		addMouseListener(ConsumingMouseListener.INSTANCE);
 		lines = addChild(new FactsWidget());
 		naming = addChild(new Container());
-		name = new RenameWidget(onRename);
+		name = new RenameWidget(player::rename);
 		undoing = addChild(new Container());
-		undo.addClickCommands(source -> onUndo.run());
-		addChild(new Button("Back to map")).addClickCommands(source -> onBack.run());
+		undo.addClickCommands(source -> player.undo());
+		addChild(new Button("Back to map")).addClickCommands(source -> player.leave());
 	}
 
 	/**
