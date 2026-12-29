@@ -13,9 +13,11 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * One line of a {@link TableList}, or the titles above it.
+ * One line of a {@link TableList}, or the titles above it. A text that is too long for its column ends with dots.
  */
 final class TableRow<T> extends Container {
+	private static final String CUT = "...";
+
 	private final List<TableColumn<T>> columns;
 	private final List<Label> cells = new ArrayList<>();
 
@@ -39,11 +41,18 @@ final class TableRow<T> extends Container {
 
 	private void fill(Function<TableColumn<T>, String> text) {
 		for (int i = 0; i < cells.size(); i++) {
-			Label cell = cells.get(i);
-			cell.setText(text.apply(columns.get(i)));
-			// forgets the size it had with the text before
-			cell.setPreferredSize(null);
-			cell.setPreferredSize(new Vector3f(columns.get(i).width(), cell.getPreferredSize().y, 0f));
+			fill(cells.get(i), text.apply(columns.get(i)), columns.get(i).width());
 		}
+	}
+
+	private void fill(Label cell, String text, float width) {
+		// forgets the size it had with the text before
+		cell.setPreferredSize(null);
+		cell.setText(text);
+		// a second line would cover the next row
+		for (int length = text.length() - 1; length > 0 && cell.getPreferredSize().x > width; length--) {
+			cell.setText(text.substring(0, length).stripTrailing() + CUT);
+		}
+		cell.setPreferredSize(new Vector3f(width, cell.getPreferredSize().y, 0f));
 	}
 }

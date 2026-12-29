@@ -15,14 +15,21 @@ public final class PlanetColumnWidget extends Container {
 	private final PlanetWidget planet;
 	private final ProductionWidget production;
 
-	public PlanetColumnWidget(Runnable onBack, Consumer<Product> onChoose) {
-		planet = addChild(new PlanetWidget(onBack));
+	public PlanetColumnWidget(Consumer<String> onRename, Runnable onBack, Consumer<Product> onChoose) {
+		planet = addChild(new PlanetWidget(onRename, onBack));
 		production = new ProductionWidget(onChoose);
 	}
 
 	public void show(PlanetFacts facts, Optional<ProductionChoices> choices) {
-		planet.show(facts);
+		planet.show(facts, choices.isPresent());
 		choices.ifPresentOrElse(this::offer, () -> removeChild(production));
+	}
+
+	/**
+	 * Why the planet can't have its new name.
+	 */
+	public void tell(String text) {
+		planet.tell(text);
 	}
 
 	private void offer(ProductionChoices choices) {

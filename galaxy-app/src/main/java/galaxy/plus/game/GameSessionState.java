@@ -14,6 +14,8 @@ import galaxy.order.DefineShipType;
 import galaxy.order.JoinEqualShipGroups;
 import galaxy.order.LoadPartOfGroup;
 import galaxy.order.SendShipGroup;
+import galaxy.order.NamePlanet;
+import galaxy.order.NameShipType;
 import galaxy.order.RemoveShipType;
 import galaxy.order.SendPartOfGroup;
 import galaxy.order.StartProduction;
@@ -31,6 +33,7 @@ import galaxy.plus.snapshot.LastTurn;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.ShipDesign;
+import galaxy.plus.snapshot.TypedName;
 import galaxy.production.PlanetFactory;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipGroup;
@@ -160,6 +163,20 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
+	 * Gives a planet of the player another name.
+	 *
+	 * @return why it can't have this name, or empty if it can
+	 */
+	public Optional<String> rename(PlanetId id, String name) {
+		TypedName typed = new TypedName(name);
+		Optional<String> refusal = typed.problem().or(() -> give(() -> new NamePlanet(race(), game.planets().findById(id), typed.value())));
+		if (refusal.isEmpty()) {
+			planetView.show(galaxy(), id, choices(id));
+		}
+		return refusal;
+	}
+
+	/**
 	 * Empty if the player can't give orders to this planet.
 	 */
 	private Optional<ProductionChoices> choices(PlanetId id) {
@@ -214,6 +231,22 @@ public final class GameSessionState extends BaseAppState {
 		Optional<String> refusal = give(() -> new RemoveShipType(race(), design));
 		if (refusal.isEmpty()) {
 			refreshDesignList();
+		}
+		return refusal;
+	}
+
+	/**
+	 * Gives a ship design another name, and with it all its ships. If the same design already has this name, the two
+	 * become one.
+	 *
+	 * @return why it can't have this name, or empty if it can
+	 */
+	public Optional<String> rename(ShipType design, String name) {
+		TypedName typed = new TypedName(name);
+		Optional<String> refusal = typed.problem().or(() -> give(() -> new NameShipType(race(), design, typed.value())));
+		if (refusal.isEmpty()) {
+			refreshDesignList();
+			designList.mark(typed.value());
 		}
 		return refusal;
 	}

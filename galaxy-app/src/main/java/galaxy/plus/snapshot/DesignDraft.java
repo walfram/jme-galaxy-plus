@@ -18,11 +18,6 @@ import java.util.stream.Stream;
  * @param parts the text for each part
  */
 public record DesignDraft(String name, Map<ShipPart, String> parts) {
-	// longer names don't fit into the lists
-	private static final int LONGEST_NAME = 15;
-	// what the font can show
-	private static final String READABLE = "[ -~]*";
-
 	public DesignDraft {
 		parts = Map.copyOf(parts);
 	}
@@ -73,7 +68,7 @@ public record DesignDraft(String name, Map<ShipPart, String> parts) {
 	 */
 	public ShipType design() {
 		return new ShipType(
-				name.strip(),
+				new TypedName(name).value(),
 				new Engines(number(ShipPart.ENGINES)),
 				new Weapons((int) number(ShipPart.GUNS), number(ShipPart.CALIBER)),
 				new Shields(number(ShipPart.SHIELDS)),
@@ -90,13 +85,7 @@ public record DesignDraft(String name, Map<ShipPart, String> parts) {
 	}
 
 	private Optional<String> nameProblem() {
-		if (name.isBlank()) {
-			return Optional.of("Give the design a name");
-		}
-		if (name.strip().length() > LONGEST_NAME) {
-			return Optional.of("A name can have at most %d characters".formatted(LONGEST_NAME));
-		}
-		return name.matches(READABLE) ? Optional.empty() : Optional.of("A name can only have English letters, digits and common signs");
+		return name.isBlank() ? Optional.of("Give the design a name") : new TypedName(name).problem();
 	}
 
 	private double number(ShipPart part) {

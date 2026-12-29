@@ -729,7 +729,10 @@ class GalaxyPlusAppTest {
 		float height = cameraLocation().y;
 		Vector3f title = middleOf("Population");
 		move((int) title.x, (int) title.y, 120);
-		clickOn("Planets of others too");
+		// on its text, because the rest of its width takes no clicks
+		Vector3f others = onRenderThread(() -> labels().stream().filter(label -> "Planets of others too".equals(label.getText())).findFirst().orElseThrow()
+				.getWorldTranslation().add(40f, -12f, 0f));
+		click((int) others.x, (int) others.y);
 		waitUntil(() -> menuTexts().contains("Planets: " + game.planets().all().size()));
 		assertEquals(height, cameraLocation().y, 0.01f, "The wheel is for the list there");
 
@@ -1048,6 +1051,94 @@ class GalaxyPlusAppTest {
 
 		clickOn("View planet");
 		waitUntil(() -> menuTexts().contains("Red: 6 x Hauler"));
+	}
+
+	@Test
+	void should_rename_a_planet() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		Planet other = homeOf(game.races().playing().getLast(), game);
+		play(game, generated);
+
+		showPlanet(other);
+		waitUntil(() -> menuTexts().contains("Planet " + other.name()));
+		assertFalse(menuTexts().contains("Rename"), "It isn't the player's");
+		clickOnButton("Back to map");
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Rename"));
+		typeName(0, other.name());
+		clickOnButton("Rename");
+		waitUntil(() -> menuTexts().contains("Planet name %s is already in use".formatted(other.name())));
+		typeName(0, "Earth");
+		clickOnButton("Rename");
+		waitUntil(() -> menuTexts().contains("Planet Earth"));
+		assertTrue(menuTexts().stream().noneMatch(text -> text.contains("already in use")));
+		assertTrue(onRenderThread(() -> home.isNamed("Earth")));
+
+		clickOnButton("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+		clickOnIcon(0);
+		waitUntil(() -> menuTexts().contains("Earth"));
+		clickOnIcon(0);
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Rename"));
+		typeName(0, "W".repeat(15));
+		clickOnButton("Rename");
+		waitUntil(() -> menuTexts().contains("Planet " + "W".repeat(15)));
+		clickOnButton("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+		clickOnIcon(0);
+		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.matches("W+\\.\\.\\.")));
+	}
+
+	@Test
+	void should_rename_a_ship_design() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		player.shipTypes().all().forEach(player.shipTypes()::remove);
+		player.shipTypes().add(HAULER);
+		player.shipTypes().add(new ShipType("Mice", new Engines(2.5)));
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 5), homeOf(player, game));
+		play(game, generated);
+
+		clickOnIcon(2);
+		waitUntil(() -> menuTexts().containsAll(List.of("Hauler: 5 ships", "Mice", "Rename")));
+		typeName(0, "Mice");
+		clickOnButton("Rename");
+		waitUntil(() -> menuTexts().contains("Ship type Mice is already defined with a different design"));
+		typeName(0, "Truck");
+		press(KeyInput.KEY_RETURN);
+		// it is behind the other one now, and still chosen
+		waitUntil(() -> menuTexts().containsAll(List.of("Truck: 5 ships", "Truck", "Mice")));
+		assertEquals(List.of("Truck"), onRenderThread(this::fieldTexts));
+		assertEquals("Truck", onRenderThread(() -> game.shipGroups().all().getFirst().group().type().name()));
+	}
+
+	/**
+	 * Replaces what is in a field.
+	 */
+	private void typeName(int field, String name) throws Exception {
+		Vector3f middle = fieldMiddle(field);
+		click((int) middle.x, (int) middle.y);
+		press(KeyInput.KEY_END);
+		for (int left = onRenderThread(() -> fieldTexts().get(field).length()); left > 0; left--) {
+			press(KeyInput.KEY_BACK);
+		}
+		type(name);
+	}
+
+	private void press(int key) throws Exception {
+		onInput(input -> {
+			input.onKeyEvent(new KeyInputEvent(key, '\0', true, false));
+			input.onKeyEvent(new KeyInputEvent(key, '\0', false, false));
+		});
 	}
 
 	@Test

@@ -32,11 +32,11 @@ public final class ShipGroupListWidget extends Window {
 		// clicks beside the lines are not meant for the map behind
 		addMouseListener(ConsumingMouseListener.INSTANCE);
 		table = new TableList<>(List.of(
-				new TableColumn<>("Design", 110f, HAlignment.Left, ShipGroupRow::design),
+				new TableColumn<>("Design", 130f, HAlignment.Left, ShipGroupRow::design),
 				new TableColumn<>("Ships", 45f, HAlignment.Right, ShipGroupRow::ships),
 				new TableColumn<>("   Cargo", 135f, HAlignment.Left, group -> "   " + group.cargo()),
-				new TableColumn<>("Planet", 95f, HAlignment.Left, ShipGroupRow::place),
-				new TableColumn<>("Goes to", 60f, HAlignment.Left, ShipGroupRow::destination),
+				new TableColumn<>("Planet", 130f, HAlignment.Left, ShipGroupRow::place),
+				new TableColumn<>("Goes to", 130f, HAlignment.Left, ShipGroupRow::destination),
 				new TableColumn<>("Arrives in", 70f, HAlignment.Left, ShipGroupRow::arrival)
 		), row -> onChoose.accept(row.group()));
 		addChild(content);

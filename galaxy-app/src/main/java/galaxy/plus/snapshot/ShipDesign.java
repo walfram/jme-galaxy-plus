@@ -48,6 +48,13 @@ public record ShipDesign(ShipType type, int ships, int planets) {
 		return ships == 0 && planets == 0;
 	}
 
+	/**
+	 * A planet knows by its name what it builds, so the name stays until it builds something else.
+	 */
+	public boolean canBeRenamed() {
+		return planets == 0;
+	}
+
 	public List<Fact> lines() {
 		return List.of(
 				size("Engines", type.engines().size()),

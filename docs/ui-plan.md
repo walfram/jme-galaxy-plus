@@ -30,13 +30,14 @@ Done:
 - [x] **Production:** the planet view lists what a planet of the player can make, with the amount for the next turn. A click chooses it. Ship designs can be built.
 - [x] **Sending ships:** "Send..." in the planet view starts it for some or all ships of a group. The map then asks for the target, marks the planets within reach and says why others aren't. Ships on their way and their routes are on the map. A launch can be changed or cancelled until the turn ends.
 - [x] **Loading and unloading ships:** in the planet view, for some or all ships of a group. Ships take as much colonists, capital or materials as there is and as fits; there is no field for a smaller amount yet. Unloading colonists at a free planet settles it.
-- [x] **Ship designs:** a view with the list of designs, the chosen one as a ship, its parts and how good it is. "Copy..." starts a new design from it, and "Remove" deletes one that has no ships and isn't being built. Renaming comes with the remaining orders.
+- [x] **Ship designs:** a view with the list of designs, the chosen one as a ship, its parts and how good it is. "Copy..." starts a new design from it, and "Remove" deletes one that has no ships and isn't being built.
 - [x] **Planet list:** a table over the map with the planets of the player, or all of them, and what each one makes in the next turn. A click on a line brings the planet to the middle of the map and opens its info.
 - [x] **Ship groups:** a table over the map with all groups of the player: how many ships, their cargo, where they are, where they go and when they arrive. A click on a line brings the ships to the middle of the map. At a planet it also opens the planet's info, and "View planet" then has these ships chosen.
 - [x] **Opponents:** automatic players control all other races and give their orders when the player ends the turn. They settle, do research and attack, some earlier and some later. There are no levels of difficulty.
 - [x] **End of the game:** a message in the middle of the map says that the player has won or lost, or is out of the game while others play on. It names the winners and their share of the votes. The player can stay and look at the map, or go to the main menu.
 - [x] **Saving and Continue game:** the game is saved after every turn, when the player goes to the main menu and when the window closes. There is one saved game, in `.galaxy-plus/game.json` in the user's home folder. New game says that it replaces it. If saving fails, a message on the map says what leaving would cost.
 - [x] **Report of the last turn:** a list over the map with battles, bombings, arrivals, new colonies and races leaving. It shows what concerns the player, or everything. A click on a line brings the planet to the middle of the map. It opens by itself when the player has fought or was bombed. The last report is saved with the game; older ones aren't kept.
+- [x] **Names:** the player can rename their planets in the planet view, and their ship designs in the list of designs. A name has at most 15 characters. A design that is being built keeps its name until the planet makes something else. Reports of earlier turns keep the old names.
 - [x] **Joining ship groups:** a button in the list of ship groups joins all groups with the same ships at the same place. Ships are the same if their design, tech levels and cargo are.
 - [x] **Ship upgrades:** the planet view shows the tech levels of the chosen ships, and what it costs the planet to raise one or all of them. Some or all ships of a group can be upgraded. If the planet's effort isn't enough, the levels shown are those the ships would get. A chosen level below the highest can't be ordered yet.
 
@@ -44,7 +45,7 @@ Next, in a proposed order:
 
 - [ ] **Undo** for orders of the current turn.
 - [ ] **Settings,** such as the theme.
-- [ ] **Remaining orders:** sciences, diplomacy and votes, fleets, cargo routes, gifts, scrapping and names.
+- [ ] **Remaining orders:** sciences, diplomacy and votes, fleets, cargo routes, gifts and scrapping.
 - [ ] **Visibility:** what a race can see, with rules in the core checked against OpenGS.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 

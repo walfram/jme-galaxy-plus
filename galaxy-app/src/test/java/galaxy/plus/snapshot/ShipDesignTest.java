@@ -36,6 +36,7 @@ class ShipDesignTest {
 		game.shipGroups().orbit(new ShipGroup(red, MICE), home);
 		assertEquals("Mice: 1 ship", design().text());
 		assertFalse(design().canBeRemoved());
+		assertTrue(design().canBeRenamed(), "The ships get the new name too");
 
 		game.shipGroups().orbit(new ShipGroup(red, MICE, 2), home);
 		assertEquals("Mice: 3 ships", design().text());
@@ -48,6 +49,7 @@ class ShipDesignTest {
 
 		assertEquals(new ShipDesign(MICE, 0, 1), design());
 		assertFalse(design().canBeRemoved());
+		assertFalse(design().canBeRenamed());
 	}
 
 	private ShipDesign design() {

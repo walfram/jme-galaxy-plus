@@ -32,7 +32,7 @@ public final class ReportWidget extends Window {
 		// clicks beside the lines are not meant for the map behind
 		addMouseListener(ConsumingMouseListener.INSTANCE);
 		table = new TableList<>(List.of(
-				new TableColumn<>("Planet", 50f, HAlignment.Left, ReportLine::place),
+				new TableColumn<>("Planet", 130f, HAlignment.Left, ReportLine::place),
 				new TableColumn<>("What happened", 440f, HAlignment.Left, ReportLine::text)
 		), line -> line.planet().ifPresent(onChoose));
 		addChild(content);

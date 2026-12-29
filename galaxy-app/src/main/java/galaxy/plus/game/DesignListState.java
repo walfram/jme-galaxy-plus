@@ -42,10 +42,20 @@ public final class DesignListState extends BaseAppState implements DesignActions
 	public void show(GalaxySnapshot galaxy, TechLevels techLevels, List<ShipDesign> designs) {
 		levels = techLevels;
 		colour = new RaceColours(galaxy.races()).of(Optional.of(galaxy.player()));
-		listWidget.ifPresent(widget -> {
-			widget.show(designs);
-			widget.chosen().ifPresentOrElse(this::choose, this::showNothing);
-		});
+		listWidget.ifPresent(widget -> widget.show(designs));
+		showChosen();
+	}
+
+	/**
+	 * Chooses the design with this name.
+	 */
+	public void mark(String name) {
+		listWidget.ifPresent(widget -> widget.mark(Optional.of(name)));
+		showChosen();
+	}
+
+	private void showChosen() {
+		listWidget.flatMap(DesignListWidget::chosen).ifPresentOrElse(this::choose, this::showNothing);
 	}
 
 	@Override
@@ -73,6 +83,12 @@ public final class DesignListState extends BaseAppState implements DesignActions
 				.ifPresent(refusal -> listWidget.ifPresent(widget -> widget.tell(refusal)));
 	}
 
+	private void rename(String name) {
+		listWidget.flatMap(DesignListWidget::chosen)
+				.flatMap(design -> getState(GameSessionState.class).rename(design.type(), name))
+				.ifPresent(refusal -> designWidget.ifPresent(widget -> widget.tell(refusal)));
+	}
+
 	@Override
 	protected void initialize(Application app) {
 		DisplayedShip displayed = new DisplayedShip(app.getAssetManager());
@@ -85,7 +101,7 @@ public final class DesignListState extends BaseAppState implements DesignActions
 		widgets.attachChild(list);
 		listWidget = Optional.of(list);
 
-		DesignColumnWidget design = new DesignColumnWidget();
+		DesignColumnWidget design = new DesignColumnWidget(this::rename);
 		design.addControl(new TopRightControl(camera));
 		designWidget = Optional.of(design);
 	}

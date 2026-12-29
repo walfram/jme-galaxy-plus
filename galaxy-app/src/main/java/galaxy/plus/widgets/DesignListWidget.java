@@ -23,6 +23,8 @@ public final class DesignListWidget extends Window {
 	private final Button remove = new Button("Remove");
 	private final Label message = new Label("");
 
+	private List<ShipDesign> shown = List.of();
+
 	public DesignListWidget(DesignActions player, Runnable onBack) {
 		super("Ship designs");
 		addMouseListener(ConsumingMouseListener.INSTANCE);
@@ -42,8 +44,8 @@ public final class DesignListWidget extends Window {
 	 */
 	public void show(List<ShipDesign> designs) {
 		Optional<String> before = chosen().map(design -> design.type().name());
-		List<String> names = designs.stream().map(design -> design.type().name()).toList();
-		list.show(designs, before.filter(names::contains).or(() -> names.stream().findFirst()).map(names::indexOf));
+		shown = List.copyOf(designs);
+		mark(before);
 
 		content.clearChildren();
 		if (designs.isEmpty()) {
@@ -52,6 +54,14 @@ public final class DesignListWidget extends Window {
 			content.addChild(list);
 			content.addChild(buttons);
 		}
+	}
+
+	/**
+	 * Chooses the design with this name, or the first one if there is none.
+	 */
+	public void mark(Optional<String> name) {
+		List<String> names = shown.stream().map(design -> design.type().name()).toList();
+		list.show(shown, name.filter(names::contains).or(() -> names.stream().findFirst()).map(names::indexOf));
 		allowRemoving();
 	}
 

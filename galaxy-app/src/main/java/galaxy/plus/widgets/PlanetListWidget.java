@@ -27,7 +27,7 @@ public final class PlanetListWidget extends Window {
 		// clicks beside the lines are not meant for the map behind
 		addMouseListener(ConsumingMouseListener.INSTANCE);
 		table = addChild(new TableList<>(List.of(
-				new TableColumn<>("Planet", 50f, HAlignment.Left, PlanetRow::name),
+				new TableColumn<>("Planet", 130f, HAlignment.Left, PlanetRow::name),
 				new TableColumn<>("Owner", 60f, HAlignment.Left, PlanetRow::owner),
 				new TableColumn<>("Size", 60f, HAlignment.Right, PlanetRow::size),
 				new TableColumn<>("Population", 80f, HAlignment.Right, PlanetRow::population),

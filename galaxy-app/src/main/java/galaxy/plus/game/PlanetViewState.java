@@ -36,8 +36,8 @@ import java.util.Optional;
 
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
- * planet they show changes. The player chooses here what their planets make, which
- * ships leave, what they carry and which are upgraded.
+ * planet they show changes. The player names their planets here, and chooses what
+ * these make, which ships leave, what they carry and which are upgraded.
  */
 public final class PlanetViewState extends BaseAppState implements ShipOrders {
 	private static final int REFINEMENT = 3;
@@ -123,6 +123,11 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 		refusal.ifPresent(text -> shipsWidget.ifPresent(widget -> widget.tell(text)));
 	}
 
+	private void rename(String name) {
+		shown.flatMap(id -> getState(GameSessionState.class).rename(id, name))
+				.ifPresent(refusal -> planetWidget.ifPresent(widget -> widget.tell(refusal)));
+	}
+
 	private void produce(Product product) {
 		shown.ifPresent(id -> getState(GameSessionState.class).produce(id, product));
 	}
@@ -133,7 +138,7 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 		planetNode.attachChild(shipsNode);
 
 		Camera camera = app.getCamera();
-		PlanetColumnWidget planet = new PlanetColumnWidget(() -> getState(GameSessionState.class).showMap(), this::produce);
+		PlanetColumnWidget planet = new PlanetColumnWidget(this::rename, () -> getState(GameSessionState.class).showMap(), this::produce);
 		planet.addControl(new TopRightControl(camera));
 		ShipGroupsWidget ships = new ShipGroupsWidget(this);
 		ships.addControl(new TopLeftControl(camera));
