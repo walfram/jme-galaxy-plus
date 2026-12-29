@@ -1,0 +1,124 @@
+# Refactoring plan for `galaxy-app`
+
+_Written 2026-12-29, after a review of the module at commit `145a3fb`._
+
+**Goal:** smaller classes and packages, orders without a delay on large maps, and no rule written twice. What the player can do stays the same, apart from the messages in step 8.
+
+Each step leaves a working program. The maintainer reviews and commits it before the next one starts.
+
+## Why
+
+| Problem | How it was found |
+|---|---|
+| `GameSessionState` has 809 lines. It switches views, runs turns, saves, takes orders back and gives every kind of order. `PlanetViewState` has about 20 methods that only pass calls on to it | from reading |
+| A `GalaxySnapshot` takes 15 ms with 10 races and 20 planets each (717 ship groups, turn 25), and 2 ms with 5 races and 10 planets each. An order for ships in the planet view makes four of them, so about 60 ms | snapshot time measured, number of snapshots from reading |
+| `menu` and `game` use each other, and so do `settings` and `galaxy.plus` | from reading |
+| `Scrapping` repeats the formula of core's `Scrap`, and `UpgradePlan` part of core's `Upgrade`. If a rule changes, the player sees a wrong preview | from reading |
+| `widgets` has 44 classes, `snapshot` 49 and `game` 21 | counted |
+
+## Steps
+
+### 1. One snapshot per action
+
+- [ ] In `GameSessionState`, make the snapshot once per action, after the order, and pass it to `refreshPlanet`, `choices`, `showPlanet`, `refreshDesignList` and `planetView.mark`.
+
+**Done when** an order for ships makes one snapshot instead of four.
+
+### 2. Faster visibility
+
+`RaceVisibility.identifies` goes through all ship groups each time. A snapshot asks it for every planet and every foreign group.
+
+- [ ] `RaceVisibility.ships()` works out the planets the race sees once, not per foreign group.
+- [ ] A snapshot uses a `Visibility` that has worked out these planets once. This is a new class, because `RaceVisibility` must keep following the live game: `RaceVisibilityTest` relies on it.
+- [ ] See whether `Surroundings` in `galaxy-players` can use it too. That could help with "Faster automatic players" in the [UI plan](ui-plan.md).
+
+**Done when** both kinds of visibility give the same answers in a test, and the snapshot of the large game above is measured again. Aim for less than 5 ms.
+
+### 3. No circles between packages
+
+- [ ] Move `GameOptions` from `menu` to `game`.
+- [ ] `GameSessionState` gets a `Runnable onLeave` instead of looking up `MainMenuViewState`.
+- [ ] Move `DebugShapesState` from `galaxy.plus` to `scene`.
+
+**Done when** `game` doesn't import `menu`, and `settings` doesn't import `galaxy.plus` itself.
+
+### 4. Split `widgets`
+
+Only moves. `widgets` keeps what any view can use.
+
+| Package | Classes |
+|---|---|
+| `widgets` | `Window`, `MessageWidget`, `FactsWidget`, `RenameWidget`, `ChoiceList`, `TableList`, `TableColumn`, `TableRenderer`, `TableRow`, `NumberField`, `WholeNumbers`, `IconButton`, `IconImage`, `HoverListener`, `CentredControl`, `TopBarControl`, `TopLeftControl`, `TopRightControl` |
+| `widgets.map` | `TopMenuWidget`, `MenuActions`, `PlanetInfoWidget`, `PlanetListWidget`, `ShipGroupListWidget`, `ReportWidget`, `DiplomacyWidget`, `ScienceWidget`, `TargetWidget` |
+| `widgets.planet` | `PlanetColumnWidget`, `PlanetWidget`, `PlanetOrders`, `ProductionWidget`, `RoutesWidget`, `ShipGroupsWidget`, `ShipOrders`, `FleetWidget`, `FleetOrders`, `UpgradeWidget`, `ScrapWidget`, `GiftWidget` |
+| `widgets.design` | `DesignListWidget`, `DesignColumnWidget`, `DesignActions`, `ShipDesignWidget`, `ShipFiguresWidget` |
+
+- [ ] Move the classes.
+- [ ] Make public what is used across the new packages: `HoverListener` with its constructor, and in `RenameWidget` the constructor with an action and `offer`.
+
+### 5. Split `snapshot`
+
+Only moves. The new packages may use `snapshot`, but not the other way round.
+
+| Package | Classes |
+|---|---|
+| `snapshot.ships` | `ShipGroupFacts`, `FleetFacts`, `FreeName`, `ShipSelection`, `Shipyard`, `UpgradePlan`, `UpgradeOffer`, `Upgrades`, `Scrapping`, `GiftOffer` |
+| `snapshot.draft` | What the player types: `DesignDraft`, `ScienceDraft`, `ShipPart`, `PartSize`, `TypedName`, `ShipCount` |
+| `snapshot.report` | `LastTurn`, `TurnReport`, `ReportLine` |
+| `snapshot` | All others |
+
+- [ ] Move the classes and their tests.
+- [ ] Make public what is used across the new packages: `GalaxySnapshot.fleets`, `ShipGroupSnapshot.isSameWayAs`, and `PlayerSight` with `visibility`.
+
+### 6. Split `GameSessionState`
+
+- [ ] **`PlayerTurn`**, without jMonkeyEngine: holds the `PlayedGame`, the player and the `UndoHistory`. It gives an order that can be taken back, takes it back, and makes the snapshot.
+- [ ] **`ShipCommands`, `FleetCommands`, `PlanetCommands`, `DesignCommands` and `RaceCommands`** turn what the player wants into orders for `PlayerTurn`. `RaceCommands` is for diplomacy, votes and sciences. They return why an order was refused, and which ships to choose next, but don't refresh any view.
+- [ ] **`Views`**, a small interface to go to the map, a planet, ship design or the list of designs, or to choose a target. `GameSessionState` implements it.
+- [ ] The states of the views use the commands and `Views`, not `GameSessionState`. The methods in `PlanetViewState` that only pass calls on go away where possible.
+- [ ] Unit tests for the commands, which now need no running program.
+
+It can be done one command class at a time, starting with `PlayerTurn` and `FleetCommands`.
+
+**Done when** `GameSessionState` only switches views, ends turns, saves and leaves, in about 250 lines or fewer.
+
+### 7. Split `game`
+
+Needs step 6. Otherwise the new packages would use each other in circles.
+
+| Package | Classes |
+|---|---|
+| `game` | `GameSessionState`, `TurnRunner`, `Opponents`, `GeneratedGame`, `GameOptions` |
+| `game.command` | `PlayerTurn`, the command classes and `Views` |
+| `game.map` | `StrategicViewState`, `StrategicCameraState`, `StrategicUiState`, `InputManagementState`, `MapClicks`, `TargetState`, `EndingState`, `SaveWarningState` |
+| `game.closeup` | `CloseUpCameraState`, `CloseUpInputState`, `PlanetViewState`, `ShipDesignState`, `DesignListState` |
+| `game.input` | `ClickOrDrag`, `DoubleClick`, `PanelsAside`, `PanelUnderCursor` |
+
+`game` uses the other four, and none of them uses `game`. `game.map` and `game.closeup` don't use each other.
+
+`UndoHistory` stays in `saving`, because it reads and writes a `PlayedGame` through methods that only that package can see.
+
+- [ ] Move the classes and their tests, and make the four classes of `game.input` public.
+
+### 8. Rules in one place, and smaller things
+
+Independent of each other, and possible at any time.
+
+- [ ] **Scrapping and upgrades:** core works out the result, and both the order and the preview use it.
+- [ ] **A save from a newer version** gets its own message instead of "can't be read". It is still put aside.
+- [ ] **Number of races:** the most is given once, not in `NewGameWidget`, `GeneratedGame` and the colours of `RaceColours`.
+- [ ] **Share of votes needed to win:** the text in `DiplomacyFacts` gets it from the game, not as fixed words.
+- [ ] **One state for messages over the map** in place of `EndingState` and `SaveWarningState`, which are nearly the same.
+- [ ] **Rename `scene.Route`** to `MapPath`, because core has a `Route` for cargo.
+- [ ] **Split `GalaxyPlusAppTest`** (1,958 lines, 57 tests) by view, with the clicking and waiting in a shared class.
+
+## In every step
+
+- Steps 1 to 7 don't change what tests expect. Only imports, and how objects are created, may change in them.
+- `./gradlew :galaxy-app:test` passes; for steps 2 and 8 also `./gradlew test`.
+- Moves and other changes are separate commits, so that Git recognises the moved files.
+- The package table and class names in [code-design.md](code-design.md) are brought up to date. `settings` is missing there already.
+
+## Not part of this plan
+
+New features, and "Safe and repeatable turns" from the [UI plan](ui-plan.md). That one is easier after step 6, because `PlayerTurn` is then the only place that holds the game.
