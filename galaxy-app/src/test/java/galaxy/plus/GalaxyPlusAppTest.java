@@ -1032,6 +1032,43 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_give_ships_and_a_fleet_away() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet foreign = homeOf(game.races().playing().getLast(), game);
+		game.shipGroups().orbit(new ShipGroup(player, new ShipType("Mice", new Engines(1.0)), 5), foreign);
+		play(game, generated);
+
+		showPlanet(foreign);
+		waitUntil(() -> isEnabled("Give..."));
+		clickOnStep("-", 0);
+		clickOnButton("Give...");
+		waitUntil(() -> menuTexts().containsAll(List.of("Green (War)", "Keep them")));
+		clickOnButton("Keep them");
+		waitUntil(() -> !menuTexts().contains("Green (War)"));
+
+		clickOnButton("Give...");
+		waitUntil(() -> menuTexts().contains("Green (War)"));
+		clickOnButton("Green (War)");
+		waitUntil(() -> menuTexts().containsAll(List.of("Red: 1 x Mice", "Green: 4 x Mice")));
+
+		clickOnButton("New fleet");
+		waitUntil(() -> menuTexts().contains("Fleet 1: 1 ship"));
+		clickOnButton("Give...");
+		waitUntil(() -> menuTexts().contains("Or all of Fleet 1: 1 ship"));
+		Vector3f wholeFleet = onRenderThread(() -> {
+			Label button = labels().stream().filter(label -> label instanceof Button && "Green (War)".equals(label.getText())).toList().getLast();
+			return button.getWorldTranslation().add(button.getSize().x / 2f, -button.getSize().y / 2f, 0f);
+		});
+		click((int) wholeFleet.x, (int) wholeFleet.y);
+		// nobody is left to see the planet
+		waitUntil(() -> menuTexts().contains("End turn"));
+		assertTrue(onRenderThread(() -> game.shipGroups().all().stream().noneMatch(state -> state.group().owner().equals(player))));
+	}
+
+	@Test
 	void should_show_ships_between_planets() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

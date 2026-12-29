@@ -43,6 +43,7 @@ Done:
 - [x] **Scrapping:** in the planet view, for some or all ships of a group, at any planet. The player is asked first, and sees what the planet gets and how many colonists would be lost.
 - [x] **Undo:** takes back the orders of the current turn one by one, on the map and in the planet view. The button says which order is next. Not for turns that have ended, and not after Continue game.
 - [x] **Fleets:** in the planet view, some or all ships of a group start a new fleet, join one at the same planet, or leave theirs. A fleet can be sent, renamed or broken up. It travels at the speed of its slowest ships, so all arrive together. "Send..." still sends ships alone, and takes them out of their fleet. "Let them stay" is for the whole fleet. The list of ship groups shows who is in which fleet. The fleets of others are not shown.
+- [x] **Gifts:** "Give..." in the planet view gives some or all ships of a group, or the whole fleet they are in, to another race. The other race gets them at once and isn't asked. The buttons show how the player treats each race. Automatic players don't react to gifts yet.
 - [x] **Cargo routes:** "Cargo routes..." in the planet view shows where a planet sends colonists, capital, materials and empty ships every turn. The player chooses the target on the map, as for ships, and can end a route. The map shows the player's routes with an arrow, darker if the target is too far away for now.
 - [x] **Diplomacy and votes:** a table over the map with the races in the game, their planets, their votes and the votes they received. The player declares war, guard or peace to the chosen race, or gives it their votes. As in OpenGS, the player doesn't see how others treat them, nor who voted for whom.
 - [x] **Visibility:** the player sees what their race sees, by the rules of OpenGS. Planets they can't see are outlines with a number and a place. Unknown ships are grey diamonds; the list of ship groups says when those that come to the player arrive, how fast they are and how heavy. News from places the player can't see is left out. When the game is over, or the player is out of it, everything is visible.
@@ -51,7 +52,7 @@ Next, in a proposed order:
 
 - [ ] **Opponents that react:** they are at war with everybody and vote for themselves, whatever the player does.
 - [ ] **Settings,** such as the theme.
-- [ ] **Remaining orders:** sciences and gifts, and orders for a whole fleet besides sending: load, unload, upgrade, scrap and merge.
+- [ ] **Remaining orders:** sciences, and orders for a whole fleet besides sending and giving: load, unload, upgrade, scrap and merge.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 
 ## Known gaps

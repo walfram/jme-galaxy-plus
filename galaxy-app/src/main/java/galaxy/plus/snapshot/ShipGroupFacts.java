@@ -14,11 +14,12 @@ import java.util.Optional;
  * @param sendable       those of the groups that the player can send away
  * @param carriers       those of the groups that the player can load or unload, if there is something to load or unload
  * @param fleets         names of all fleets of the player, wherever they are
+ * @param others         the other races in the game
  * @param stock          what the player can take from the planet, empty if it isn't theirs
  * @param takesColonists whether the player's colonists can live here
  */
 public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnapshot> own, Optional<Shipyard> yard, List<ShipGroupSnapshot> sendable, List<ShipGroupSnapshot> carriers,
-							 List<String> fleets, Map<Goods, Double> stock, boolean takesColonists) {
+							 List<String> fleets, List<RaceSnapshot> others, Map<Goods, Double> stock, boolean takesColonists) {
 
 	public ShipGroupFacts {
 		groups = List.copyOf(groups);
@@ -26,6 +27,7 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 		sendable = List.copyOf(sendable);
 		carriers = List.copyOf(carriers);
 		fleets = List.copyOf(fleets);
+		others = List.copyOf(others);
 		stock = Map.copyOf(stock);
 	}
 
@@ -33,7 +35,7 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 	 * No ships at all.
 	 */
 	public ShipGroupFacts() {
-		this(List.of(), List.of(), Optional.empty(), List.of(), List.of(), List.of(), Map.of(), false);
+		this(List.of(), List.of(), Optional.empty(), List.of(), List.of(), List.of(), List.of(), Map.of(), false);
 	}
 
 	public ShipGroupFacts(GalaxySnapshot galaxy, PlanetId planet) {
@@ -50,6 +52,7 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 				own.stream().filter(ShipGroupSnapshot::canStart).toList(),
 				own.stream().filter(group -> group.hold().isOpen() && group.hold().capacity() > 0.0).toList(),
 				galaxy.fleets(),
+				galaxy.standings().stream().filter(race -> !race.id().equals(galaxy.player())).toList(),
 				planet.details().filter(details -> planet.belongsTo(galaxy.player())).map(PlanetDetails::stock).orElse(Map.of()),
 				planet.isIdentified() && planet.owner().isEmpty() || planet.belongsTo(galaxy.player())
 		);
@@ -75,6 +78,13 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 	 */
 	public Optional<FleetFacts> fleet(ShipGroupSnapshot group) {
 		return Optional.of(group).filter(own::contains).filter(ships -> ships.hold().isOpen()).map(ships -> new FleetFacts(ships, own, fleets));
+	}
+
+	/**
+	 * How some ships of a group can be given away. Empty if the player can't do that here.
+	 */
+	public Optional<GiftOffer> gift(ShipGroupSnapshot group, int ships) {
+		return fleet(group).filter(membership -> !others.isEmpty()).map(membership -> new GiftOffer(group, ships, membership, others));
 	}
 
 	public boolean canSend(ShipGroupSnapshot group) {

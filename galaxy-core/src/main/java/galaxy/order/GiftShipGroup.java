@@ -27,16 +27,22 @@ public final class GiftShipGroup implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
+		check(context);
+		new Gift(race, recipient).handOver(shipGroup, context);
+	}
+
+	/**
+	 * Refuses the order if it can't be carried out. Changes nothing.
+	 */
+	void check(GameContext context) {
 		if (!shipGroup.owner().equals(race)) {
-			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
+			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.label(), race.raceId().value()));
 		}
 
 		if (!context.shipGroups().contains(shipGroup)) {
-			throw new IllegalStateException("Ship group %s is no longer in the game".formatted(shipGroup.shipGroupId()));
+			throw new IllegalStateException("Ship group %s is no longer in the game".formatted(shipGroup.label()));
 		}
 
-		Gift gift = new Gift(race, recipient);
-		gift.requirePossible(context);
-		gift.handOver(shipGroup, context);
+		new Gift(race, recipient).requirePossible(context);
 	}
 }

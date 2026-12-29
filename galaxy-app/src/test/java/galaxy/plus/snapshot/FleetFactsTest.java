@@ -81,6 +81,19 @@ class FleetFactsTest {
 	}
 
 	@Test
+	void should_offer_ships_and_their_fleet_as_a_gift() {
+		orbiting(green, SNAIL, 1, home);
+		GiftOffer alone = facts().gift(snapshot(mice), 2).orElseThrow();
+		assertEquals(Optional.empty(), alone.fleetText());
+		assertTrue(alone.text().startsWith("Give 2 x Mice away?"));
+		assertEquals(List.of("Green (War)"), alone.recipients().stream().map(alone::label).toList());
+
+		join(mice, "Strike");
+		assertEquals(Optional.of("Or all of Strike: 3 ships"), facts().gift(snapshot(mice), 2).orElseThrow().fleetText());
+		assertEquals(Optional.empty(), facts().gift(facts().groups().getLast(), 1), "They aren't the player's");
+	}
+
+	@Test
 	void should_send_a_fleet_at_the_speed_of_its_slowest_ships() {
 		Mission alone = new Mission(game, mice, 3, home);
 		join(mice, "Strike");

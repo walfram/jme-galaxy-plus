@@ -14,6 +14,8 @@ import galaxy.order.CancelRoute;
 import galaxy.order.DefineShipType;
 import galaxy.order.DiplomacyChange;
 import galaxy.order.DisbandFleet;
+import galaxy.order.GiftFleet;
+import galaxy.order.GiftPartOfGroup;
 import galaxy.order.JoinEqualShipGroups;
 import galaxy.order.JoinFleetWithPartOfGroup;
 import galaxy.order.LeaveFleet;
@@ -462,9 +464,37 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> scrap(ShipGroupId id, int ships) {
+		return partWith("scrapping " + label(id, ships), id, () -> new ScrapPartOfGroup(race(), group(id), ships));
+	}
+
+	/**
+	 * Gives ships of a group to another race. The others of the group stay as they are.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> giveShips(ShipGroupId id, int ships, RaceId recipient) {
+		return partWith("giving %s to %s".formatted(label(id, ships), recipient.value()), id,
+				() -> new GiftPartOfGroup(race(), group(id), ships, new ShipGroupId(), game().races().raceById(recipient)));
+	}
+
+	/**
+	 * Gives a whole fleet to another race.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> giveFleet(ShipGroupId member, RaceId recipient) {
+		String fleet = fleetOf(member);
+		return partWith("giving %s to %s".formatted(fleet, recipient.value()), member, () -> new GiftFleet(race(), fleet, game().races().raceById(recipient)));
+	}
+
+	/**
+	 * Does something after which the player no longer has the ships, and shows the planet they were at.
+	 */
+	private Optional<String> partWith(String what, ShipGroupId id, Supplier<Order> order) {
 		// afterwards there may be no group to ask
 		Optional<PlanetId> planet = game().shipGroups().planetInReach(group(id)).map(Planet::planetId);
-		Optional<String> refusal = give("scrapping " + label(id, ships), () -> new ScrapPartOfGroup(race(), group(id), ships));
+		Optional<String> refusal = give(what, order);
 		if (refusal.isEmpty()) {
 			planet.ifPresent(this::refreshPlanet);
 		}

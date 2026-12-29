@@ -7,6 +7,7 @@ import com.simsilica.lemur.Panel;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import com.simsilica.lemur.style.ElementId;
 import galaxy.plus.snapshot.FleetFacts;
+import galaxy.plus.snapshot.GiftOffer;
 import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.Scrapping;
 import galaxy.plus.snapshot.ShipCount;
@@ -24,7 +25,7 @@ import java.util.stream.Stream;
 
 /**
  * The ship groups at a planet. The player chooses one of their own, and how many of its ships to
- * send, load, unload, upgrade, scrap or put into a fleet.
+ * send, load, unload, upgrade, scrap, give away or put into a fleet.
  */
 public final class ShipGroupsWidget extends Window {
 	private static final float WIDTH = 270f;
@@ -36,17 +37,20 @@ public final class ShipGroupsWidget extends Window {
 	private final Button send = new Button("Send...");
 	private final Button stay = new Button("Let them stay");
 	private final Button scrap = new Button("Scrap...");
+	private final Button give = new Button("Give...");
 	private final Container cargo = new Container();
 	private final Map<Goods, Button> load = new EnumMap<>(Goods.class);
 	private final Button unload = new Button("Unload");
 	private final FleetWidget fleet;
 	private final UpgradeWidget upgrades;
 	private final ScrapWidget confirmation;
+	private final GiftWidget gifts;
 	private final Label message = new Label("");
 
 	private ShipGroupFacts facts = new ShipGroupFacts();
 	// what the player is asked about now
 	private Optional<Scrapping> asked = Optional.empty();
+	private Optional<GiftOffer> offered = Optional.empty();
 
 	public ShipGroupsWidget(ShipOrders player, FleetOrders admiral) {
 		super("Ship groups");
@@ -60,6 +64,7 @@ public final class ShipGroupsWidget extends Window {
 		buttons.addChild(send).addClickCommands(source -> withShips(player::send));
 		buttons.addChild(stay, 1).addClickCommands(source -> chosen().map(ShipGroupSnapshot::id).ifPresent(player::stay));
 		buttons.addChild(scrap, 2).addClickCommands(source -> askToScrap());
+		buttons.addChild(give, 3).addClickCommands(source -> askWhoGetsThem());
 
 		Container goods = cargo.addChild(new Container());
 		goods.addChild(new Label("Load"));
@@ -72,7 +77,9 @@ public final class ShipGroupsWidget extends Window {
 
 		fleet = new FleetWidget(admiral, this::withShips);
 		upgrades = new UpgradeWidget(target -> withShips((group, number) -> player.upgrade(group, number, target)));
-		confirmation = new ScrapWidget(() -> withShips(player::scrap), () -> asked = Optional.empty());
+		confirmation = new ScrapWidget(() -> withShips(player::scrap), this::askNothing);
+		gifts = new GiftWidget(race -> withShips((group, number) -> player.give(group, number, race)),
+				race -> chosen().map(ShipGroupSnapshot::id).ifPresent(group -> admiral.giveFleet(group, race)), this::askNothing);
 	}
 
 	/**
@@ -99,13 +106,13 @@ public final class ShipGroupsWidget extends Window {
 
 	private void show(ShipGroupFacts next, Optional<ShipGroupId> wanted) {
 		facts = next;
-		asked = Optional.empty();
+		askNothing();
 		List<ShipGroupId> ids = facts.groups().stream().map(ShipGroupSnapshot::id).toList();
 		Optional<Integer> marked = wanted.filter(ids::contains).map(ids::indexOf)
 				.or(() -> Stream.of(facts.sendable(), facts.carriers(), facts.own()).flatMap(List::stream).findFirst().map(facts.groups()::indexOf));
 		list.show(facts.groups(), marked);
 
-		List.of(none, list, orders, cargo, fleet, upgrades, confirmation, message).forEach(this::removeChild);
+		List.of(none, list, orders, cargo, fleet, upgrades, confirmation, gifts, message).forEach(this::removeChild);
 		addChild(facts.groups().isEmpty() ? none : list);
 		if (!facts.own().isEmpty()) {
 			addChild(orders);
@@ -131,18 +138,21 @@ public final class ShipGroupsWidget extends Window {
 		unload.setEnabled(counted.filter(facts::canUnload).isPresent());
 		stay.setEnabled(chosen().filter(facts::canSend).flatMap(ShipGroupSnapshot::journey).isPresent());
 		scrap.setEnabled(scrapping().isPresent());
+		give.setEnabled(gift().isPresent());
 
 		Optional<FleetFacts> membership = chosen().flatMap(facts::fleet);
 		membership.ifPresent(found -> chosen().ifPresent(group -> fleet.show(group.id(), found, counted.isPresent())));
 
-		// the question is about these ships only
+		// the questions are about these ships only
 		asked = asked.filter(scrapping().stream().toList()::contains);
-		Optional<Upgrades> offered = chosen().filter(group -> asked.isEmpty()).flatMap(group -> facts.upgrades(group, count(group).number().orElse(0)));
-		offered.ifPresent(upgrades::show);
-		place(fleet, membership.isPresent());
-		// the question takes the place of the upgrades
-		place(upgrades, offered.isPresent());
+		offered = offered.filter(gift().stream().toList()::contains);
+		Optional<Upgrades> levels = chosen().filter(group -> asked.isEmpty() && offered.isEmpty()).flatMap(group -> facts.upgrades(group, count(group).number().orElse(0)));
+		levels.ifPresent(upgrades::show);
+		// a question takes the place of the upgrades, and that about gifts also needs the place of the fleet
+		place(fleet, membership.isPresent() && offered.isEmpty());
+		place(upgrades, levels.isPresent());
 		place(confirmation, asked.isPresent());
+		place(gifts, offered.isPresent());
 	}
 
 	private void place(Panel part, boolean isShown) {
@@ -153,7 +163,23 @@ public final class ShipGroupsWidget extends Window {
 		}
 	}
 
+	private void askNothing() {
+		asked = Optional.empty();
+		offered = Optional.empty();
+	}
+
+	private void askWhoGetsThem() {
+		askNothing();
+		offered = gift();
+		offered.ifPresent(gifts::show);
+	}
+
+	private Optional<GiftOffer> gift() {
+		return chosen().flatMap(group -> count(group).number().flatMap(number -> facts.gift(group, number)));
+	}
+
 	private void askToScrap() {
+		askNothing();
 		asked = scrapping();
 		asked.ifPresent(confirmation::show);
 	}

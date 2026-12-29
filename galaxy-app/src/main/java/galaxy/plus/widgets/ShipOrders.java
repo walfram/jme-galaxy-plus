@@ -1,6 +1,7 @@
 package galaxy.plus.widgets;
 
 import galaxy.plus.snapshot.Goods;
+import galaxy.race.RaceId;
 import galaxy.ship.ShipGroupId;
 import galaxy.upgrade.UpgradeTarget;
 
@@ -32,4 +33,9 @@ public interface ShipOrders {
 	 * Takes ships apart.
 	 */
 	void scrap(ShipGroupId group, int ships);
+
+	/**
+	 * Another race gets the ships at once.
+	 */
+	void give(ShipGroupId group, int ships, RaceId recipient);
 }

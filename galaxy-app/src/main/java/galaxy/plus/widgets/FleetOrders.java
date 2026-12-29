@@ -1,5 +1,6 @@
 package galaxy.plus.widgets;
 
+import galaxy.race.RaceId;
 import galaxy.ship.ShipGroupId;
 
 /**
@@ -30,4 +31,9 @@ public interface FleetOrders {
 	void breakUpFleet(ShipGroupId member);
 
 	void sendFleet(ShipGroupId member);
+
+	/**
+	 * Another race gets the whole fleet at once.
+	 */
+	void giveFleet(ShipGroupId member, RaceId recipient);
 }

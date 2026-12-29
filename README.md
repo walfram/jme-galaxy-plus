@@ -34,7 +34,7 @@ The orders, all in the package `galaxy.order`:
 |---|---|
 | Planets | `StartProduction`, `NamePlanet` |
 | Ship types and sciences | `DefineShipType`, `NameShipType`, `RemoveShipType`, `DefineScience`, `RemoveScience` |
-| Ship groups | `SendShipGroup`, `SendPartOfGroup`, `SplitShipGroup`, `JoinEqualShipGroups`, `UpgradeShipGroup`, `ScrapShipGroup`, `GiftShipGroup` |
+| Ship groups | `SendShipGroup`, `SendPartOfGroup`, `SplitShipGroup`, `JoinEqualShipGroups`, `UpgradeShipGroup`, `ScrapShipGroup`, `GiftShipGroup`, `GiftPartOfGroup` |
 | Fleets | [Ten of their own](#how-fleets-work), `ScrapFleet`, `GiftFleet` |
 | Cargo | `LoadShipGroup`, `LoadPartOfGroup`, `UnloadShipGroup`, `UnloadPartOfGroup`, `SetRoute`, `CancelRoute`, `ChangeAutoUnload` |
 | The race | `DiplomacyChange`, `VoteFor`, `QuitGame` |
@@ -121,6 +121,7 @@ A race can give ships to any other race still in the game, with `GiftShipGroup` 
 
 - **Where they are:** in orbit, in upgrade or in hyperspace, nothing changes but the owner. Launched ships go into the transfer state: the new owner can't redirect them, and they leave when the turn runs. If their destination is out of the new owner's [sending range](#how-galaxy-core-fits-together), they stay in orbit instead.
 - **Ship types:** the new owner gets the design too. If the name already belongs to another design of theirs, the new one is called `Drone_2`, and so on.
+- **To give only some ships of a group**, use `GiftPartOfGroup`. It splits them off first.
 - **Fleets:** a group given alone leaves its fleet. A whole fleet stays together and is named after the giver, such as `Red_Strike`.
 
 ### How cargo and settling work

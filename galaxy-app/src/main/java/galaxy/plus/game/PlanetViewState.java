@@ -30,6 +30,7 @@ import galaxy.plus.widgets.ShipGroupsWidget;
 import galaxy.plus.widgets.ShipOrders;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
+import galaxy.race.RaceId;
 import galaxy.ship.ShipGroupId;
 import galaxy.upgrade.UpgradeTarget;
 import jme3utilities.mesh.Icosphere;
@@ -41,7 +42,7 @@ import java.util.Optional;
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
  * planet they show changes. The player names their planets here, and chooses what
- * these make, where their cargo routes go, which ships leave, what they carry, which form a fleet, and which are upgraded or scrapped.
+ * these make, where their cargo routes go, which ships leave, what they carry, which form a fleet, and which are upgraded, scrapped or given away.
  */
 public final class PlanetViewState extends BaseAppState implements ShipOrders, FleetOrders, PlanetOrders {
 	private static final int REFINEMENT = 3;
@@ -163,6 +164,16 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 	@Override
 	public void sendFleet(ShipGroupId member) {
 		getState(GameSessionState.class).chooseFleetTarget(member);
+	}
+
+	@Override
+	public void give(ShipGroupId group, int ships, RaceId recipient) {
+		tell(getState(GameSessionState.class).giveShips(group, ships, recipient));
+	}
+
+	@Override
+	public void giveFleet(ShipGroupId member, RaceId recipient) {
+		tell(getState(GameSessionState.class).giveFleet(member, recipient));
 	}
 
 	private void tell(Optional<String> refusal) {
