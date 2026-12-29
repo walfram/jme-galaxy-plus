@@ -26,9 +26,10 @@ import java.util.Optional;
  * @param ships   all ship groups, wherever they are
  * @param hasEqualShips whether some ship groups of the player could be joined
  * @param routes  the cargo routes of the player; those of others are not known
+ * @param standings the races that are still in the game
  */
 public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
-							 List<ShipGroupSnapshot> ships, boolean hasEqualShips, List<RouteSnapshot> routes) {
+							 List<ShipGroupSnapshot> ships, boolean hasEqualShips, List<RouteSnapshot> routes, List<RaceSnapshot> standings) {
 
 	public GalaxySnapshot {
 		winners = List.copyOf(winners);
@@ -36,6 +37,7 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 		planets = List.copyOf(planets);
 		ships = List.copyOf(ships);
 		routes = List.copyOf(routes);
+		standings = List.copyOf(standings);
 	}
 
 	/**
@@ -56,6 +58,9 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 				game.races().playing().stream().filter(race -> race.raceId().equals(player))
 						.flatMap(race -> game.planets().ownedBy(race).stream().flatMap(planet -> game.routes().from(planet).stream())
 								.map(route -> new RouteSnapshot(route, new SendingRange(race, game.planets(), game.map()))))
+						.toList(),
+				game.races().playing().stream()
+						.map(race -> new RaceSnapshot(race, game.races().playing().stream().filter(own -> own.raceId().equals(player)).findFirst(), game))
 						.toList()
 		);
 	}

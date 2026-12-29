@@ -20,6 +20,11 @@ public interface MenuActions {
 	 */
 	void switchReport();
 
+	/**
+	 * Opens the list of races, or closes it if it is open.
+	 */
+	void switchDiplomacy();
+
 	void createShipDesign();
 
 	void showShipDesigns();

@@ -6,11 +6,13 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.scene.Node;
 import com.simsilica.lemur.Panel;
 import galaxy.planet.PlanetId;
+import galaxy.plus.snapshot.DiplomacyFacts;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.snapshot.TurnReport;
+import galaxy.plus.widgets.DiplomacyWidget;
 import galaxy.plus.widgets.MenuActions;
 import galaxy.plus.widgets.PlanetInfoWidget;
 import galaxy.plus.widgets.PlanetListWidget;
@@ -28,7 +30,7 @@ import java.util.Optional;
  * The widgets over the map. Only the top menu is visible until the player asks for another one or is
  * attacked. A click on a planet shows
  * what is known about it, and a second click shows the planet from close up. The lists of planets, ship groups and news find them on
- * the map, and only one of them is open at a time.
+ * the map. Only one of these lists and the list of races is open at a time.
  */
 public final class StrategicUiState extends BaseAppState implements MapClicks, MenuActions {
 	private final Node widgets = new Node("strategic-widgets");
@@ -39,6 +41,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	private Optional<PlanetListWidget> planetList = Optional.empty();
 	private Optional<ShipGroupListWidget> shipGroupList = Optional.empty();
 	private Optional<ReportWidget> reportWidget = Optional.empty();
+	private Optional<DiplomacyWidget> diplomacy = Optional.empty();
 	private Optional<PlanetId> shown = Optional.empty();
 	// chosen in the list, at the planet that is shown or on their way
 	private Optional<ShipGroupId> ships = Optional.empty();
@@ -68,6 +71,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		topMenu.ifPresent(menu -> menu.show(galaxy));
 		planetList.ifPresent(list -> list.show(galaxy.planetRows()));
 		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows(), galaxy.canJoinShips()));
+		diplomacy.ifPresent(panel -> panel.show(new DiplomacyFacts(galaxy)));
 		shown.map(galaxy::planet).ifPresentOrElse(this::showPlanet, this::markFlight);
 	}
 
@@ -88,7 +92,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	public void back() {
 		if (shown.isPresent()) {
 			closePlanet();
-		} else if (isOpen(planetList) || isOpen(shipGroupList) || isOpen(reportWidget)) {
+		} else if (isOpen(planetList) || isOpen(shipGroupList) || isOpen(reportWidget) || isOpen(diplomacy)) {
 			closeLists();
 		} else {
 			getState(GameSessionState.class).leave();
@@ -108,6 +112,11 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	@Override
 	public void switchReport() {
 		switchList(reportWidget);
+	}
+
+	@Override
+	public void switchDiplomacy() {
+		switchList(diplomacy);
 	}
 
 	@Override
@@ -156,6 +165,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		planetList.ifPresent(Panel::removeFromParent);
 		shipGroupList.ifPresent(Panel::removeFromParent);
 		reportWidget.ifPresent(Panel::removeFromParent);
+		diplomacy.ifPresent(Panel::removeFromParent);
 		if (shown.isEmpty()) {
 			// without the list, nothing would tell what the ring is around
 			closePlanet();
@@ -243,6 +253,11 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		ReportWidget news = new ReportWidget(report, this::findPlanet, this::closeLists);
 		news.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		reportWidget = Optional.of(news);
+
+		DiplomacyWidget others = new DiplomacyWidget(new DiplomacyFacts(galaxy), (race, policy) -> getState(GameSessionState.class).declare(race, policy),
+				race -> getState(GameSessionState.class).voteFor(race), this::closeLists);
+		others.addControl(new TopLeftControl(app.getCamera(), menuHeight));
+		diplomacy = Optional.of(others);
 		show(galaxy);
 	}
 

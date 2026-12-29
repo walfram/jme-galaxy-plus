@@ -1094,6 +1094,44 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_make_peace_and_give_votes_away() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Race other = game.races().playing().getLast();
+		play(game, generated);
+
+		clickOnIcon(5);
+		waitUntil(() -> menuTexts().containsAll(List.of("Diplomacy", "Click on a race to decide about it.")));
+		assertFalse(isEnabled("Peace"));
+		assertFalse(isEnabled("Give votes"));
+
+		clickOn(other.raceId().value());
+		waitUntil(() -> isEnabled("Peace"));
+		assertFalse(isEnabled("War"));
+		clickOnButton("Peace");
+		waitUntil(() -> isEnabled("War"));
+		assertFalse(isEnabled("Peace"));
+		assertFalse(onRenderThread(() -> player.atWarWith(other)));
+		assertTrue(onRenderThread(() -> other.atWarWith(player)));
+
+		clickOnButton("Give votes");
+		waitUntil(() -> !isEnabled("Give votes"));
+		assertEquals(other.raceId(), onRenderThread(player::votesFor));
+		clickOn("Undo");
+		waitUntil(() -> isEnabled("Give votes"));
+		assertFalse(isEnabled("Peace"), "Only the last order is taken back");
+
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		assertTrue(menuTexts().contains("Diplomacy"));
+		key(true);
+		key(false);
+		waitUntil(() -> !menuTexts().contains("Diplomacy"));
+	}
+
+	@Test
 	void should_set_a_cargo_route_and_end_it() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

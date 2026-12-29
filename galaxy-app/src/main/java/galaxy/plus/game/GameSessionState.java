@@ -12,6 +12,7 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.order.CancelRoute;
 import galaxy.order.DefineShipType;
+import galaxy.order.DiplomacyChange;
 import galaxy.order.JoinEqualShipGroups;
 import galaxy.order.LoadPartOfGroup;
 import galaxy.order.SendShipGroup;
@@ -24,6 +25,7 @@ import galaxy.order.SetRoute;
 import galaxy.order.StartProduction;
 import galaxy.order.UnloadPartOfGroup;
 import galaxy.order.UpgradePartOfGroup;
+import galaxy.order.VoteFor;
 import galaxy.planet.PlanetId;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.saving.Autosave;
@@ -36,6 +38,7 @@ import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.LastTurn;
 import galaxy.plus.snapshot.Mission;
+import galaxy.plus.snapshot.Policy;
 import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.RoutePlan;
 import galaxy.plus.snapshot.ShipDesign;
@@ -454,6 +457,26 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public void joinShips() {
 		perform("joining equal groups", () -> new JoinEqualShipGroups(race()));
+		refreshMap();
+	}
+
+	/**
+	 * Changes how the player treats another race. That race decides by itself how it treats the player.
+	 *
+	 * @throws IllegalStateException if the player can't give orders any more
+	 */
+	public void declare(RaceId other, Policy policy) {
+		perform("%s: %s".formatted(other.value(), policy.label()), () -> new DiplomacyChange(race(), game().races().raceById(other), policy.diplomacy()));
+		refreshMap();
+	}
+
+	/**
+	 * Gives all votes of the player to a race, which can be their own. They stay there until the next such order.
+	 *
+	 * @throws IllegalStateException if the player can't give orders any more, or if the race has left the game
+	 */
+	public void voteFor(RaceId other) {
+		perform("voting for " + other.value(), () -> new VoteFor(race(), game().races().raceById(other)));
 		refreshMap();
 	}
 
