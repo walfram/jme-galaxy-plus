@@ -4,6 +4,7 @@ import galaxy.Planet;
 import galaxy.Race;
 import galaxy.cargo.Colonists;
 import galaxy.context.GameContext;
+import galaxy.context.Visibility;
 import galaxy.order.UnloadShipGroup;
 import galaxy.phase.StandardTurn;
 import galaxy.plus.game.GeneratedGame;
@@ -66,6 +67,10 @@ class LastTurnTest {
 
 	@Test
 	void should_not_bother_the_player_with_the_wars_of_others() {
+		// without weapons nobody shoots at it
+		blue.declarePeaceTo(red);
+		green.declarePeaceTo(red);
+		orbiting(red, DRONE, 1, homeOf(blue));
 		orbiting(green, CRUISER, 3, homeOf(blue));
 
 		TurnReport report = play();
@@ -80,7 +85,7 @@ class LastTurnTest {
 		arriving(red, 2);
 		arriving(red, 3);
 
-		assertEquals(List.of(new ReportLine(home, "Red: 5 x Drone arrived", Importance.OWN)), play().lines());
+		assertEquals(List.of(new ReportLine(home, sight(), "Red: 5 x Drone arrived", Importance.OWN)), play().lines());
 	}
 
 	/**
@@ -89,14 +94,23 @@ class LastTurnTest {
 	@Test
 	void should_report_colonies_founded_by_orders() {
 		settle(red);
-		assertEquals(List.of(new ReportLine(free, "Red has settled this planet", Importance.OWN)), play().lines());
+		assertEquals(List.of(new ReportLine(free, sight(), "Red has settled this planet", Importance.OWN)), play().lines());
 		assertEquals(List.of(), play().lines());
 	}
 
 	@Test
 	void should_report_foreign_colonies_as_news_of_others() {
+		orbiting(red, DRONE, 1, free);
 		settle(green);
-		assertEquals(List.of(new ReportLine(free, "Green has settled this planet", Importance.OTHERS)), play().lines());
+		assertEquals(List.of(new ReportLine(free, sight(), "Green has settled this planet", Importance.OTHERS)), play().lines());
+	}
+
+	@Test
+	void should_not_tell_what_the_player_could_not_see() {
+		orbiting(green, CRUISER, 3, homeOf(blue));
+		settle(green);
+
+		assertEquals(List.of(), play().lines());
 	}
 
 	@Test
@@ -114,6 +128,10 @@ class LastTurnTest {
 
 		assertEquals(2, report.lines().size());
 		assertTrue(report.lines().stream().allMatch(ReportLine::concernsPlayer));
+	}
+
+	private Visibility sight() {
+		return new PlayerSight(game, generated.player()).visibility();
 	}
 
 	private TurnReport play() {

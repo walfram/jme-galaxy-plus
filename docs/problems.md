@@ -47,7 +47,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **Any name is accepted for a ship type** (from reading). OpenGS's `DefineShipType` also refuses names of products, names with "research" in them and invalid identifiers. Ours refuses only blank names and those in use. The app allows at most 15 characters.
 - [ ] **A relation is declared to one race at a time** (from reading). In OpenGS, one order can declare it to all races or to a whole team (`SetDiplomacyState`); ours needs a `DiplomacyChange` per race.
 - [ ] **Battle and bombing reports aren't saved.** `GameContext.battles()` and `bombings()` keep those of the current turn, and they are lost when the game is closed. OpenGS writes battles to a separate file per turn. The turn number for that is `GameContext.turn()`. The app saves the short text it shows for the last turn, but not the battles themselves.
-- [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither; the app shows a bombing only to the owner and the bomber, unless the player asks for the news of others. OpenGS also announces a race that will leave in 3 turns or fewer (`QuitBySleepPhase`); `Race.quitCountdown` has the number.
+- [ ] **No reports per player** (from reading). OpenGS shows a bombing only to its witnesses, the races with ships at the planet, and also says what the planet was producing (`PlanetBombings`). Ours records neither; the app takes races that have ships there when the turn ends as witnesses. OpenGS also announces a race that will leave in 3 turns or fewer (`QuitBySleepPhase`); `Race.quitCountdown` has the number.
 - [ ] **Only the default bombing rule** (from reading). A game of OpenGS can choose another one with `Galaxy.BombingGenerator`, such as siege, capture, or damage weakened by the owner's shields (`objects/bombing`).
 - [ ] **Orders can't be given for a later turn** (from reading). In OpenGS they can (`DeferredOrder`).
 - [ ] **A tiny stock is loaded** (from reading). If the planet has no more than 0.005 per ship, OpenGS loads nothing into an empty group and doesn't say so (`ShipGroup.load`). Ours loads it.
@@ -65,6 +65,7 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 
 ## Differences from OpenGS on purpose
 
+- **What a race sees follows its orders at once.** If it scraps its last ship at a foreign planet, it no longer sees the planet. In OpenGS that takes until the next turn.
 - **Orders for ship groups take no number of ships.** To give away only some of them, split the group first. `SendPartOfGroup`, `LoadPartOfGroup`, `UnloadPartOfGroup`, `UpgradePartOfGroup` and `ScrapPartOfGroup` do that by themselves.
 - **Any order cancels an earlier `QuitGame`.** In OpenGS it takes a new list of orders.
 - **Rounding errors are ignored** when cargo, places and free space are compared. OpenGS compares some of them exactly, so equal groups may stay apart there that ours joins.

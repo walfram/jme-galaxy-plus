@@ -44,7 +44,7 @@ class ShipGroupRowTest {
 		game.shipGroups().launch(snails, foreign);
 		ShipGroupRow leaving = rows().getFirst();
 		assertEquals(home.name(), leaving.place());
-		assertEquals(foreign.name(), leaving.destination());
+		assertEquals("#" + foreign.name(), leaving.destination());
 		assertTrue(leaving.arrival().matches("\\d+ turns"), leaving.arrival());
 
 		game.shipGroups().enterHyperspace(snails);
@@ -53,7 +53,7 @@ class ShipGroupRowTest {
 		ShipGroupRow travelling = rows().getFirst();
 		assertEquals(leaving.id(), travelling.id());
 		assertEquals("On the way", travelling.place());
-		assertEquals(foreign.name(), travelling.destination());
+		assertEquals("#" + foreign.name(), travelling.destination());
 	}
 
 	private List<String> cells(ShipGroupRow row) {

@@ -3,7 +3,9 @@ package galaxy.plus.snapshot;
 import galaxy.Planet;
 import galaxy.Travel;
 import galaxy.context.GameContext;
+import galaxy.context.RaceVisibility;
 import galaxy.context.SendingRange;
+import galaxy.context.Visibility;
 import galaxy.planet.PlanetId;
 import galaxy.ship.ShipGroup;
 
@@ -27,10 +29,10 @@ public record Mission(String title, String question, PlanetId origin, List<Targe
 	 * @param ships how many of the group go
 	 */
 	public Mission(GameContext game, ShipGroup group, int ships, Planet origin) {
-		this(group, ships, origin, game, new SendingRange(group.owner(), game.planets(), game.map()), new Travel(game.map(), group.speed()));
+		this(group, ships, origin, game, new SendingRange(group.owner(), game.planets(), game.map()), new Travel(game.map(), group.speed()), new RaceVisibility(group.owner(), game));
 	}
 
-	private Mission(ShipGroup group, int ships, Planet origin, GameContext game, SendingRange range, Travel travel) {
+	private Mission(ShipGroup group, int ships, Planet origin, GameContext game, SendingRange range, Travel travel, Visibility sight) {
 		this(
 				"Send %d x %s".formatted(ships, group.type().name()),
 				"Click on the planet to send them to. Those with a green ring are within reach.",
@@ -38,9 +40,9 @@ public record Mission(String title, String question, PlanetId origin, List<Targe
 				game.planets().all().stream()
 						.map(planet -> range.covers(planet)
 								? new Target(planet.planetId(), true, planet.equals(origin)
-										? "They stay at planet %s".formatted(planet.name())
-										: "Planet %s: %s".formatted(planet.name(), new Turns(travel.turns(origin.coordinates(), planet.coordinates())).text()))
-								: new Target(planet.planetId(), false, range.explain(planet)))
+										? "They stay at planet %s".formatted(sight.nameOf(planet))
+										: "Planet %s: %s".formatted(sight.nameOf(planet), new Turns(travel.turns(origin.coordinates(), planet.coordinates())).text()))
+								: new Target(planet.planetId(), false, range.explain(planet, sight.nameOf(planet))))
 						.toList()
 		);
 	}

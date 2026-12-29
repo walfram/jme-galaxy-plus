@@ -1,52 +1,50 @@
 package galaxy.plus.snapshot;
 
 import galaxy.Planet;
-import galaxy.Production;
-import galaxy.Race;
+import galaxy.context.GameContext;
+import galaxy.context.Visibility;
 import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
  * What a player knows about a planet at one moment. It doesn't change when the planet does.
  *
- * @param owner  empty for a free planet
- * @param effort left this turn
- * @param output what it makes, if anything
+ * @param name    its number if the player doesn't know the name
+ * @param details empty if the player can't see the planet, and so only knows where it is
  */
-public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, Optional<RaceId> owner,
-							 double size, double resources, double population, double industry,
-							 double colonists, double capital, double materials, double effort, Optional<PlanetOutput> output) {
+public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, Optional<PlanetDetails> details) {
 
-	public PlanetSnapshot(Planet planet, Optional<Production> production) {
+	PlanetSnapshot(Planet planet, Visibility sight, GameContext game) {
 		this(
 				planet.planetId(),
-				planet.name(),
+				sight.nameOf(planet),
 				planet.coordinates(),
-				planet.owner().map(Race::raceId),
-				planet.size().value(),
-				planet.resources().value(),
-				planet.population().value(),
-				planet.industry().value(),
-				planet.colonists().quantity(),
-				planet.capital().quantity(),
-				planet.materials().quantity(),
-				planet.effort().value(),
-				production.map(PlanetOutput::new)
+				Optional.of(planet).filter(sight::identifies).map(seen -> new PlanetDetails(seen, game.productions().atPlanet(seen)))
 		);
 	}
 
+	public boolean isIdentified() {
+		return details.isPresent();
+	}
+
 	/**
-	 * What can be loaded onto ships here.
+	 * Empty for a free planet, and if the player doesn't know whether it is free.
 	 */
-	public Map<Goods, Double> stock() {
-		return Map.of(Goods.COLONISTS, colonists, Goods.CAPITAL, capital, Goods.MATERIALS, materials);
+	public Optional<RaceId> owner() {
+		return details.flatMap(PlanetDetails::owner);
 	}
 
 	public boolean belongsTo(RaceId race) {
-		return owner.filter(race::equals).isPresent();
+		return owner().filter(race::equals).isPresent();
+	}
+
+	/**
+	 * How large it looks. A planet the player can't see looks as small as possible.
+	 */
+	public double apparentSize() {
+		return details.map(PlanetDetails::size).orElse(0.0);
 	}
 }

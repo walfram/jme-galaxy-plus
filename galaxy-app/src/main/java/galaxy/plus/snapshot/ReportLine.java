@@ -3,6 +3,7 @@ package galaxy.plus.snapshot;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import galaxy.Planet;
+import galaxy.context.Visibility;
 import galaxy.planet.PlanetId;
 
 import java.util.Optional;
@@ -11,12 +12,12 @@ import java.util.Optional;
  * One thing that happened in a turn.
  *
  * @param planet where, or empty if it didn't happen at a planet
- * @param place  the planet's name, or an empty text
+ * @param place  the planet's name, its number if the player doesn't know the name, or an empty text
  */
 public record ReportLine(Optional<PlanetId> planet, String place, String text, Importance importance) {
 
-	ReportLine(Planet planet, String text, Importance importance) {
-		this(Optional.of(planet.planetId()), planet.name(), text, importance);
+	ReportLine(Planet planet, Visibility sight, String text, Importance importance) {
+		this(Optional.of(planet.planetId()), sight.nameOf(planet), text, importance);
 	}
 
 	/**

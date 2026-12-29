@@ -719,6 +719,7 @@ class GalaxyPlusAppTest {
 		GameContext game = generated.start();
 		Race player = game.races().playing().getFirst();
 		Planet foreign = game.planets().ownedBy(game.races().playing().getLast()).getFirst();
+		game.shipGroups().orbit(new ShipGroup(player, new ShipType("Mice", new Engines(1.0))), foreign);
 		play(game, generated);
 
 		clickOnIcon(0);
@@ -733,7 +734,7 @@ class GalaxyPlusAppTest {
 		Vector3f others = onRenderThread(() -> labels().stream().filter(label -> "Planets of others too".equals(label.getText())).findFirst().orElseThrow()
 				.getWorldTranslation().add(40f, -12f, 0f));
 		click((int) others.x, (int) others.y);
-		waitUntil(() -> menuTexts().contains("Planets: " + game.planets().all().size()));
+		waitUntil(() -> menuTexts().contains("Planets: " + (game.planets().ownedBy(player).size() + 1)));
 		assertEquals(height, cameraLocation().y, 0.01f, "The wheel is for the list there");
 
 		clickOn(foreign.name());
@@ -914,6 +915,7 @@ class GalaxyPlusAppTest {
 		GameContext game = generated.start();
 		Planet mine = homeOf(game.races().playing().getFirst(), game);
 		Planet other = homeOf(game.races().playing().getLast(), game);
+		game.shipGroups().orbit(new ShipGroup(game.races().playing().getFirst(), new ShipType("Mice", new Engines(1.0))), other);
 		play(game, generated);
 
 		showPlanet(mine);
@@ -948,7 +950,7 @@ class GalaxyPlusAppTest {
 		assertTrue(onRenderThread(() -> !((Node) app.getRootNode().getChild("reach")).getChildren().isEmpty()));
 
 		clickOnPlanet(far);
-		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.startsWith("Planet %s is too far away".formatted(far.name()))));
+		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.startsWith("Planet #%s is too far away".formatted(far.name()))));
 		assertEquals(0, onRenderThread(() -> game.shipGroups().launched().size()));
 
 		key(true);
@@ -1094,6 +1096,44 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_only_show_what_the_player_can_see() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Race other = game.races().playing().getLast();
+		Planet home = homeOf(player, game);
+		Planet foreign = homeOf(other, game);
+		// slow, because almost all of it is cargo bay
+		ShipGroup snail = new ShipGroup(other, new ShipType("Snail", new Engines(1.0), new CargoBay(99.0)), 2);
+		game.shipGroups().orbit(snail, foreign);
+		game.shipGroups().launch(snail, home);
+		play(game, generated);
+		assertFalse(isInScene("route"), "Nobody knows yet that they will start");
+
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		assertTrue(isInScene("unknown ships") && isInScene("approach"));
+		assertFalse(isInScene("travelling ship"));
+
+		clickOnIcon(3);
+		waitUntil(() -> menuTexts().containsAll(List.of("Unknown ships are coming to you", "#" + foreign.name(), "200.00")));
+		clickOn("#" + foreign.name());
+		waitUntil(() -> menuTexts().contains("Planet " + home.name()));
+		assertTrue(isEnabled("View planet"));
+
+		// the list and the info could cover the planet
+		clickOnIcon(3);
+		key(true);
+		key(false);
+		waitUntil(() -> !menuTexts().contains("View planet"));
+		clickOnPlanet(foreign);
+		waitUntil(() -> menuTexts().containsAll(List.of("Planet #" + foreign.name(), "unknown")));
+		assertFalse(isEnabled("View planet"));
+		assertFalse(menuTexts().contains("Population"));
+	}
+
+	@Test
 	void should_make_peace_and_give_votes_away() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
@@ -1235,6 +1275,7 @@ class GalaxyPlusAppTest {
 		Race player = game.races().playing().getFirst();
 		Planet home = homeOf(player, game);
 		Planet other = homeOf(game.races().playing().getLast(), game);
+		game.shipGroups().orbit(new ShipGroup(player, new ShipType("Mice", new Engines(1.0))), other);
 		play(game, generated);
 
 		showPlanet(other);

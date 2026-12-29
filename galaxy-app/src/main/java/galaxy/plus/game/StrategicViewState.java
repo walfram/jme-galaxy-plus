@@ -15,6 +15,7 @@ import galaxy.plus.scene.RaceColours;
 import galaxy.plus.scene.Route;
 import galaxy.plus.scene.RouteModel;
 import galaxy.plus.scene.SelectionRing;
+import galaxy.plus.scene.UnknownShipsModel;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.ship.ShipGroupId;
@@ -32,9 +33,12 @@ public final class StrategicViewState extends BaseAppState {
 	private static final ColorRGBA WITHIN_REACH = new ColorRGBA().setAsSrgb(0.30f, 0.85f, 0.45f, 1f);
 
 	private final Mesh sphere = new Icosphere(REFINEMENT, 1f);
+	// few enough lines to look through it
+	private final Mesh outline = new Icosphere(1, 1f);
 	private final Node galaxyNode = new Node("galaxy");
 	private final Node planetsNode = new Node("planets");
 	private final Node flightsNode = new Node("flights");
+	private final Node unknownNode = new Node("unknown-ships");
 	private final Node routesNode = new Node("cargo-routes");
 	private final Node reachNode = new Node("reach");
 	private final Node marksNode = new Node("marks");
@@ -52,15 +56,19 @@ public final class StrategicViewState extends BaseAppState {
 		galaxy = next;
 		planetsNode.detachAllChildren();
 		flightsNode.detachAllChildren();
+		unknownNode.detachAllChildren();
 		routesNode.detachAllChildren();
 		reachNode.detachAllChildren();
 		RaceColours colours = new RaceColours(galaxy.races());
 		galaxy.planets().forEach(planet -> planetsNode.attachChild(
-				new PlanetGeometry(planet, sphere, colours.of(planet.owner()), getApplication().getAssetManager())));
+				new PlanetGeometry(planet, planet.isIdentified() ? sphere : outline, colours.of(planet.owner()), getApplication().getAssetManager())));
 		GalaxyMap map = new GalaxyMap(galaxy.mapSize());
 		galaxy.ships().forEach(group -> group.journey().ifPresent(journey -> flightsNode.attachChild(
 				new FlightModel(group, new Route(map, group.place(), journey.goal()), colours.of(Optional.of(group.owner())),
 						getApplication().getCamera(), getApplication().getAssetManager()))));
+		galaxy.approaches().forEach(ships -> unknownNode.attachChild(new UnknownShipsModel(ships, new Route(map, ships.place(), ships.goal()),
+				getApplication().getCamera(), getApplication().getAssetManager())));
+		galaxy.unidentified().forEach(place -> unknownNode.attachChild(new UnknownShipsModel(place, getApplication().getCamera(), getApplication().getAssetManager())));
 		galaxy.routes().forEach(route -> routesNode.attachChild(new RouteModel(
 				new Route(map, galaxy.planet(route.source()).coordinates(), galaxy.planet(route.destination()).coordinates()), route.isInReach(),
 				getApplication().getCamera(), getApplication().getAssetManager())));
@@ -126,6 +134,7 @@ public final class StrategicViewState extends BaseAppState {
 		show(galaxy);
 		galaxyNode.attachChild(planetsNode);
 		galaxyNode.attachChild(flightsNode);
+		galaxyNode.attachChild(unknownNode);
 		galaxyNode.attachChild(routesNode);
 		galaxyNode.attachChild(reachNode);
 		galaxyNode.attachChild(marksNode);

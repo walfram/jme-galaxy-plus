@@ -149,6 +149,18 @@ At the start of a turn, before anything else, races can leave the game for good:
 
 All its ships are gone. Its planets become free, without population, industry or production, but keep their materials. Planets of a race that was just silent also explode: each loses a random part of its size, at most as much as its effort. **This also happens in games you run from code:** give each race an order now and then, or call `Race.noteOrder()`.
 
+### What a race can see
+
+Where the planets are is known to everybody. `RaceVisibility` tells what else a race knows:
+
+| What | When |
+|---|---|
+| Everything about a planet, and about all ships there | The race owns it, or has ships there. Ships given to it this turn don't count yet |
+| Where foreign ships come from, their speed, mass and time of arrival | They are on their way to a planet of the race |
+| Where other foreign ships are, but nothing about them | They are between planets, at most 30 x the engine level from a planet of the race |
+
+The name of any other planet stays unknown, so it is called by its number, such as `#39`. Foreign ships at a planet never show where they are ordered to go. Races in peace don't share what they see; in OpenGS only members of a team do, and there are no teams here. `FullVisibility` hides nothing, for those who no longer play. The core doesn't stop anybody from looking at the whole `GameContext`: the automatic players do.
+
 ### How a game is won
 
 A race has one vote per 1,000 population on its planets. It votes for itself until its player gives the votes to another race with `VoteFor`. At the end of each turn, `VictoryCheck` looks for winners. Who can win is set per game:

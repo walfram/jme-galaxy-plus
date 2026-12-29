@@ -27,7 +27,7 @@ class MissionTest {
 		assertEquals("Send 3 x Mice", mission.title());
 		assertTrue(mission.target(other.planetId()).text().matches("Planet %s: \\d+ turns?".formatted(other.name())));
 		assertEquals("They stay at planet " + home.name(), mission.target(home.planetId()).text());
-		assertTrue(mission.target(enemy.planetId()).text().startsWith("Planet %s is too far away".formatted(enemy.name())));
+		assertTrue(mission.target(enemy.planetId()).text().startsWith("Planet #%s is too far away".formatted(enemy.name())));
 	}
 
 	@Test

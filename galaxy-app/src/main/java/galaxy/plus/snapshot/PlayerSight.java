@@ -1,0 +1,29 @@
+package galaxy.plus.snapshot;
+
+import galaxy.Race;
+import galaxy.context.FullVisibility;
+import galaxy.context.GameContext;
+import galaxy.context.RaceVisibility;
+import galaxy.context.Visibility;
+import galaxy.race.RaceId;
+
+import java.util.Optional;
+
+/**
+ * What the person at the screen may see. Somebody who still plays sees what their race sees. When the game is over, or
+ * their race has left it, nothing is hidden any more.
+ */
+record PlayerSight(GameContext game, RaceId player) {
+
+	Visibility visibility() {
+		return race().filter(race -> !game.victory().isOver()).<Visibility>map(race -> new RaceVisibility(race, game))
+				.orElseGet(() -> new FullVisibility(game));
+	}
+
+	/**
+	 * Empty if it has left the game.
+	 */
+	Optional<Race> race() {
+		return game.races().playing().stream().filter(race -> race.raceId().equals(player)).findFirst();
+	}
+}

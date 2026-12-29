@@ -21,7 +21,7 @@ public final class PlanetGlobe extends Geometry {
 	 */
 	public PlanetGlobe(PlanetSnapshot planet, Mesh sphere, ColorRGBA colour, AssetManager assets) {
 		super("globe", sphere);
-		this.radius = SMALLEST_RADIUS + RADIUS_PER_SIZE * (float) planet.size();
+		this.radius = SMALLEST_RADIUS + RADIUS_PER_SIZE * (float) planet.apparentSize();
 		setMaterial(new LightingMaterial(assets, colour));
 		setLocalScale(radius);
 	}

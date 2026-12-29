@@ -70,7 +70,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		galaxy = next;
 		topMenu.ifPresent(menu -> menu.show(galaxy));
 		planetList.ifPresent(list -> list.show(galaxy.planetRows()));
-		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows(), galaxy.canJoinShips()));
+		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows(), galaxy.canJoinShips(), galaxy.approaches()));
 		diplomacy.ifPresent(panel -> panel.show(new DiplomacyFacts(galaxy)));
 		shown.map(galaxy::planet).ifPresentOrElse(this::showPlanet, this::markFlight);
 	}
@@ -81,7 +81,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		reportWidget.ifPresent(ReportWidget::unmark);
 		planet.ifPresentOrElse(this::showPlanet, this::closePlanet);
 		if (twice) {
-			planet.map(PlanetSnapshot::id).ifPresent(getState(GameSessionState.class)::showPlanet);
+			planet.filter(PlanetSnapshot::isIdentified).map(PlanetSnapshot::id).ifPresent(getState(GameSessionState.class)::showPlanet);
 		}
 	}
 
@@ -246,7 +246,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		list.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		planetList = Optional.of(list);
 
-		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, () -> getState(GameSessionState.class).joinShips(), this::closeLists);
+		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, this::findPlanet, () -> getState(GameSessionState.class).joinShips(), this::closeLists);
 		groups.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		shipGroupList = Optional.of(groups);
 

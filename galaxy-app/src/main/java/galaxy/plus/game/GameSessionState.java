@@ -149,7 +149,14 @@ public final class GameSessionState extends BaseAppState {
 		ending.show(galaxy);
 	}
 
+	/**
+	 * Goes back to the map if the player can no longer see the planet, because their last ships there are gone.
+	 */
 	private void refreshPlanet(PlanetId id) {
+		if (!galaxy().planet(id).isIdentified()) {
+			showMap();
+			return;
+		}
 		planetView.show(galaxy(), id, choices(id));
 		planetView.offerUndo(history.last());
 	}
@@ -172,11 +179,13 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * Goes from the map to a planet, as it is now.
+	 * Goes from the map to a planet, as it is now. Does nothing if the player can't see it.
 	 */
 	public void showPlanet(PlanetId id) {
-		refreshPlanet(id);
-		enable(planetStates);
+		if (galaxy().planet(id).isIdentified()) {
+			refreshPlanet(id);
+			enable(planetStates);
+		}
 	}
 
 	/**

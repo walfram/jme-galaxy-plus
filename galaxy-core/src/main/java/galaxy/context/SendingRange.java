@@ -30,12 +30,14 @@ public final class SendingRange {
 
 	/**
 	 * Tells a player how much too far away a planet is.
+	 *
+	 * @param name what the player calls the planet, because its real name may be unknown to them
 	 */
-	public String explain(Planet destination) {
+	public String explain(Planet destination, String name) {
 		return planets.ownedBy(race).stream()
 				.min(Comparator.comparingDouble(planet -> distance(planet, destination)))
 				.map(nearest -> String.format(Locale.ROOT, "Planet %s is too far away: %.2f from %s, the nearest planet of %s, whose engines reach %.2f",
-						destination.name(), distance(nearest, destination), nearest.name(), race.raceId().value(), range()))
+						name, distance(nearest, destination), nearest.name(), race.raceId().value(), range()))
 				.orElseGet(() -> "%s has no planets left to send ships from".formatted(race.raceId().value()));
 	}
 

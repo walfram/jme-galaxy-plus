@@ -58,7 +58,7 @@ class SendPartOfGroupTest {
 	@Test
 	void should_refuse_without_splitting() {
 		String reason = assertThrows(IllegalStateException.class, () -> send(2, far).applyTo(game)).getMessage();
-		assertEquals("Planet %s is too far away: 100.00 from %s, the nearest planet of Red, whose engines reach 40.00".formatted(far.name(), home.name()), reason);
+		assertEquals("Planet #%s is too far away: 100.00 from %s, the nearest planet of Red, whose engines reach 40.00".formatted(far.name(), home.name()), reason);
 		assertThrows(IllegalArgumentException.class, () -> send(0, near).applyTo(game));
 		assertThrows(IllegalArgumentException.class, () -> send(6, near).applyTo(game));
 

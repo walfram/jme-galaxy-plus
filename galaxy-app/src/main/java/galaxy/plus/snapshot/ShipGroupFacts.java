@@ -44,11 +44,11 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 		this(
 				groups,
 				own,
-				galaxy.techLevels().map(levels -> new Shipyard(levels, planet.belongsTo(galaxy.player()), planet.effort())),
+				galaxy.techLevels().map(levels -> new Shipyard(levels, planet.belongsTo(galaxy.player()), planet.details().map(PlanetDetails::effort).orElse(0.0))),
 				own.stream().filter(ShipGroupSnapshot::canStart).toList(),
 				own.stream().filter(group -> group.hold().isOpen() && group.hold().capacity() > 0.0).toList(),
-				planet.belongsTo(galaxy.player()) ? planet.stock() : Map.of(),
-				planet.owner().isEmpty() || planet.belongsTo(galaxy.player())
+				planet.details().filter(details -> planet.belongsTo(galaxy.player())).map(PlanetDetails::stock).orElse(Map.of()),
+				planet.isIdentified() && planet.owner().isEmpty() || planet.belongsTo(galaxy.player())
 		);
 	}
 

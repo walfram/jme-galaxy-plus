@@ -6,10 +6,11 @@ import com.simsilica.lemur.event.ConsumingMouseListener;
 import galaxy.plus.snapshot.PlanetFacts;
 
 /**
- * What is known about a planet on the map.
+ * What is known about a planet on the map. Only one that the player can see can be viewed from close up.
  */
 public final class PlanetInfoWidget extends Window {
 	private final FactsWidget lines;
+	private final Button view;
 
 	public PlanetInfoWidget(Runnable onView, Runnable onClose) {
 		super("Planet");
@@ -19,12 +20,14 @@ public final class PlanetInfoWidget extends Window {
 		lines = addChild(new FactsWidget());
 
 		Container buttons = addChild(new Container());
-		buttons.addChild(new Button("View planet")).addClickCommands(source -> onView.run());
+		view = buttons.addChild(new Button("View planet"));
+		view.addClickCommands(source -> onView.run());
 		buttons.addChild(new Button("Close"), 1).addClickCommands(source -> onClose.run());
 	}
 
 	public void show(PlanetFacts facts) {
 		rename(facts.title());
 		lines.show(facts.lines());
+		view.setEnabled(facts.planet().isIdentified());
 	}
 }

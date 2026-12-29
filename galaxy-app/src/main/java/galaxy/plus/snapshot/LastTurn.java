@@ -6,6 +6,7 @@ import galaxy.battle.report.BattleReport;
 import galaxy.bombing.Bombing;
 import galaxy.context.GameContext;
 import galaxy.context.PlanetBattle;
+import galaxy.context.Visibility;
 import galaxy.news.PlanetSettled;
 import galaxy.news.RaceLeft;
 import galaxy.news.ShipsArrived;
@@ -20,7 +21,7 @@ import java.util.stream.Stream;
 /**
  * Puts into words what happened in the turn that has just been played. Something concerns the player if their race took
  * part or was there, as in OpenGS, or if it happened at one of their planets. If their race has left the game, they
- * watch the others, and everything concerns them.
+ * watch the others, and everything concerns them. What the player couldn't see is left out.
  */
 public record LastTurn(GameContext game, RaceId player) {
 
@@ -28,15 +29,16 @@ public record LastTurn(GameContext game, RaceId player) {
 	 * First the attacks, and then the rest.
 	 */
 	public TurnReport report() {
-		return new TurnReport(game.turn().number(), Stream.of(battles(), bombings(), others()).flatMap(lines -> lines).toList());
+		Visibility sight = new PlayerSight(game, player).visibility();
+		return new TurnReport(game.turn().number(), Stream.of(battles(sight), bombings(sight), others(sight)).flatMap(lines -> lines).toList());
 	}
 
 	/**
 	 * A line for each race that fought.
 	 */
-	private Stream<ReportLine> battles() {
-		return game.battles().all().stream().flatMap(battle -> battle.report().fighters().stream()
-				.map(race -> new ReportLine(battle.planet(), losses(battle.report(), race), attack(concernsPlayer(battle)))));
+	private Stream<ReportLine> battles(Visibility sight) {
+		return game.battles().all().stream().filter(battle -> concernsPlayer(battle) || knowsEverything()).flatMap(battle -> battle.report().fighters().stream()
+				.map(race -> new ReportLine(battle.planet(), sight, losses(battle.report(), race), attack(concernsPlayer(battle)))));
 	}
 
 	private boolean concernsPlayer(PlanetBattle battle) {
@@ -48,9 +50,17 @@ public record LastTurn(GameContext game, RaceId player) {
 		return "Battle: %s lost %d of %d %s".formatted(race, before - report.shipsLeft(race), before, before == 1 ? "ship" : "ships");
 	}
 
-	private Stream<ReportLine> bombings() {
-		return game.bombings().all().stream().map(bombing -> new ReportLine(bombing.planet(), damage(bombing),
-				attack(isPlayer(bombing.owner()) || isPlayer(bombing.bomber()))));
+	/**
+	 * Ships that are at the planet when the turn ends were there when it was bombed.
+	 */
+	private Stream<ReportLine> bombings(Visibility sight) {
+		return game.bombings().all().stream()
+				.filter(bombing -> concernsPlayer(bombing) || sight.identifies(bombing.planet()))
+				.map(bombing -> new ReportLine(bombing.planet(), sight, damage(bombing), attack(concernsPlayer(bombing))));
+	}
+
+	private boolean concernsPlayer(Bombing bombing) {
+		return isPlayer(bombing.owner()) || isPlayer(bombing.bomber());
 	}
 
 	private String damage(Bombing bombing) {
@@ -66,7 +76,7 @@ public record LastTurn(GameContext game, RaceId player) {
 	/**
 	 * Equal ships that arrive at the same planet are one line, although they may be several groups.
 	 */
-	private Stream<ReportLine> others() {
+	private Stream<ReportLine> others(Visibility sight) {
 		Map<TurnEvent, Integer> ships = new LinkedHashMap<>();
 		for (TurnEvent event : game.news().latest()) {
 			switch (event) {
@@ -75,15 +85,23 @@ public record LastTurn(GameContext game, RaceId player) {
 				case RaceLeft left -> ships.put(left, 0);
 			}
 		}
-		return ships.entrySet().stream().map(entry -> line(entry.getKey(), entry.getValue()));
+		return ships.entrySet().stream().filter(entry -> isKnown(entry.getKey(), sight)).map(entry -> line(entry.getKey(), entry.getValue(), sight));
 	}
 
-	private ReportLine line(TurnEvent event, int ships) {
+	private boolean isKnown(TurnEvent event, Visibility sight) {
 		return switch (event) {
-			case ShipsArrived arrival -> new ReportLine(arrival.planet(),
+			case ShipsArrived arrival -> isPlayer(arrival.owner()) || isOwn(arrival.planet()) || sight.identifies(arrival.planet());
+			case PlanetSettled settled -> isPlayer(settled.race()) || sight.identifies(settled.planet());
+			case RaceLeft left -> true;
+		};
+	}
+
+	private ReportLine line(TurnEvent event, int ships, Visibility sight) {
+		return switch (event) {
+			case ShipsArrived arrival -> new ReportLine(arrival.planet(), sight,
 					"%s: %d x %s arrived".formatted(arrival.owner().raceId().value(), ships, arrival.design().name()),
 					news(isPlayer(arrival.owner()) || isOwn(arrival.planet())));
-			case PlanetSettled settled -> new ReportLine(settled.planet(),
+			case PlanetSettled settled -> new ReportLine(settled.planet(), sight,
 					"%s has settled this planet".formatted(settled.race().raceId().value()), news(isPlayer(settled.race())));
 			case RaceLeft left -> new ReportLine("%s has left the game".formatted(left.race().raceId().value()));
 		};
@@ -95,6 +113,10 @@ public record LastTurn(GameContext game, RaceId player) {
 
 	private Importance news(boolean concernsPlayer) {
 		return concernsPlayer || isWatching() ? Importance.OWN : Importance.OTHERS;
+	}
+
+	private boolean knowsEverything() {
+		return isWatching() || game.victory().isOver();
 	}
 
 	private boolean isWatching() {

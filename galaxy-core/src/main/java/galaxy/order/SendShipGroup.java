@@ -4,6 +4,7 @@ import galaxy.Order;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.RaceVisibility;
 import galaxy.context.SendingRange;
 import galaxy.ship.ShipGroup;
 
@@ -64,7 +65,7 @@ public final class SendShipGroup implements Order {
 
 		SendingRange range = new SendingRange(race, context.planets(), context.map());
 		if (!range.covers(destination)) {
-			throw new IllegalStateException(range.explain(destination));
+			throw new IllegalStateException(range.explain(destination, new RaceVisibility(race, context).nameOf(destination)));
 		}
 	}
 

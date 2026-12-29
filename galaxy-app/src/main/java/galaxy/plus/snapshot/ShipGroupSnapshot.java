@@ -3,6 +3,7 @@ package galaxy.plus.snapshot;
 import galaxy.Planet;
 import galaxy.Travel;
 import galaxy.context.GameContext;
+import galaxy.context.Visibility;
 import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
@@ -30,7 +31,7 @@ import java.util.Optional;
 public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, int ships, TechLevels levels, Hold hold, boolean canStart, boolean isUpgrading, Coordinates place,
 								Optional<PlanetId> planet, Optional<Journey> journey) {
 
-	public ShipGroupSnapshot(ShipGroupState state, GameContext game) {
+	ShipGroupSnapshot(ShipGroupState state, Visibility sight, GameContext game) {
 		this(
 				state.group(),
 				game.shipGroups().departurePlanet(state.group()).isPresent() && state.group().speed() > 0.0,
@@ -56,14 +57,15 @@ public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, i
 					case InTransfer transfer -> Optional.of(transfer.destination());
 					case InHyperspace travelling -> Optional.of(travelling.destination());
 				},
+				sight,
 				game
 		);
 	}
 
-	private ShipGroupSnapshot(ShipGroup group, boolean canStart, boolean isUpgrading, Coordinates place, Optional<Planet> planet, Optional<Planet> destination, GameContext game) {
+	private ShipGroupSnapshot(ShipGroup group, boolean canStart, boolean isUpgrading, Coordinates place, Optional<Planet> planet, Optional<Planet> destination, Visibility sight, GameContext game) {
 		this(group.shipGroupId(), group.owner().raceId(), group.type(), group.groupSize(), group.techLevels(),
 				new Hold(group, game.shipGroups().planetInReach(group).isPresent()), canStart, isUpgrading, place, planet.map(Planet::planetId),
-				destination.map(goal -> new Journey(goal.name(), goal.coordinates(),
+				destination.map(goal -> new Journey(sight.nameOf(goal), goal.coordinates(),
 						new Travel(game.map(), game.shipGroups().travelSpeed(group)).turns(place, goal.coordinates()))));
 	}
 

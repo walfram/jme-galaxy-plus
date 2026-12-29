@@ -9,6 +9,9 @@ import galaxy.context.GameContext;
 import galaxy.order.SetRoute;
 import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.menu.GameOptions;
+import galaxy.ship.Engines;
+import galaxy.ship.ShipGroup;
+import galaxy.ship.ShipType;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -46,7 +49,7 @@ class PlanetRoutesTest {
 	void should_say_that_a_route_waits() {
 		game.give(new SetRoute(red, home, new Materials(), enemy));
 
-		assertEquals("Planet %s is too far away for now, so the route there waits.".formatted(enemy.name()), routes().note());
+		assertEquals("Planet #%s is too far away for now, so the route there waits.".formatted(enemy.name()), routes().note());
 	}
 
 	@Test
@@ -68,6 +71,9 @@ class PlanetRoutesTest {
 
 		// as if Green had taken it
 		other.changeOwner(green);
+		assertEquals("Planet #%s is within reach".formatted(other.name()), mission(Freight.CAPITAL).target(other.planetId()).text(), "The player can't see it any more");
+
+		game.shipGroups().orbit(new ShipGroup(red, new ShipType("Drone", new Engines(1.0))), other);
 		assertEquals(List.of(
 				"Planet %s belongs to Green. Your colonists can't live there.",
 				"Planet %s belongs to Green, who would get the goods.",

@@ -17,7 +17,7 @@ class GeneratedGameTest {
 		assertEquals(4, galaxy.races().size());
 		assertEquals(28, galaxy.planets().size());
 		assertTrue(galaxy.races().contains(galaxy.player()));
-		assertEquals(1000.0, galaxy.home().orElseThrow().size());
+		assertEquals(1000.0, galaxy.home().orElseThrow().apparentSize());
 		assertEquals(3, galaxy.planets().stream().filter(planet -> planet.belongsTo(galaxy.player())).count());
 	}
 

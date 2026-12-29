@@ -5,7 +5,7 @@ import galaxy.race.RaceId;
 import java.util.List;
 
 /**
- * A planet in words and numbers. What a free planet can't have is left out.
+ * A planet in words and numbers. What a free planet can't have is left out, and what the player doesn't know.
  */
 public record PlanetFacts(PlanetSnapshot planet) {
 
@@ -14,31 +14,39 @@ public record PlanetFacts(PlanetSnapshot planet) {
 	}
 
 	public List<Fact> lines() {
-		return planet.owner().map(this::inhabited).orElseGet(this::free);
+		return planet.details().map(this::known).orElseGet(this::unknown);
 	}
 
-	private List<Fact> inhabited(RaceId owner) {
+	private List<Fact> known(PlanetDetails details) {
+		return details.owner().map(owner -> inhabited(owner, details)).orElseGet(() -> free(details));
+	}
+
+	private List<Fact> unknown() {
+		return List.of(new Fact("Owner", "unknown"), position());
+	}
+
+	private List<Fact> inhabited(RaceId owner, PlanetDetails details) {
 		return List.of(
 				new Fact("Owner", owner.value()),
 				position(),
-				number("Size", planet.size()),
-				number("Resources", planet.resources()),
-				number("Population", planet.population()),
-				number("Industry", planet.industry()),
-				number("Colonists", planet.colonists()),
-				number("Capital", planet.capital()),
-				number("Materials", planet.materials()),
-				new Fact("Produces", planet.output().map(PlanetOutput::name).orElse("nothing"))
+				number("Size", details.size()),
+				number("Resources", details.resources()),
+				number("Population", details.population()),
+				number("Industry", details.industry()),
+				number("Colonists", details.colonists()),
+				number("Capital", details.capital()),
+				number("Materials", details.materials()),
+				new Fact("Produces", details.output().map(PlanetOutput::name).orElse("nothing"))
 		);
 	}
 
-	private List<Fact> free() {
+	private List<Fact> free(PlanetDetails details) {
 		return List.of(
 				new Fact("Owner", "none"),
 				position(),
-				number("Size", planet.size()),
-				number("Resources", planet.resources()),
-				number("Materials", planet.materials())
+				number("Size", details.size()),
+				number("Resources", details.resources()),
+				number("Materials", details.materials())
 		);
 	}
 

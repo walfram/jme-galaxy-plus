@@ -3,6 +3,8 @@ package galaxy.plus.snapshot;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.context.SendingRange;
+import galaxy.context.Visibility;
+import galaxy.planet.Coordinates;
 import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipGroupId;
@@ -13,8 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * What a player sees of the galaxy at one moment. It stays the same when the game goes on. For now that is the whole
- * map, because there are no rules yet for what a player can see.
+ * What a player sees of the galaxy at one moment. It stays the same when the game goes on.
  *
  * @param turn    0 before the first turn has been played
  * @param isOver  whether the game has ended, so that no more turns can be played
@@ -23,19 +24,24 @@ import java.util.Optional;
  * @param techLevels of the player, or empty if their race has left the game
  * @param races   all races that started the game, also those that have left it, so that each keeps its colour
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
- * @param ships   all ship groups, wherever they are
+ * @param planets all of them, but only some with details
+ * @param ships   the ship groups the player knows everything about: their own, and those at planets they see
+ * @param approaches unknown ships that come to planets of the player
+ * @param unidentified where other unknown ships are
  * @param hasEqualShips whether some ship groups of the player could be joined
  * @param routes  the cargo routes of the player; those of others are not known
  * @param standings the races that are still in the game
  */
 public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
-							 List<ShipGroupSnapshot> ships, boolean hasEqualShips, List<RouteSnapshot> routes, List<RaceSnapshot> standings) {
+							 List<ShipGroupSnapshot> ships, List<ApproachRow> approaches, List<Coordinates> unidentified, boolean hasEqualShips, List<RouteSnapshot> routes, List<RaceSnapshot> standings) {
 
 	public GalaxySnapshot {
 		winners = List.copyOf(winners);
 		races = List.copyOf(races);
 		planets = List.copyOf(planets);
 		ships = List.copyOf(ships);
+		approaches = List.copyOf(approaches);
+		unidentified = List.copyOf(unidentified);
 		routes = List.copyOf(routes);
 		standings = List.copyOf(standings);
 	}
@@ -44,23 +50,29 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 	 * @param races all races that started the game
 	 */
 	public GalaxySnapshot(GameContext game, RaceId player, List<RaceId> races) {
+		this(game, player, new PlayerSight(game, player).race(), new PlayerSight(game, player).visibility(), races);
+	}
+
+	private GalaxySnapshot(GameContext game, RaceId player, Optional<Race> own, Visibility sight, List<RaceId> races) {
 		this(
 				game.turn().number(),
 				game.victory().isOver(),
 				game.victory().winners(),
 				player,
-				game.races().playing().stream().filter(race -> race.raceId().equals(player)).map(Race::techLevels).findFirst(),
+				own.map(Race::techLevels),
 				races,
 				game.map().size(),
-				game.planets().all().stream().map(planet -> new PlanetSnapshot(planet, game.productions().atPlanet(planet))).toList(),
-				game.shipGroups().all().stream().map(state -> new ShipGroupSnapshot(state, game)).toList(),
-				game.races().playing().stream().filter(race -> race.raceId().equals(player)).anyMatch(game.shipGroups()::hasEqual),
-				game.races().playing().stream().filter(race -> race.raceId().equals(player))
+				game.planets().all().stream().map(planet -> new PlanetSnapshot(planet, sight, game)).toList(),
+				sight.ships().stream().map(state -> new ShipGroupSnapshot(state, sight, game)).toList(),
+				sight.approaches().stream().map(approach -> new ApproachRow(approach, sight, game.map())).toList(),
+				sight.unidentified(),
+				own.filter(game.shipGroups()::hasEqual).isPresent(),
+				own.stream()
 						.flatMap(race -> game.planets().ownedBy(race).stream().flatMap(planet -> game.routes().from(planet).stream())
 								.map(route -> new RouteSnapshot(route, new SendingRange(race, game.planets(), game.map()))))
 						.toList(),
 				game.races().playing().stream()
-						.map(race -> new RaceSnapshot(race, game.races().playing().stream().filter(own -> own.raceId().equals(player)).findFirst(), game))
+						.map(race -> new RaceSnapshot(race, own, game))
 						.toList()
 		);
 	}
@@ -97,11 +109,11 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 	}
 
 	/**
-	 * How much of all votes the winners have, from 0 to 1. It is their share of the population.
+	 * How much of all votes the winners have, from 0 to 1.
 	 */
 	double shareOfWinners() {
-		return planets.stream().filter(planet -> planet.owner().filter(winners::contains).isPresent()).mapToDouble(PlanetSnapshot::population).sum()
-				/ planets.stream().filter(planet -> planet.owner().isPresent()).mapToDouble(PlanetSnapshot::population).sum();
+		return standings.stream().filter(race -> winners.contains(race.id())).mapToDouble(RaceSnapshot::votes).sum()
+				/ standings.stream().mapToDouble(RaceSnapshot::votes).sum();
 	}
 
 	/**
@@ -112,8 +124,11 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 				.orElseThrow(() -> new IllegalArgumentException("There is no planet %s".formatted(id.value())));
 	}
 
+	/**
+	 * The planets the player can see.
+	 */
 	public List<PlanetRow> planetRows() {
-		return planets.stream().map(planet -> new PlanetRow(planet, planet.belongsTo(player))).toList();
+		return planets.stream().flatMap(planet -> planet.details().stream().map(details -> new PlanetRow(planet.id(), planet.name(), details, planet.belongsTo(player)))).toList();
 	}
 
 	/**
@@ -143,6 +158,6 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 	 * The largest planet of the player, if any is left.
 	 */
 	public Optional<PlanetSnapshot> home() {
-		return planets.stream().filter(planet -> planet.belongsTo(player)).max(Comparator.comparingDouble(PlanetSnapshot::size));
+		return planets.stream().filter(planet -> planet.belongsTo(player)).max(Comparator.comparingDouble(PlanetSnapshot::apparentSize));
 	}
 }

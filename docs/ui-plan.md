@@ -44,20 +44,21 @@ Done:
 - [x] **Undo:** takes back the orders of the current turn one by one, on the map and in the planet view. The button says which order is next. Not for turns that have ended, and not after Continue game.
 - [x] **Cargo routes:** "Cargo routes..." in the planet view shows where a planet sends colonists, capital, materials and empty ships every turn. The player chooses the target on the map, as for ships, and can end a route. The map shows the player's routes with an arrow, darker if the target is too far away for now.
 - [x] **Diplomacy and votes:** a table over the map with the races in the game, their planets, their votes and the votes they received. The player declares war, guard or peace to the chosen race, or gives it their votes. As in OpenGS, the player doesn't see how others treat them, nor who voted for whom.
+- [x] **Visibility:** the player sees what their race sees, by the rules of OpenGS. Planets they can't see are outlines with a number and a place. Unknown ships are grey diamonds; the list of ship groups says when those that come to the player arrive, how fast they are and how heavy. News from places the player can't see is left out. When the game is over, or the player is out of it, everything is visible.
 
 Next, in a proposed order:
 
 - [ ] **Opponents that react:** they are at war with everybody and vote for themselves, whatever the player does.
 - [ ] **Settings,** such as the theme.
 - [ ] **Remaining orders:** sciences, fleets and gifts.
-- [ ] **Visibility:** what a race can see, with rules in the core checked against OpenGS.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 
 ## Known gaps
 
 - **The report of a battle only counts ships.** The core records every shot, but there is no view for it yet.
 - **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed. The program then closes, and the saved game is the one from before the turn.
-- **The whole map is visible** to the player.
+- **The automatic players still see the whole map.** They would have to learn to look for free planets and enemies first.
+- **What the player saw earlier isn't remembered.** A planet is unknown again as soon as the last ship has left it, as in OpenGS.
 
 ## What to borrow from `ui-alpha`
 
@@ -74,4 +75,4 @@ These come from the first plan. They are proposals to look at again when their s
 - **End turn shows that the player is there,** so their race is never removed for silence. This differs from OpenGS, where turns run on a schedule.
 - **Refused orders need readable messages.** Many now print IDs such as `PlanetId[value=12]`.
 - **Looking is not ordering.** Sending ships starts with a button, and only then does a click on a planet choose the target.
-- **Automatic players and the person see by the same rules** once there is visibility.
+- **Automatic players see by the same rules** as the person.

@@ -3,7 +3,9 @@ package galaxy.plus.snapshot;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.RaceVisibility;
 import galaxy.context.SendingRange;
+import galaxy.context.Visibility;
 import galaxy.race.RaceId;
 
 /**
@@ -17,23 +19,24 @@ public record RoutePlan(GameContext game, Race race, Planet origin, Freight frei
 	 * Every other planet can be chosen. A route to one that is too far away waits.
 	 */
 	public Mission mission() {
+		Visibility sight = new RaceVisibility(race, game);
 		SendingRange range = new SendingRange(race, game.planets(), game.map());
 		return new Mission(
 				"Cargo route: " + freight.label(),
 				"Click on the planet to send them to every turn. Those with a green ring are within reach.",
 				origin.planetId(),
-				game.planets().all().stream().map(planet -> new Mission.Target(planet.planetId(), range.covers(planet), text(planet, range))).toList());
+				game.planets().all().stream().map(planet -> new Mission.Target(planet.planetId(), range.covers(planet), text(planet, range, sight))).toList());
 	}
 
-	private String text(Planet planet, SendingRange range) {
+	private String text(Planet planet, SendingRange range, Visibility sight) {
 		if (planet.equals(origin)) {
 			return "The route starts here";
 		}
 		if (!range.covers(planet)) {
-			return "Planet %s is too far away for now. The route would wait until you can reach it.".formatted(planet.name());
+			return "Planet %s is too far away for now. The route would wait until you can reach it.".formatted(sight.nameOf(planet));
 		}
-		return planet.owner().filter(owner -> !owner.equals(race)).map(Race::raceId).map(owner -> foreign(planet, owner))
-				.orElse("Planet %s is within reach".formatted(planet.name()));
+		return planet.owner().filter(owner -> sight.identifies(planet) && !owner.equals(race)).map(Race::raceId).map(owner -> foreign(planet, owner))
+				.orElse("Planet %s is within reach".formatted(sight.nameOf(planet)));
 	}
 
 	private String foreign(Planet planet, RaceId owner) {
