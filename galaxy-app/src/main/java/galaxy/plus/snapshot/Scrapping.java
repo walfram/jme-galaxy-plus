@@ -1,28 +1,42 @@
 package galaxy.plus.snapshot;
 
 import galaxy.cargo.Cargo;
-import galaxy.ship.ShipGroupId;
 import galaxy.ship.TechLevels;
 
 /**
- * What would be left if some ships of a group were taken apart.
+ * What would be left if some ships were taken apart.
  *
  * @param materials for the planet, also those made of the cargo
  * @param capital   for the planet
  * @param colonists on board, who would be lost
  */
-public record Scrapping(ShipGroupId group, int ships, String design, double materials, double capital, double colonists) {
+public record Scrapping(ShipSelection ships, double materials, double capital, double colonists) {
 
 	/**
 	 * @param reached the levels the player has researched; the higher the one for cargo, the more capital is left
 	 */
-	Scrapping(ShipGroupSnapshot group, int ships, TechLevels reached) {
-		this(group, ships, group.design().mass() * ships, Math.max(1.0, reached.cargo().rounded().value()),
-				group.hold().cargo().share((double) ships / group.ships()), group.hold().hasColonists());
+	Scrapping(ShipSelection ships, TechLevels reached) {
+		this(ships, Math.max(1.0, reached.cargo().rounded().value()));
 	}
 
-	private Scrapping(ShipGroupSnapshot group, int ships, double mass, double level, Cargo cargo, boolean hasColonists) {
-		this(group.id(), ships, group.design().name(), mass / level + cargo.salvage().quantity(), mass - mass / level, hasColonists ? cargo.quantity() : 0.0);
+	private Scrapping(ShipSelection ships, double level) {
+		this(
+				ships,
+				ships.parts().stream().mapToDouble(part -> new Remains(part).mass() / level + new Remains(part).cargo().salvage().quantity()).sum(),
+				ships.parts().stream().mapToDouble(part -> new Remains(part).mass() * (1.0 - 1.0 / level)).sum(),
+				ships.parts().stream().filter(part -> part.group().hold().hasColonists()).mapToDouble(part -> new Remains(part).cargo().quantity()).sum()
+		);
+	}
+
+	private record Remains(ShipSelection.Part part) {
+
+		double mass() {
+			return part.group().design().mass() * part.ships();
+		}
+
+		Cargo cargo() {
+			return part.group().hold().cargo().share((double) part.ships() / part.group().ships());
+		}
 	}
 
 	public String text() {
@@ -30,6 +44,6 @@ public record Scrapping(ShipGroupId group, int ships, String design, double mate
 				? "%s materials and %s capital".formatted(new Amount(materials).text(), new Amount(capital).text())
 				: "%s materials".formatted(new Amount(materials).text());
 		String lost = colonists > 0.0 ? " The %s colonists on board are lost.".formatted(new Amount(colonists).text()) : "";
-		return "Scrap %d x %s? The planet gets %s.%s".formatted(ships, design, left, lost);
+		return "Scrap %s? The planet gets %s.%s".formatted(ships.text(), left, lost);
 	}
 }

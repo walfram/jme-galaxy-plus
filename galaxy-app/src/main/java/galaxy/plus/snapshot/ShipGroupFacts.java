@@ -59,18 +59,17 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 	}
 
 	/**
-	 * The tech levels of a group of the player, and how some of its ships can get higher ones. Empty for a group of
-	 * another race.
+	 * The tech levels of some ships of the player, and how they can get higher ones. Empty for those of another race.
 	 */
-	public Optional<Upgrades> upgrades(ShipGroupSnapshot group, int ships) {
-		return yard.filter(here -> own.contains(group)).map(here -> here.upgrades(group, ships));
+	public Optional<Upgrades> upgrades(ShipSelection ships) {
+		return yard.filter(here -> own.containsAll(ships.groups())).map(here -> here.upgrades(ships));
 	}
 
 	/**
-	 * What would be left of some ships of a group. Empty if the player can't scrap them.
+	 * What would be left of some ships. Empty if the player can't scrap them.
 	 */
-	public Optional<Scrapping> scrapping(ShipGroupSnapshot group, int ships) {
-		return yard.filter(here -> own.contains(group) && group.hold().isOpen()).map(here -> new Scrapping(group, ships, here.available()));
+	public Optional<Scrapping> scrapping(ShipSelection ships) {
+		return yard.filter(here -> isInReach(ships)).map(here -> new Scrapping(ships, here.available()));
 	}
 
 	/**
@@ -81,21 +80,41 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 	}
 
 	/**
-	 * How some ships of a group can be given away. Empty if the player can't do that here.
+	 * All ships of the fleet the group is in. Empty if it is in none, or if the player can't do anything with it here.
 	 */
-	public Optional<GiftOffer> gift(ShipGroupSnapshot group, int ships) {
-		return fleet(group).filter(membership -> !others.isEmpty()).map(membership -> new GiftOffer(group, ships, membership, others));
+	public Optional<ShipSelection> wholeFleet(ShipGroupSnapshot group) {
+		return fleet(group).flatMap(FleetFacts::name)
+				.map(name -> new ShipSelection(name, own.stream().filter(member -> member.fleet().equals(group.fleet())).toList()));
 	}
 
-	public boolean canSend(ShipGroupSnapshot group) {
-		return sendable.contains(group);
+	/**
+	 * How some ships can be given away. Empty if the player can't do that here.
+	 */
+	public Optional<GiftOffer> gift(ShipSelection ships) {
+		return isInReach(ships) && !others.isEmpty() ? Optional.of(new GiftOffer(ships, others)) : Optional.empty();
 	}
 
-	public boolean canLoad(ShipGroupSnapshot group, Goods goods) {
-		return carriers.contains(group) && stock.getOrDefault(goods, 0.0) > 0.0 && group.hold().takes(goods);
+	public boolean canSend(ShipSelection ships) {
+		return sendable.containsAll(ships.groups());
 	}
 
-	public boolean canUnload(ShipGroupSnapshot group) {
-		return carriers.contains(group) && group.hold().cargo().quantity() > 0.0 && (takesColonists || !group.hold().hasColonists());
+	/**
+	 * Whether there is something to load and room for it in some of the ships. The others of a fleet stay as they are.
+	 */
+	public boolean canLoad(ShipSelection ships, Goods goods) {
+		return stock.getOrDefault(goods, 0.0) > 0.0 && ships.groups().stream().anyMatch(group -> carriers.contains(group) && group.hold().takes(goods));
+	}
+
+	/**
+	 * Whether there is something to unload. If one group of a fleet can't leave its cargo here, none does.
+	 */
+	public boolean canUnload(ShipSelection ships) {
+		return isInReach(ships)
+				&& ships.groups().stream().anyMatch(group -> group.hold().cargo().quantity() > 0.0)
+				&& (takesColonists || ships.groups().stream().noneMatch(group -> group.hold().hasColonists()));
+	}
+
+	private boolean isInReach(ShipSelection ships) {
+		return own.containsAll(ships.groups()) && ships.groups().stream().allMatch(group -> group.hold().isOpen());
 	}
 }

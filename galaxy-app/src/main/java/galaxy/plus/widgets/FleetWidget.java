@@ -11,7 +11,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * The fleet of the chosen ships. The player sends it, or takes ships out; ships in no fleet join one or start a new one.
+ * The fleet of the chosen ships. The player renames it or takes ships out; ships in no fleet join one or start a new one.
  */
 public final class FleetWidget extends Container {
 	// of the buttons that join a fleet
@@ -19,7 +19,6 @@ public final class FleetWidget extends Container {
 
 	private final Label title = new Label("");
 	private final Container actions = new Container();
-	private final Button send = new Button("Send fleet...");
 	private final Button leave = new Button("Take out");
 	private final RenameWidget rename;
 	private final RenameWidget start;
@@ -32,30 +31,29 @@ public final class FleetWidget extends Container {
 	/**
 	 * @param player    gets the orders for the fleet
 	 * @param withShips calls back with the chosen group and the number of its ships
+	 * @param onJoin    gets the name of another fleet
 	 */
-	FleetWidget(FleetOrders player, Consumer<BiConsumer<ShipGroupId, Integer>> withShips) {
+	FleetWidget(FleetOrders player, Consumer<BiConsumer<ShipGroupId, Integer>> withShips, Consumer<String> onJoin) {
+		this.onJoin = onJoin;
 		addChild(title);
-		actions.addChild(send).addClickCommands(source -> chosen.ifPresent(player::sendFleet));
-		actions.addChild(leave, 1).addClickCommands(source -> withShips.accept(player::leaveFleet));
-		actions.addChild(new Button("Break up"), 2).addClickCommands(source -> chosen.ifPresent(player::breakUpFleet));
+		actions.addChild(leave).addClickCommands(source -> withShips.accept(player::leaveFleet));
+		actions.addChild(new Button("Break up"), 1).addClickCommands(source -> chosen.ifPresent(player::breakUpFleet));
 		rename = new RenameWidget("Rename fleet", name -> chosen.ifPresent(group -> player.renameFleet(group, name)));
 		start = new RenameWidget("New fleet", name -> withShips.accept((group, ships) -> player.startFleet(group, ships, name)));
-		onJoin = name -> withShips.accept((group, ships) -> player.joinFleet(group, ships, name));
 	}
 
 	/**
 	 * Keeps what the player has typed if nothing has changed, so it can be called in every frame.
 	 *
-	 * @param isCounted whether the number of ships makes sense
+	 * @param canLeave whether the player has chosen a number of ships that can be taken out
 	 */
-	void show(ShipGroupId group, FleetFacts facts, boolean isCounted) {
+	void show(ShipGroupId group, FleetFacts facts, boolean canLeave) {
 		if (chosen.filter(group::equals).isEmpty() || !facts.equals(shown)) {
 			chosen = Optional.of(group);
 			shown = facts;
 			rebuild();
 		}
-		send.setEnabled(facts.canSend());
-		leave.setEnabled(isCounted);
+		leave.setEnabled(canLeave);
 	}
 
 	private void rebuild() {

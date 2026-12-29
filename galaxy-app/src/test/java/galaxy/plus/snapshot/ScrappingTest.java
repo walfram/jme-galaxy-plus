@@ -41,7 +41,7 @@ class ScrappingTest {
 		red.research(Tech.CARGO, research);
 		haulers.load(cargo(cargo));
 		game.shipGroups().orbit(haulers, home);
-		Scrapping foretold = facts().scrapping(facts().groups().getFirst(), ships).orElseThrow();
+		Scrapping foretold = facts().scrapping(new ShipSelection(facts().groups().getFirst(), ships)).orElseThrow();
 		double materials = home.materials().quantity();
 		double capital = home.capital().quantity() + home.industry().value();
 
@@ -68,18 +68,18 @@ class ScrappingTest {
 		game.shipGroups().orbit(haulers, home);
 		game.give(new UpgradeShipGroup(red, haulers, new HighestLevels()));
 
-		assertTrue(facts().scrapping(facts().groups().getFirst(), 5).isPresent());
+		assertTrue(facts().scrapping(new ShipSelection(facts().groups().getFirst(), 5)).isPresent());
 	}
 
 	@Test
 	void should_scrap_only_own_ships() {
 		game.shipGroups().orbit(new ShipGroup(green, HAULER, 5), home);
 
-		assertTrue(facts().scrapping(facts().groups().getFirst(), 1).isEmpty());
+		assertTrue(facts().scrapping(new ShipSelection(facts().groups().getFirst(), 1)).isEmpty());
 	}
 
 	private String text(int ships) {
-		return facts().scrapping(facts().groups().getFirst(), ships).orElseThrow().text();
+		return facts().scrapping(new ShipSelection(facts().groups().getFirst(), ships)).orElseThrow().text();
 	}
 
 	private Cargo cargo(String kind) {

@@ -50,11 +50,11 @@ class FleetFactsTest {
 		join(orbiting(red, SNAIL, 2, home), "Strike");
 
 		assertEquals("Strike: 5 ships", fleetOf(mice).text());
-		assertTrue(fleetOf(mice).canSend());
+		assertTrue(facts().canSend(whole(mice)));
 		assertEquals(List.of(), fleetOf(mice).others());
 
 		join(orbiting(red, new ShipType("Box", new CargoBay(1.0)), 1, home), "Strike");
-		assertFalse(fleetOf(mice).canSend(), "The box has no engines");
+		assertFalse(facts().canSend(whole(mice)), "The box has no engines");
 	}
 
 	@Test
@@ -83,14 +83,13 @@ class FleetFactsTest {
 	@Test
 	void should_offer_ships_and_their_fleet_as_a_gift() {
 		orbiting(green, SNAIL, 1, home);
-		GiftOffer alone = facts().gift(snapshot(mice), 2).orElseThrow();
-		assertEquals(Optional.empty(), alone.fleetText());
+		GiftOffer alone = facts().gift(new ShipSelection(snapshot(mice), 2)).orElseThrow();
 		assertTrue(alone.text().startsWith("Give 2 x Mice away?"));
 		assertEquals(List.of("Green (War)"), alone.recipients().stream().map(alone::label).toList());
 
 		join(mice, "Strike");
-		assertEquals(Optional.of("Or all of Strike: 3 ships"), facts().gift(snapshot(mice), 2).orElseThrow().fleetText());
-		assertEquals(Optional.empty(), facts().gift(facts().groups().getLast(), 1), "They aren't the player's");
+		assertTrue(facts().gift(whole(mice)).orElseThrow().text().startsWith("Give Strike (3 ships) away?"));
+		assertEquals(Optional.empty(), facts().gift(new ShipSelection(facts().groups().getLast(), 1)), "They aren't the player's");
 	}
 
 	@Test
@@ -103,6 +102,10 @@ class FleetFactsTest {
 
 		assertEquals("Send Strike", together.title());
 		assertFalse(together.target(other.planetId()).text().equals(alone.target(other.planetId()).text()));
+	}
+
+	private ShipSelection whole(ShipGroup member) {
+		return facts().wholeFleet(snapshot(member)).orElseThrow();
 	}
 
 	private void join(ShipGroup group, String fleet) {

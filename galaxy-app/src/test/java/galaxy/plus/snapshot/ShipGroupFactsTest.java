@@ -64,13 +64,13 @@ class ShipGroupFactsTest {
 		home.unloadCapital(new Capital(100.0));
 		assertTrue(canLoad(Goods.MATERIALS));
 		assertTrue(canLoad(Goods.CAPITAL));
-		assertFalse(facts().canUnload(facts().groups().getFirst()));
+		assertFalse(facts().canUnload(new ShipSelection(facts().groups().getFirst(), 1)));
 
 		haulers.load(new Materials(5.0));
 		assertEquals("Red: 2 x Hauler (5.00 materials)", facts().groups().getFirst().text());
 		assertTrue(canLoad(Goods.MATERIALS));
 		assertFalse(canLoad(Goods.CAPITAL), "They carry something else");
-		assertTrue(facts().canUnload(facts().groups().getFirst()));
+		assertTrue(facts().canUnload(new ShipSelection(facts().groups().getFirst(), 1)));
 
 		haulers.load(new Materials(haulers.availableCapacity()));
 		assertFalse(canLoad(Goods.MATERIALS), "They are full");
@@ -83,7 +83,7 @@ class ShipGroupFactsTest {
 		orbiting(green, HAULER).load(new Materials(1.0));
 
 		assertEquals(List.of(), facts().carriers());
-		assertFalse(facts().canUnload(facts().groups().getLast()));
+		assertFalse(facts().canUnload(new ShipSelection(facts().groups().getLast(), 1)));
 	}
 
 	@Test
@@ -96,12 +96,12 @@ class ShipGroupFactsTest {
 			game.shipGroups().orbit(settlers, planet);
 		}
 
-		assertTrue(factsAt(free).canUnload(factsAt(free).groups().getFirst()));
-		assertFalse(factsAt(foreign).canUnload(factsAt(foreign).groups().getFirst()));
+		assertTrue(factsAt(free).canUnload(new ShipSelection(factsAt(free).groups().getFirst(), 1)));
+		assertFalse(factsAt(foreign).canUnload(new ShipSelection(factsAt(foreign).groups().getFirst(), 1)));
 	}
 
 	private boolean canLoad(Goods goods) {
-		return facts().canLoad(facts().groups().getFirst(), goods);
+		return facts().canLoad(new ShipSelection(facts().groups().getFirst(), 1), goods);
 	}
 
 	private ShipGroupFacts factsAt(Planet planet) {

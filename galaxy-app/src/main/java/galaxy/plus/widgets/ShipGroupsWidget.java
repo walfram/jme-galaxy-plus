@@ -1,6 +1,7 @@
 package galaxy.plus.widgets;
 
 import com.simsilica.lemur.Button;
+import com.simsilica.lemur.Checkbox;
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.Panel;
@@ -13,6 +14,7 @@ import galaxy.plus.snapshot.Scrapping;
 import galaxy.plus.snapshot.ShipCount;
 import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
+import galaxy.plus.snapshot.ShipSelection;
 import galaxy.plus.snapshot.Upgrades;
 import galaxy.ship.ShipGroupId;
 
@@ -21,19 +23,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
  * The ship groups at a planet. The player chooses one of their own, and how many of its ships to
- * send, load, unload, upgrade, scrap, give away or put into a fleet.
+ * send, load, unload, upgrade, scrap, give away or put into a fleet. If the group is in a fleet, they can also do this
+ * with the whole fleet.
  */
 public final class ShipGroupsWidget extends Window {
 	private static final float WIDTH = 270f;
+	// everything below must fit into the window too
+	private static final int MOST_GROUPS = 7;
 
-	private final ChoiceList<ShipGroupSnapshot> list = new ChoiceList<>(ShipGroupSnapshot::text, this::choose);
+	private final ChoiceList<ShipGroupSnapshot> list = new ChoiceList<>(ShipGroupSnapshot::text, this::choose, MOST_GROUPS);
 	private final Label none = new Label("No ships here", new ElementId("dim.label"));
 	private final Container orders = new Container();
+	private final Container ships = new Container();
 	private final NumberField count = new NumberField("", () -> change(-1), () -> change(1));
+	private final Label all = new Label("");
+	private final Checkbox whole = new Checkbox("Whole fleet");
 	private final Button send = new Button("Send...");
 	private final Button stay = new Button("Let them stay");
 	private final Button scrap = new Button("Scrap...");
@@ -48,6 +57,8 @@ public final class ShipGroupsWidget extends Window {
 	private final Label message = new Label("");
 
 	private ShipGroupFacts facts = new ShipGroupFacts();
+	// the fleet the box is ticked for
+	private Optional<String> wholeFleet = Optional.empty();
 	// what the player is asked about now
 	private Optional<Scrapping> asked = Optional.empty();
 	private Optional<GiftOffer> offered = Optional.empty();
@@ -57,11 +68,12 @@ public final class ShipGroupsWidget extends Window {
 		addMouseListener(ConsumingMouseListener.INSTANCE);
 		message.setMaxWidth(WIDTH);
 
-		Container ships = orders.addChild(new Container());
+		orders.addChild(ships);
 		ships.addChild(new Label("Ships"));
 		ships.addChild(count, 1);
+		whole.addClickCommands(source -> switchWholeFleet());
 		Container buttons = orders.addChild(new Container());
-		buttons.addChild(send).addClickCommands(source -> withShips(player::send));
+		buttons.addChild(send).addClickCommands(source -> order(player::send, admiral::sendFleet));
 		buttons.addChild(stay, 1).addClickCommands(source -> chosen().map(ShipGroupSnapshot::id).ifPresent(player::stay));
 		buttons.addChild(scrap, 2).addClickCommands(source -> askToScrap());
 		buttons.addChild(give, 3).addClickCommands(source -> askWhoGetsThem());
@@ -70,16 +82,16 @@ public final class ShipGroupsWidget extends Window {
 		goods.addChild(new Label("Load"));
 		for (Goods kind : Goods.values()) {
 			Button button = goods.addChild(new Button(kind.label()), kind.ordinal() + 1);
-			button.addClickCommands(source -> withShips((group, number) -> player.load(group, number, kind)));
+			button.addClickCommands(source -> order((group, number) -> player.load(group, number, kind), member -> admiral.loadFleet(member, kind)));
 			load.put(kind, button);
 		}
-		cargo.addChild(unload).addClickCommands(source -> withShips(player::unload));
+		cargo.addChild(unload).addClickCommands(source -> order(player::unload, admiral::unloadFleet));
 
-		fleet = new FleetWidget(admiral, this::withShips);
-		upgrades = new UpgradeWidget(target -> withShips((group, number) -> player.upgrade(group, number, target)));
-		confirmation = new ScrapWidget(() -> withShips(player::scrap), this::askNothing);
-		gifts = new GiftWidget(race -> withShips((group, number) -> player.give(group, number, race)),
-				race -> chosen().map(ShipGroupSnapshot::id).ifPresent(group -> admiral.giveFleet(group, race)), this::askNothing);
+		fleet = new FleetWidget(admiral, this::withShips,
+				name -> order((group, number) -> admiral.joinFleet(group, number, name), member -> admiral.mergeFleet(member, name)));
+		upgrades = new UpgradeWidget(target -> order((group, number) -> player.upgrade(group, number, target), member -> admiral.upgradeFleet(member, target)));
+		confirmation = new ScrapWidget(() -> order(player::scrap, admiral::scrapFleet), this::askNothing);
+		gifts = new GiftWidget(race -> order((group, number) -> player.give(group, number, race), member -> admiral.giveFleet(member, race)), this::askNothing);
 	}
 
 	/**
@@ -87,6 +99,17 @@ public final class ShipGroupsWidget extends Window {
 	 */
 	private void withShips(BiConsumer<ShipGroupId, Integer> order) {
 		chosen().ifPresent(group -> count(group).number().ifPresent(number -> order.accept(group.id(), number)));
+	}
+
+	/**
+	 * Does something with the whole fleet if the box is ticked, and otherwise with the number of ships that was typed.
+	 */
+	private void order(BiConsumer<ShipGroupId, Integer> forShips, Consumer<ShipGroupId> forFleet) {
+		if (wholeFleet.isPresent()) {
+			chosen().map(ShipGroupSnapshot::id).ifPresent(forFleet);
+		} else {
+			withShips(forShips);
+		}
 	}
 
 	/**
@@ -132,24 +155,26 @@ public final class ShipGroupsWidget extends Window {
 	 * Enables what can be done with the group and the number of ships that was typed.
 	 */
 	public void refresh() {
-		Optional<ShipGroupSnapshot> counted = chosen().filter(group -> count(group).number().isPresent());
-		send.setEnabled(counted.filter(facts::canSend).isPresent());
-		load.forEach((goods, button) -> button.setEnabled(counted.filter(group -> facts.canLoad(group, goods)).isPresent()));
-		unload.setEnabled(counted.filter(facts::canUnload).isPresent());
-		stay.setEnabled(chosen().filter(facts::canSend).flatMap(ShipGroupSnapshot::journey).isPresent());
+		Optional<ShipSelection> selected = selected();
+		send.setEnabled(selected.filter(facts::canSend).isPresent());
+		load.forEach((goods, button) -> button.setEnabled(selected.filter(ships -> facts.canLoad(ships, goods)).isPresent()));
+		unload.setEnabled(selected.filter(facts::canUnload).isPresent());
+		stay.setEnabled(chosen().filter(facts.sendable()::contains).flatMap(ShipGroupSnapshot::journey).isPresent());
 		scrap.setEnabled(scrapping().isPresent());
 		give.setEnabled(gift().isPresent());
 
 		Optional<FleetFacts> membership = chosen().flatMap(facts::fleet);
-		membership.ifPresent(found -> chosen().ifPresent(group -> fleet.show(group.id(), found, counted.isPresent())));
+		membership.ifPresent(found -> chosen().ifPresent(group -> fleet.show(group.id(), found, selected.isPresent() && wholeFleet.isEmpty())));
+		placeWholeFleet(membership.flatMap(FleetFacts::name).isPresent());
 
 		// the questions are about these ships only
 		asked = asked.filter(scrapping().stream().toList()::contains);
 		offered = offered.filter(gift().stream().toList()::contains);
-		Optional<Upgrades> levels = chosen().filter(group -> asked.isEmpty() && offered.isEmpty()).flatMap(group -> facts.upgrades(group, count(group).number().orElse(0)));
+		Optional<Upgrades> levels = chosen().filter(group -> asked.isEmpty() && offered.isEmpty())
+				.flatMap(group -> facts.upgrades(selected.orElseGet(() -> new ShipSelection(group, 0))));
 		levels.ifPresent(upgrades::show);
-		// a question takes the place of the upgrades, and that about gifts also needs the place of the fleet
-		place(fleet, membership.isPresent() && offered.isEmpty());
+		// a question takes the place of the upgrades
+		place(fleet, membership.isPresent());
 		place(upgrades, levels.isPresent());
 		place(confirmation, asked.isPresent());
 		place(gifts, offered.isPresent());
@@ -160,6 +185,14 @@ public final class ShipGroupsWidget extends Window {
 			removeChild(part);
 		} else if (!hasChild(part)) {
 			addChild(part);
+		}
+	}
+
+	private void placeWholeFleet(boolean isShown) {
+		if (isShown && !ships.hasChild(whole)) {
+			ships.addChild(whole, 2);
+		} else if (!isShown) {
+			ships.removeChild(whole);
 		}
 	}
 
@@ -175,7 +208,7 @@ public final class ShipGroupsWidget extends Window {
 	}
 
 	private Optional<GiftOffer> gift() {
-		return chosen().flatMap(group -> count(group).number().flatMap(number -> facts.gift(group, number)));
+		return selected().flatMap(facts::gift);
 	}
 
 	private void askToScrap() {
@@ -185,16 +218,49 @@ public final class ShipGroupsWidget extends Window {
 	}
 
 	private Optional<Scrapping> scrapping() {
-		return chosen().flatMap(group -> count(group).number().flatMap(number -> facts.scrapping(group, number)));
+		return selected().flatMap(facts::scrapping);
 	}
 
 	private Optional<ShipGroupSnapshot> chosen() {
 		return list.chosen();
 	}
 
+	/**
+	 * The ships that the next order is for. Empty if the number that was typed makes no sense.
+	 */
+	private Optional<ShipSelection> selected() {
+		return chosen().flatMap(group -> wholeFleet.isPresent()
+				? facts.wholeFleet(group)
+				: count(group).number().map(number -> new ShipSelection(group, number)));
+	}
+
 	private void choose(ShipGroupSnapshot group) {
+		// ships outside the fleet are a new choice
+		wholeFleet = wholeFleet.filter(fleet -> group.fleet().filter(fleet::equals).isPresent());
+		whole.setChecked(wholeFleet.isPresent());
 		count.show(new ShipCount(group.ships()).text());
+		// the number of ships in a fleet is not for the player to change
+		List.of(count, all).forEach(ships::removeChild);
+		facts.wholeFleet(group).filter(fleet -> wholeFleet.isPresent()).ifPresentOrElse(fleet -> {
+			all.setText("all " + fleet.ships());
+			// the rows below stay where they are
+			all.setPreferredSize(count.getPreferredSize());
+			ships.addChild(all, 1);
+		}, () -> ships.addChild(count, 1));
 		refresh();
+	}
+
+	/**
+	 * Orders are for ships of a single group again.
+	 */
+	public void untickWholeFleet() {
+		whole.setChecked(false);
+		switchWholeFleet();
+	}
+
+	private void switchWholeFleet() {
+		wholeFleet = chosen().filter(group -> whole.isChecked()).flatMap(ShipGroupSnapshot::fleet);
+		chosen().ifPresent(this::choose);
 	}
 
 	private void change(int by) {

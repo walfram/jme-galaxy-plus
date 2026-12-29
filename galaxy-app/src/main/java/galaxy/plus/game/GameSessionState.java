@@ -21,20 +21,25 @@ import galaxy.order.GiftPartOfGroup;
 import galaxy.order.JoinEqualShipGroups;
 import galaxy.order.JoinFleetWithPartOfGroup;
 import galaxy.order.LeaveFleet;
+import galaxy.order.LoadFleet;
 import galaxy.order.LoadPartOfGroup;
+import galaxy.order.MergeFleets;
 import galaxy.order.SendShipGroup;
 import galaxy.order.NamePlanet;
 import galaxy.order.NameShipType;
 import galaxy.order.RemoveScience;
 import galaxy.order.RemoveShipType;
 import galaxy.order.RenameFleet;
+import galaxy.order.ScrapFleet;
 import galaxy.order.ScrapPartOfGroup;
 import galaxy.order.SendFleet;
 import galaxy.order.SendPartOfGroup;
 import galaxy.order.SetRoute;
 import galaxy.order.SplitShipGroup;
 import galaxy.order.StartProduction;
+import galaxy.order.UnloadFleet;
 import galaxy.order.UnloadPartOfGroup;
+import galaxy.order.UpgradeFleet;
 import galaxy.order.UpgradePartOfGroup;
 import galaxy.order.VoteFor;
 import galaxy.planet.PlanetId;
@@ -585,6 +590,56 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public Optional<String> breakUpFleet(ShipGroupId member) {
 		return handle("breaking up " + fleetOf(member), member, member, () -> new DisbandFleet(race(), fleetOf(member)));
+	}
+
+	/**
+	 * Moves all groups of a fleet to another one at the same place.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> mergeFleet(ShipGroupId member, String into) {
+		return handle("%s joining %s".formatted(fleetOf(member), into), member, member, () -> new MergeFleets(race(), fleetOf(member), into));
+	}
+
+	/**
+	 * Loads a fleet with as much of the planet's goods as there is and as fits. Groups with other cargo stay as they are.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> loadFleet(ShipGroupId member, Goods goods) {
+		return handle("loading " + fleetOf(member), member, member, () -> new LoadFleet(race(), fleetOf(member), goods.cargo(1.0)));
+	}
+
+	/**
+	 * Unloads everything from a fleet. Colonists settle a free planet.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> unloadFleet(ShipGroupId member) {
+		return handle("unloading " + fleetOf(member), member, member, () -> new UnloadFleet(race(), fleetOf(member)));
+	}
+
+	/**
+	 * Upgrades a whole fleet with the effort of the planet it is at.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> upgradeFleet(ShipGroupId member, UpgradeTarget target) {
+		return handle("upgrading " + fleetOf(member), member, member, () -> new UpgradeFleet(race(), fleetOf(member), target));
+	}
+
+	/**
+	 * Takes all ships of a fleet apart at the planet they are at, which gets what is left.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> scrapFleet(ShipGroupId member) {
+		return partWith("scrapping " + fleetOf(member), member, () -> new ScrapFleet(race(), fleetOf(member)));
 	}
 
 	private String fleetOf(ShipGroupId member) {

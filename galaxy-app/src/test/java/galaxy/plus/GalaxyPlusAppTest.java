@@ -1007,7 +1007,9 @@ class GalaxyPlusAppTest {
 		clickOnButton("Join Strike");
 		waitUntil(() -> menuTexts().contains("Strike: 6 ships"));
 
-		clickOnButton("Send fleet...");
+		tickWholeFleet();
+		waitUntil(() -> menuTexts().contains("all 6"));
+		clickOnButton("Send...");
 		waitUntil(() -> menuTexts().contains("Send Strike"));
 		clickOnPlanet(near);
 		waitUntil(() -> menuTexts().contains("End turn"));
@@ -1030,6 +1032,74 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> menuTexts().contains("Strike: 5 ships"));
 		clickOnButton("Break up");
 		waitUntil(() -> menuTexts().contains("Red: 4 x Mice") && menuTexts().stream().noneMatch(text -> text.contains(" in Strike")));
+	}
+
+	@Test
+	void should_give_orders_to_a_whole_fleet() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		home.unloadMaterials(new Materials(100.0));
+		ShipGroup small = new ShipGroup(player, HAULER, 2);
+		ShipGroup large = new ShipGroup(player, HAULER, 3);
+		ShipType mice = new ShipType("Mice", new Engines(1.0));
+		ShipGroup guard = new ShipGroup(player, mice, 4);
+		player.shipTypes().add(HAULER);
+		player.shipTypes().add(mice);
+		player.research(Tech.ENGINES, 0.5);
+		for (ShipGroup group : List.of(small, large, guard)) {
+			game.shipGroups().orbit(group, home);
+			game.shipGroups().joinFleet(group, group == guard ? "Guard" : "Convoy");
+		}
+		play(game, generated);
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().containsAll(List.of("Convoy: 5 ships", "Whole fleet")));
+		assertFalse(menuTexts().contains("all 5"));
+		tickWholeFleet();
+		waitUntil(() -> menuTexts().contains("all 5"));
+		assertFalse(isEnabled("Take out"));
+
+		clickOnButton("Materials");
+		waitUntil(() -> menuTexts().contains("Undo loading Convoy"));
+		assertTrue(onRenderThread(() -> small.cargo().quantity() > 0.0 && large.cargo().quantity() > 0.0));
+		assertTrue(menuTexts().contains("all 5"), "The box stays ticked");
+		clickOnButton("Unload");
+		waitUntil(() -> menuTexts().contains("Undo unloading Convoy"));
+		assertEquals(0.0, onRenderThread(() -> small.cargo().quantity() + large.cargo().quantity()));
+
+		clickOnButton("Upgrade");
+		waitUntil(() -> menuTexts().contains("Undo upgrading Convoy"));
+		assertTrue(onRenderThread(() -> small.techLevels().engines().value() > 1.0 && large.techLevels().engines().value() > 1.0));
+		clickOnButton("Undo upgrading Convoy");
+		waitUntil(() -> menuTexts().contains("Undo unloading Convoy"));
+
+		clickOn("Red: 4 x Mice in Guard");
+		waitUntil(() -> menuTexts().contains("Guard: 4 ships") && !menuTexts().contains("all 5"));
+		assertFalse(menuTexts().contains("all 4"), "Another fleet is another choice");
+		tickWholeFleet();
+		waitUntil(() -> menuTexts().contains("all 4"));
+		clickOnButton("Join Convoy");
+		waitUntil(() -> menuTexts().contains("Convoy: 9 ships"));
+
+		tickWholeFleet();
+		waitUntil(() -> menuTexts().contains("all 9"));
+		clickOnButton("Scrap...");
+		waitUntil(() -> menuTexts().contains("Scrap them"));
+		assertTrue(textStartingWith("Scrap Convoy (9 ships)?").contains("materials"));
+		clickOnButton("Scrap them");
+		waitUntil(() -> menuTexts().containsAll(List.of("No ships here", "Undo scrapping Convoy")));
+	}
+
+	/**
+	 * On its text, because the rest of its width takes no clicks.
+	 */
+	private void tickWholeFleet() throws Exception {
+		Vector3f box = onRenderThread(() -> labels().stream().filter(label -> "Whole fleet".equals(label.getText())).findFirst().orElseThrow()
+				.getWorldTranslation().add(40f, -12f, 0f));
+		click((int) box.x, (int) box.y);
 	}
 
 	@Test
@@ -1057,13 +1127,11 @@ class GalaxyPlusAppTest {
 
 		clickOnButton("New fleet");
 		waitUntil(() -> menuTexts().contains("Fleet 1: 1 ship"));
+		tickWholeFleet();
+		waitUntil(() -> menuTexts().contains("all 1"));
 		clickOnButton("Give...");
-		waitUntil(() -> menuTexts().contains("Or all of Fleet 1: 1 ship"));
-		Vector3f wholeFleet = onRenderThread(() -> {
-			Label button = labels().stream().filter(label -> label instanceof Button && "Green (War)".equals(label.getText())).toList().getLast();
-			return button.getWorldTranslation().add(button.getSize().x / 2f, -button.getSize().y / 2f, 0f);
-		});
-		click((int) wholeFleet.x, (int) wholeFleet.y);
+		waitUntil(() -> menuTexts().contains("Give Fleet 1 (1 ship) away? They change owner at once, with cargo and design."));
+		clickOnButton("Green (War)");
 		// nobody is left to see the planet
 		waitUntil(() -> menuTexts().contains("End turn"));
 		assertTrue(onRenderThread(() -> game.shipGroups().all().stream().noneMatch(state -> state.group().owner().equals(player))));

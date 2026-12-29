@@ -40,7 +40,7 @@ public final class LoadFleet implements Order {
 		Planet planet = context.shipGroups().planetInReach(groups.getFirst())
 				.orElseThrow(() -> new IllegalStateException("Fleet %s is not at a planet".formatted(name)));
 		if (planet.owner().filter(race::equals).isEmpty()) {
-			throw new IllegalStateException("Planet %s is not owned by %s, cannot load fleet".formatted(planet.planetId(), race.raceId()));
+			throw new IllegalStateException("Planet %s is not owned by %s, cannot load fleet".formatted(planet.name(), race.raceId().value()));
 		}
 
 		List<ShipGroup> loading = groups.stream()
@@ -52,7 +52,7 @@ public final class LoadFleet implements Order {
 		}
 		double stock = planet.stockOf(cargo).quantity();
 		if (stock <= 0.0) {
-			throw new IllegalStateException("Planet %s has nothing to load for fleet %s".formatted(planet.planetId(), name));
+			throw new IllegalStateException("Planet %s has nothing to load for fleet %s".formatted(planet.name(), name));
 		}
 
 		double part = Math.min(free, stock) / free;

@@ -40,7 +40,7 @@ public final class UnloadFleet implements Order {
 				.orElseThrow(() -> new IllegalStateException("Fleet %s is not at a planet".formatted(name)));
 		boolean colonists = loaded.stream().anyMatch(group -> group.cargo() instanceof Colonists);
 		if (colonists && planet.owner().filter(owner -> !owner.equals(race)).isPresent()) {
-			throw new IllegalStateException("Planet %s belongs to another race, cannot unload colonists".formatted(planet.planetId()));
+			throw new IllegalStateException("Planet %s belongs to another race, cannot unload colonists".formatted(planet.name()));
 		}
 
 		loaded.forEach(group -> new UnloadShipGroup(race, group).applyTo(context));

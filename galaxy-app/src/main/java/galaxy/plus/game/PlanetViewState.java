@@ -162,6 +162,31 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 	}
 
 	@Override
+	public void mergeFleet(ShipGroupId member, String into) {
+		tell(getState(GameSessionState.class).mergeFleet(member, into));
+	}
+
+	@Override
+	public void loadFleet(ShipGroupId member, Goods goods) {
+		tell(getState(GameSessionState.class).loadFleet(member, goods));
+	}
+
+	@Override
+	public void unloadFleet(ShipGroupId member) {
+		tell(getState(GameSessionState.class).unloadFleet(member));
+	}
+
+	@Override
+	public void upgradeFleet(ShipGroupId member, UpgradeTarget target) {
+		tell(getState(GameSessionState.class).upgradeFleet(member, target));
+	}
+
+	@Override
+	public void scrapFleet(ShipGroupId member) {
+		tell(getState(GameSessionState.class).scrapFleet(member));
+	}
+
+	@Override
 	public void sendFleet(ShipGroupId member) {
 		getState(GameSessionState.class).chooseFleetTarget(member);
 	}
@@ -230,6 +255,8 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 
 	@Override
 	protected void onEnable() {
+		// a box left ticked during an earlier visit is easily missed
+		shipsWidget.ifPresent(ShipGroupsWidget::untickWholeFleet);
 		SimpleApplication app = (SimpleApplication) getApplication();
 		app.getRootNode().attachChild(planetNode);
 		app.getGuiNode().attachChild(widgets);

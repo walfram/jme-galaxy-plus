@@ -87,7 +87,7 @@ class ShipyardTest {
 	void should_not_offer_anything_for_ships_of_others() {
 		ShipGroup foreign = orbiting(green, home, 3);
 		ShipGroupFacts facts = facts(home);
-		assertTrue(facts.upgrades(facts.groups().getFirst(), 3).isEmpty());
+		assertTrue(facts.upgrades(new ShipSelection(facts.groups().getFirst(), 3)).isEmpty());
 		assertEquals(foreign.shipGroupId(), facts.groups().getFirst().id());
 	}
 
@@ -119,7 +119,7 @@ class ShipyardTest {
 	private Upgrades upgrades(ShipGroup group, Planet planet, int ships) {
 		ShipGroupFacts facts = facts(planet);
 		ShipGroupSnapshot seen = facts.groups().stream().filter(other -> other.id().equals(group.shipGroupId())).findFirst().orElseThrow();
-		return facts.upgrades(seen, ships).orElseThrow();
+		return facts.upgrades(new ShipSelection(seen, ships)).orElseThrow();
 	}
 
 	private ShipGroupFacts facts(Planet planet) {

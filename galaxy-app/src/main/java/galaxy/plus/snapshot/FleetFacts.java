@@ -8,11 +8,10 @@ import java.util.Optional;
  *
  * @param name     of its fleet, or empty if it is in none
  * @param ships    in this fleet
- * @param canSend  whether the whole fleet can leave now
  * @param others   names of the other fleets that are at the same place and go the same way
  * @param freeName for a new fleet
  */
-public record FleetFacts(Optional<String> name, int ships, boolean canSend, List<String> others, String freeName) {
+public record FleetFacts(Optional<String> name, int ships, List<String> others, String freeName) {
 
 	public FleetFacts {
 		others = List.copyOf(others);
@@ -22,7 +21,7 @@ public record FleetFacts(Optional<String> name, int ships, boolean canSend, List
 	 * Nothing is known.
 	 */
 	public FleetFacts() {
-		this(Optional.empty(), 0, false, List.of(), "");
+		this(Optional.empty(), 0, List.of(), "");
 	}
 
 	/**
@@ -40,7 +39,7 @@ public record FleetFacts(Optional<String> name, int ships, boolean canSend, List
 	}
 
 	private FleetFacts(ShipGroupSnapshot group, List<ShipGroupSnapshot> members, List<String> others, String freeName) {
-		this(group.fleet(), members.stream().mapToInt(ShipGroupSnapshot::ships).sum(), !members.isEmpty() && members.stream().allMatch(ShipGroupSnapshot::canStart), others, freeName);
+		this(group.fleet(), members.stream().mapToInt(ShipGroupSnapshot::ships).sum(), others, freeName);
 	}
 
 	public String text() {

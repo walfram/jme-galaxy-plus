@@ -32,18 +32,18 @@ final class Upgrade {
 	double check(GameContext context) {
 		Planet planet = requirePlanet(context);
 		if (planet.owner().filter(race::equals).isEmpty()) {
-			throw new IllegalStateException("Planet %s is not owned by %s, cannot upgrade ship group".formatted(planet.planetId(), race.raceId()));
+			throw new IllegalStateException("Planet %s is not owned by %s, cannot upgrade ship group".formatted(planet.name(), race.raceId().value()));
 		}
 
 		if (planet.effort().value() <= 0.0) {
-			throw new IllegalStateException("Planet %s has no effort left this turn, cannot upgrade ship group".formatted(planet.planetId()));
+			throw new IllegalStateException("Planet %s has no effort left this turn, cannot upgrade ship group".formatted(planet.name()));
 		}
 
 		double cost = 0.0;
 		for (ShipGroup group : groups) {
 			double groupCost = group.upgradeCost(wantedFor(group));
 			if (groupCost <= 0.0) {
-				throw new IllegalStateException("Ship group %s already has the requested tech levels".formatted(group.shipGroupId()));
+				throw new IllegalStateException("Ship group %s already has the requested tech levels".formatted(group.label()));
 			}
 			cost += groupCost;
 		}
@@ -53,7 +53,7 @@ final class Upgrade {
 	private Planet requirePlanet(GameContext context) {
 		ShipGroup first = groups.getFirst();
 		return context.shipGroups().stationedAt(first)
-				.orElseThrow(() -> new IllegalStateException("Ship group %s is not in orbit or in upgrade".formatted(first.shipGroupId())));
+				.orElseThrow(() -> new IllegalStateException("Ship group %s is not in orbit or in upgrade".formatted(first.label())));
 	}
 
 	void applyTo(GameContext context) {

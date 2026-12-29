@@ -42,7 +42,7 @@ Done:
 - [x] **Ship upgrades:** the planet view shows the tech levels of the chosen ships, and what it costs the planet to raise one or all of them. Some or all ships of a group can be upgraded. If the planet's effort isn't enough, the levels shown are those the ships would get. A chosen level below the highest can't be ordered yet.
 - [x] **Scrapping:** in the planet view, for some or all ships of a group, at any planet. The player is asked first, and sees what the planet gets and how many colonists would be lost.
 - [x] **Undo:** takes back the orders of the current turn one by one, on the map and in the planet view. The button says which order is next. Not for turns that have ended, and not after Continue game.
-- [x] **Fleets:** in the planet view, some or all ships of a group start a new fleet, join one at the same planet, or leave theirs. A fleet can be sent, renamed or broken up. It travels at the speed of its slowest ships, so all arrive together. "Send..." still sends ships alone, and takes them out of their fleet. "Let them stay" is for the whole fleet. The list of ship groups shows who is in which fleet. The fleets of others are not shown.
+- [x] **Fleets:** in the planet view, some or all ships of a group start a new fleet, join one at the same planet, or leave theirs. A fleet can be sent, renamed or broken up. It travels at the speed of its slowest ships, so all arrive together. "Whole fleet" makes the buttons send, load, unload, upgrade, scrap or give away all its ships at once, or join them to another fleet. Without it they are for ships of one group, and "Send..." takes these out of their fleet. As in OpenGS, a fleet can only be upgraded if all its ships get better. "Let them stay" is for the whole fleet. The list of ship groups shows who is in which fleet. The fleets of others are not shown.
 - [x] **Gifts:** "Give..." in the planet view gives some or all ships of a group, or the whole fleet they are in, to another race. The other race gets them at once and isn't asked. The buttons show how the player treats each race. Automatic players don't react to gifts yet.
 - [x] **Cargo routes:** "Cargo routes..." in the planet view shows where a planet sends colonists, capital, materials and empty ships every turn. The player chooses the target on the map, as for ships, and can end a route. The map shows the player's routes with an arrow, darker if the target is too far away for now.
 - [x] **Sciences:** a list over the map with the player's sciences, the share of each tech and how many planets research them. The player creates one from a name and four numbers, or starts with a copy of another. Planets choose it in their production, like a single tech. A science can't be changed, and only be removed while no planet researches it, as in OpenGS.
@@ -53,7 +53,6 @@ Next, in a proposed order:
 
 - [ ] **Opponents that react:** they are at war with everybody and vote for themselves, whatever the player does.
 - [ ] **Settings,** such as the theme.
-- [ ] **Remaining orders:** those for a whole fleet besides sending and giving: load, unload, upgrade, scrap and merge.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 
 ## Known gaps
