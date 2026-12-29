@@ -10,7 +10,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 |---|---|
 | `galaxy-core` | Game model and rules: planets, races, ship groups, cargo, production, orders, turn phases, [battles](#how-battles-work), loading and saving state as JSON. Also small general helpers in the packages `common` (such as `Settings` and `JsonNumber`) and `random` |
 | `galaxy-battle` | The [battle simulator](#battle-simulator), a console app for trying out battles without a game, and its built-in fleets; uses `galaxy-core` |
-| `galaxy-players` | Automatic players that give orders for a race: they settle, do research and attack; uses `galaxy-core`. They are the opponents in `galaxy-app` and play the games of `full-game-test` |
+| `galaxy-players` | Automatic players that give orders for a race: they send scouts, settle, do research and attack, and only use what the race can see; uses `galaxy-core`. They are the opponents in `galaxy-app` and play the games of `full-game-test` |
 | `map-generator` | Generates a galaxy from race count, planets per race and seed; uses `galaxy-core` and `hex-grid`. Includes a [console app](#map-generator) |
 | `galaxy-app` | The game app in jMonkeyEngine, so far its main menu, the map of a new game and a view of each planet; uses `galaxy-core`, `galaxy-players`, `map-generator` and `jme-shared` |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
@@ -159,7 +159,7 @@ Where the planets are is known to everybody. `RaceVisibility` tells what else a 
 | Where foreign ships come from, their speed, mass and time of arrival | They are on their way to a planet of the race |
 | Where other foreign ships are, but nothing about them | They are between planets, at most 30 x the engine level from a planet of the race |
 
-The name of any other planet stays unknown, so it is called by its number, such as `#39`. Foreign ships at a planet never show where they are ordered to go. Races in peace don't share what they see; in OpenGS only members of a team do, and there are no teams here. `FullVisibility` hides nothing, for those who no longer play. The core doesn't stop anybody from looking at the whole `GameContext`: the automatic players do.
+The name of any other planet stays unknown, so it is called by its number, such as `#39`. Foreign ships at a planet never show where they are ordered to go. Races in peace don't share what they see; in OpenGS only members of a team do, and there are no teams here. `FullVisibility` hides nothing, for those who no longer play. The core doesn't stop anybody from looking at the whole `GameContext`, so an automatic player has to use `RaceVisibility` itself.
 
 ### How a game is won
 

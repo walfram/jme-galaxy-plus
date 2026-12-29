@@ -11,7 +11,8 @@ import galaxy.state.InOrbit;
 import java.util.List;
 
 /**
- * Gathers warships at one planet and sends them to the nearest enemy planet, as a fleet. A fleet goes on to the next
+ * Gathers warships at one planet and sends them to the nearest enemy planet it knows of, as a fleet. If it
+ * knows of none, they go to the nearest planet it can't see. A fleet goes on to the next
  * planet when the enemy is gone.
  */
 final class Attack implements Habit {
@@ -38,8 +39,9 @@ final class Attack implements Habit {
 					.flatMap(state -> game.shipGroups().fleetOf(state.group()).stream()
 							.map(fleet -> new Wave(fleet, state.planet())))
 					.distinct()
-					.forEach(wave -> surroundings.nearest(wave.planet(), surroundings.hostile())
-							.findFirst()
+					.forEach(wave -> surroundings.nearest(wave.planet(), surroundings.hostile()).findFirst()
+							// probably somebody lives where no scout survives
+							.or(() -> surroundings.nearest(wave.planet(), surroundings.unidentified()).findFirst())
 							.ifPresent(enemy -> game.give(new SendFleet(race, wave.fleet(), enemy))));
 		});
 	}

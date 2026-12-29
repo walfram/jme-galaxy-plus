@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Plays by a few habits, well enough to finish a game. Does nothing once its race has left.
+ * Plays by a few habits, well enough to finish a game, and only uses what its race can see. Does nothing once its race has left.
  */
 public final class SimplePlayer implements Player {
 	private final RaceId raceId;
@@ -19,12 +19,12 @@ public final class SimplePlayer implements Player {
 	}
 
 	/**
-	 * A player who settles, does research and attacks.
+	 * A player who settles, scouts, does research and attacks.
 	 *
 	 * @param waveSize how many warships attack together
 	 */
 	public SimplePlayer(String raceId, int waveSize) {
-		this(raceId, List.of(new Settling(), new Attack(waveSize), new Development()));
+		this(raceId, List.of(new Settling(), new Scouting(), new Attack(waveSize), new Development()));
 	}
 
 	/**

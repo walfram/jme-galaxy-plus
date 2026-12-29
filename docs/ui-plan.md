@@ -33,7 +33,7 @@ Done:
 - [x] **Ship designs:** a view with the list of designs, the chosen one as a ship, its parts and how good it is. "Copy..." starts a new design from it, and "Remove" deletes one that has no ships and isn't being built.
 - [x] **Planet list:** a table over the map with the planets of the player, or all of them, and what each one makes in the next turn. A click on a line brings the planet to the middle of the map and opens its info.
 - [x] **Ship groups:** a table over the map with all groups of the player: how many ships, their cargo, where they are, where they go and when they arrive. A click on a line brings the ships to the middle of the map. At a planet it also opens the planet's info, and "View planet" then has these ships chosen.
-- [x] **Opponents:** automatic players control all other races and give their orders when the player ends the turn. They settle, do research and attack, some earlier and some later. There are no levels of difficulty.
+- [x] **Opponents:** automatic players control all other races and give their orders when the player ends the turn. They send scouts, settle, do research and attack, some earlier and some later. They only use what their race can see. There are no levels of difficulty.
 - [x] **End of the game:** a message in the middle of the map says that the player has won or lost, or is out of the game while others play on. It names the winners and their share of the votes. The player can stay and look at the map, or go to the main menu.
 - [x] **Saving and Continue game:** the game is saved after every turn, when the player goes to the main menu and when the window closes. There is one saved game, in `.galaxy-plus/game.json` in the user's home folder. New game says that it replaces it. If saving fails, a message on the map says what leaving would cost.
 - [x] **Report of the last turn:** a list over the map with battles, bombings, arrivals, new colonies and races leaving. It shows what concerns the player, or everything. A click on a line brings the planet to the middle of the map. It opens by itself when the player has fought or was bombed. The last report is saved with the game; older ones aren't kept.
@@ -57,7 +57,6 @@ Next, in a proposed order:
 
 - **The report of a battle only counts ships.** The core records every shot, but there is no view for it yet.
 - **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed. The program then closes, and the saved game is the one from before the turn.
-- **The automatic players still see the whole map.** They would have to learn to look for free planets and enemies first.
 - **What the player saw earlier isn't remembered.** A planet is unknown again as soon as the last ship has left it, as in OpenGS.
 
 ## What to borrow from `ui-alpha`
@@ -75,4 +74,3 @@ These come from the first plan. They are proposals to look at again when their s
 - **End turn shows that the player is there,** so their race is never removed for silence. This differs from OpenGS, where turns run on a schedule.
 - **Refused orders need readable messages.** Many now print IDs such as `PlanetId[value=12]`.
 - **Looking is not ordering.** Sending ships starts with a button, and only then does a click on a planet choose the target.
-- **Automatic players see by the same rules** as the person.

@@ -3,7 +3,9 @@ package galaxy.players;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.RaceVisibility;
 import galaxy.context.SendingRange;
+import galaxy.context.Visibility;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
 import galaxy.state.InOrbit;
@@ -14,23 +16,39 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * What a race finds on the map.
+ * What a race finds on the map, as far as it can see it.
  */
 final class Surroundings {
 	private final GameContext game;
 	private final Race race;
+	private final Visibility sight;
 
 	Surroundings(GameContext game, Race race) {
 		this.game = game;
 		this.race = race;
+		this.sight = new RaceVisibility(race, game);
 	}
 
 	Stream<Planet> free() {
-		return game.planets().all().stream().filter(planet -> planet.owner().isEmpty());
+		return game.planets().all().stream().filter(sight::identifies).filter(planet -> planet.owner().isEmpty());
 	}
 
 	Stream<Planet> hostile() {
-		return game.planets().all().stream().filter(planet -> planet.owner().filter(race::atWarWith).isPresent());
+		return game.planets().all().stream().filter(sight::identifies).filter(planet -> planet.owner().filter(race::atWarWith).isPresent());
+	}
+
+	/**
+	 * The planets the race knows nothing about but where they are.
+	 */
+	Stream<Planet> unidentified() {
+		return game.planets().all().stream().filter(planet -> !sight.identifies(planet));
+	}
+
+	/**
+	 * The unidentified planets that no ships of the race are on their way to.
+	 */
+	Stream<Planet> unexplored() {
+		return unidentified().filter(planet -> !isTarget(planet));
 	}
 
 	Stream<Planet> own() {
@@ -52,6 +70,13 @@ final class Surroundings {
 	 */
 	List<InOrbit> orbiting(ShipType type) {
 		return game.shipGroups().orbiting().stream().filter(state -> isOwn(state, type)).toList();
+	}
+
+	/**
+	 * Those of them that are at own planets, and so aren't needed where they are.
+	 */
+	List<InOrbit> reserve(ShipType type) {
+		return orbiting(type).stream().filter(state -> state.planet().owner().filter(race::equals).isPresent()).toList();
 	}
 
 	/**
