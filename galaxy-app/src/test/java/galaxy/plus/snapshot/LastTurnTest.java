@@ -66,6 +66,27 @@ class LastTurnTest {
 	}
 
 	@Test
+	void should_not_call_a_battle_urgent_that_cost_the_player_nothing() {
+		orbiting(red, CRUISER, 3, home);
+		orbiting(green, DRONE, 1, home);
+
+		TurnReport report = play();
+
+		assertFalse(report.isUrgent());
+		assertTrue(report.lines().stream().anyMatch(line -> line.text().equals("Battle: Green lost 1 of 1 ship") && line.concernsPlayer()));
+	}
+
+	@Test
+	void should_not_call_it_urgent_when_the_player_bombs_others() {
+		orbiting(red, CRUISER, 3, homeOf(green));
+
+		TurnReport report = play();
+
+		assertFalse(report.isUrgent());
+		assertTrue(report.lines().stream().anyMatch(line -> line.text().startsWith("Red bombed Green") && line.concernsPlayer()));
+	}
+
+	@Test
 	void should_not_bother_the_player_with_the_wars_of_others() {
 		// without weapons nobody shoots at it
 		blue.declarePeaceTo(red);

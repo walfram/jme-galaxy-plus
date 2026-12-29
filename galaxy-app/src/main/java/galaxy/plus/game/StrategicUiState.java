@@ -52,7 +52,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	/**
-	 * Shows what happened in a turn. If the player has fought or was bombed, the report opens in place of another list.
+	 * Shows what happened in a turn. If the player lost ships or was bombed, the report opens in place of another list.
 	 */
 	public void show(TurnReport next) {
 		report = next;

@@ -72,7 +72,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 - **Looks belong in the theme.** Colours, margins and backgrounds are in `galaxy.groovy`, under an `ElementId`. See [lemur-themes.md](lemur-themes.md).
 - **A list to choose from is a `ChoiceList`,** and one with several columns a `TableList`. Both keep their place when the content changes.
 - **What can't be done is visible but disabled,** such as "Settings" in the main menu.
-- **Keep the screen clean.** Only the top menu is visible on the map until the player asks for something. The exceptions are what they must not miss: an attack on them, a game that can't be saved, and the end of the game.
+- **Keep the screen clean.** Only the top menu is visible on the map until the player asks for something. The exceptions are what they must not miss: lost ships or a bombed planet, a game that can't be saved, and the end of the game.
 
 ### Data and calculations
 

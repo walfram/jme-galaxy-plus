@@ -38,7 +38,7 @@ public record LastTurn(GameContext game, RaceId player) {
 	 */
 	private Stream<ReportLine> battles(Visibility sight) {
 		return game.battles().all().stream().filter(battle -> concernsPlayer(battle) || knowsEverything()).flatMap(battle -> battle.report().fighters().stream()
-				.map(race -> new ReportLine(battle.planet(), sight, losses(battle.report(), race), attack(concernsPlayer(battle)))));
+				.map(race -> new ReportLine(battle.planet(), sight, losses(battle.report(), race), importance(concernsPlayer(battle), hasPlayerLosses(battle.report())))));
 	}
 
 	private boolean concernsPlayer(PlanetBattle battle) {
@@ -56,7 +56,7 @@ public record LastTurn(GameContext game, RaceId player) {
 	private Stream<ReportLine> bombings(Visibility sight) {
 		return game.bombings().all().stream()
 				.filter(bombing -> concernsPlayer(bombing) || sight.identifies(bombing.planet()))
-				.map(bombing -> new ReportLine(bombing.planet(), sight, damage(bombing), attack(concernsPlayer(bombing))));
+				.map(bombing -> new ReportLine(bombing.planet(), sight, damage(bombing), importance(concernsPlayer(bombing), isPlayer(bombing.owner()))));
 	}
 
 	private boolean concernsPlayer(Bombing bombing) {
@@ -107,8 +107,12 @@ public record LastTurn(GameContext game, RaceId player) {
 		};
 	}
 
-	private Importance attack(boolean concernsPlayer) {
-		return concernsPlayer ? Importance.URGENT : news(false);
+	private boolean hasPlayerLosses(BattleReport report) {
+		return report.shipsLeft(player.value()) < report.shipsBefore(player.value());
+	}
+
+	private Importance importance(boolean concernsPlayer, boolean isDamage) {
+		return isDamage ? Importance.URGENT : news(concernsPlayer);
 	}
 
 	private Importance news(boolean concernsPlayer) {

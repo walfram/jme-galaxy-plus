@@ -51,7 +51,7 @@ public record ReportLine(Optional<PlanetId> planet, String place, String text, I
 	}
 
 	public enum Importance {
-		/** The player was attacked or attacked somebody. */
+		/** The player lost ships or was bombed. */
 		URGENT,
 		/** The player should know, but it can wait. */
 		OWN,
