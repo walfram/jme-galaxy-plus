@@ -1,6 +1,7 @@
 package galaxy.plus.snapshot;
 
 import galaxy.Planet;
+import galaxy.Race;
 import galaxy.Travel;
 import galaxy.context.GameContext;
 import galaxy.context.RaceVisibility;
@@ -29,12 +30,25 @@ public record Mission(String title, String question, PlanetId origin, List<Targe
 	 * @param ships how many of the group go
 	 */
 	public Mission(GameContext game, ShipGroup group, int ships, Planet origin) {
-		this(group, ships, origin, game, new SendingRange(group.owner(), game.planets(), game.map()), new Travel(game.map(), group.speed()), new RaceVisibility(group.owner(), game));
+		this("Send %d x %s".formatted(ships, group.type().name()), group.owner(), group.speed(), origin, game);
 	}
 
-	private Mission(ShipGroup group, int ships, Planet origin, GameContext game, SendingRange range, Travel travel, Visibility sight) {
+	/**
+	 * Sends a whole fleet.
+	 *
+	 * @param member any group of the fleet
+	 */
+	public Mission(GameContext game, String fleet, ShipGroup member, Planet origin) {
+		this("Send " + fleet, member.owner(), game.shipGroups().travelSpeed(member), origin, game);
+	}
+
+	private Mission(String title, Race race, double speed, Planet origin, GameContext game) {
+		this(title, origin, game, new SendingRange(race, game.planets(), game.map()), new Travel(game.map(), speed), new RaceVisibility(race, game));
+	}
+
+	private Mission(String title, Planet origin, GameContext game, SendingRange range, Travel travel, Visibility sight) {
 		this(
-				"Send %d x %s".formatted(ships, group.type().name()),
+				title,
 				"Click on the planet to send them to. Those with a green ring are within reach.",
 				origin.planetId(),
 				game.planets().all().stream()

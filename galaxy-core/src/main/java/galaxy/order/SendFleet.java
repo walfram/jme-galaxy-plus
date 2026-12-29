@@ -4,6 +4,7 @@ import galaxy.Order;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.RaceVisibility;
 import galaxy.context.SendingRange;
 import galaxy.context.ShipGroups;
 import galaxy.ship.ShipGroup;
@@ -37,15 +38,16 @@ public final class SendFleet implements Order {
 
 		for (ShipGroup group : groups) {
 			if (shipGroups.departurePlanet(group).isEmpty()) {
-				throw new IllegalStateException("Fleet %s can't start, ship group %s isn't ready".formatted(name, group.shipGroupId()));
+				throw new IllegalStateException("Fleet %s can't start, ship group %s isn't ready".formatted(name, group.label()));
 			}
 			if (group.speed() <= 0.0) {
-				throw new IllegalStateException("Fleet %s can't start, the speed of ship group %s is zero".formatted(name, group.shipGroupId()));
+				throw new IllegalStateException("Fleet %s can't start, the speed of ship group %s is zero".formatted(name, group.label()));
 			}
 		}
 
-		if (!new SendingRange(race, context.planets(), context.map()).covers(destination)) {
-			throw new IllegalStateException("Planet %s is too far from the planets of %s".formatted(destination.planetId(), race.raceId()));
+		SendingRange range = new SendingRange(race, context.planets(), context.map());
+		if (!range.covers(destination)) {
+			throw new IllegalStateException(range.explain(destination, new RaceVisibility(race, context).nameOf(destination)));
 		}
 
 		if (shipGroups.departurePlanet(groups.getFirst()).filter(destination::equals).isPresent()) {

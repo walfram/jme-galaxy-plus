@@ -23,6 +23,7 @@ import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
+import galaxy.plus.widgets.FleetOrders;
 import galaxy.plus.widgets.PlanetColumnWidget;
 import galaxy.plus.widgets.PlanetOrders;
 import galaxy.plus.widgets.ShipGroupsWidget;
@@ -40,9 +41,9 @@ import java.util.Optional;
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
  * planet they show changes. The player names their planets here, and chooses what
- * these make, where their cargo routes go, which ships leave, what they carry, and which are upgraded or scrapped.
+ * these make, where their cargo routes go, which ships leave, what they carry, which form a fleet, and which are upgraded or scrapped.
  */
-public final class PlanetViewState extends BaseAppState implements ShipOrders, PlanetOrders {
+public final class PlanetViewState extends BaseAppState implements ShipOrders, FleetOrders, PlanetOrders {
 	private static final int REFINEMENT = 3;
 
 	private final Node planetNode = new Node("planet");
@@ -134,6 +135,36 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, P
 		tell(getState(GameSessionState.class).scrap(group, ships));
 	}
 
+	@Override
+	public void startFleet(ShipGroupId group, int ships, String name) {
+		tell(getState(GameSessionState.class).startFleet(group, ships, name));
+	}
+
+	@Override
+	public void joinFleet(ShipGroupId group, int ships, String name) {
+		tell(getState(GameSessionState.class).joinFleet(group, ships, name));
+	}
+
+	@Override
+	public void leaveFleet(ShipGroupId group, int ships) {
+		tell(getState(GameSessionState.class).leaveFleet(group, ships));
+	}
+
+	@Override
+	public void renameFleet(ShipGroupId member, String name) {
+		tell(getState(GameSessionState.class).renameFleet(member, name));
+	}
+
+	@Override
+	public void breakUpFleet(ShipGroupId member) {
+		tell(getState(GameSessionState.class).breakUpFleet(member));
+	}
+
+	@Override
+	public void sendFleet(ShipGroupId member) {
+		getState(GameSessionState.class).chooseFleetTarget(member);
+	}
+
 	private void tell(Optional<String> refusal) {
 		refusal.ifPresent(text -> shipsWidget.ifPresent(widget -> widget.tell(text)));
 	}
@@ -178,7 +209,7 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, P
 		Camera camera = app.getCamera();
 		PlanetColumnWidget planet = new PlanetColumnWidget(this);
 		planet.addControl(new TopRightControl(camera));
-		ShipGroupsWidget ships = new ShipGroupsWidget(this);
+		ShipGroupsWidget ships = new ShipGroupsWidget(this, this);
 		ships.addControl(new TopLeftControl(camera));
 		widgets.attachChild(planet);
 		widgets.attachChild(ships);

@@ -41,6 +41,7 @@ public final class ShipGroupListWidget extends Window {
 				new TableColumn<>("Design", 130f, HAlignment.Left, ShipGroupRow::design),
 				new TableColumn<>("Ships", 45f, HAlignment.Right, ShipGroupRow::ships),
 				new TableColumn<>("   Cargo", 135f, HAlignment.Left, group -> "   " + group.cargo()),
+				new TableColumn<>("Fleet", 110f, HAlignment.Left, ShipGroupRow::fleet),
 				new TableColumn<>("Planet", 130f, HAlignment.Left, ShipGroupRow::place),
 				new TableColumn<>("Goes to", 130f, HAlignment.Left, ShipGroupRow::destination),
 				new TableColumn<>("Arrives in", 70f, HAlignment.Left, ShipGroupRow::arrival)

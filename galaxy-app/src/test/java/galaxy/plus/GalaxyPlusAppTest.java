@@ -980,6 +980,58 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_form_a_fleet_and_send_it() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		Planet near = game.planets().ownedBy(player).stream().filter(planet -> !planet.equals(home)).findFirst().orElseThrow();
+		game.shipGroups().orbit(new ShipGroup(player, new ShipType("Mice", new Engines(1.0)), 5), home);
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 2), home);
+		play(game, generated);
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("In no fleet"));
+		clickOnStep("-", 0);
+		clickOnButton("New fleet");
+		waitUntil(() -> menuTexts().containsAll(List.of("Red: 4 x Mice in Fleet 1", "Red: 1 x Mice", "Fleet 1: 4 ships")));
+
+		typeName(onRenderThread(() -> fieldTexts().indexOf("Fleet 1")), "Strike");
+		clickOnButton("Rename fleet");
+		waitUntil(() -> menuTexts().contains("Strike: 4 ships"));
+
+		clickOn("Red: 2 x Hauler");
+		waitUntil(() -> menuTexts().contains("Join Strike"));
+		clickOnButton("Join Strike");
+		waitUntil(() -> menuTexts().contains("Strike: 6 ships"));
+
+		clickOnButton("Send fleet...");
+		waitUntil(() -> menuTexts().contains("Send Strike"));
+		clickOnPlanet(near);
+		waitUntil(() -> menuTexts().contains("End turn"));
+		assertEquals(List.of(near, near), onRenderThread(() -> game.shipGroups().launched().stream().map(Launched::destination).toList()));
+		clickOnIcon(3);
+		waitUntil(() -> menuTexts().contains("Strike"));
+		clickOnIcon(3);
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Red: 1 x Mice"));
+		clickOn(textStartingWith("Red: 2 x Hauler in Strike to " + near.name()));
+		waitUntil(() -> isEnabled("Let them stay"));
+		clickOnButton("Let them stay");
+		waitUntil(() -> menuTexts().containsAll(List.of("Red: 2 x Hauler in Strike", "Red: 4 x Mice in Strike")));
+
+		clickOnStep("-", 0);
+		clickOnButton("Take out");
+		waitUntil(() -> menuTexts().containsAll(List.of("In no fleet", "Red: 1 x Hauler", "Red: 1 x Hauler in Strike")));
+		clickOn("Red: 4 x Mice in Strike");
+		waitUntil(() -> menuTexts().contains("Strike: 5 ships"));
+		clickOnButton("Break up");
+		waitUntil(() -> menuTexts().contains("Red: 4 x Mice") && menuTexts().stream().noneMatch(text -> text.contains(" in Strike")));
+	}
+
+	@Test
 	void should_show_ships_between_planets() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

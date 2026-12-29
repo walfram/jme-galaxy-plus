@@ -30,6 +30,13 @@ public record ShipGroupRow(ShipGroupSnapshot group, Optional<String> planet) {
 		return group.hold().text().orElse("");
 	}
 
+	/**
+	 * The fleet it is in, or an empty text if it is in none.
+	 */
+	public String fleet() {
+		return group.fleet().orElse("");
+	}
+
 	public String place() {
 		return planet.orElse("On the way");
 	}

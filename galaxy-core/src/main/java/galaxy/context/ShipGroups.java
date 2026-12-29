@@ -191,20 +191,27 @@ public final class ShipGroups {
 	 * @throws IllegalStateException if the fleet is somewhere else, or on another way
 	 */
 	public void joinFleet(ShipGroup group, String name) {
-		ShipGroupState state = require(group, ShipGroupState.class);
-		Optional<ShipGroup> member = inFleet(group.owner(), name).findFirst();
-		if (member.isPresent()) {
-			ShipGroupState place = states.get(member.get());
-			boolean samePlanet = stationedAt(group).isPresent() && stationedAt(group).equals(stationedAt(member.get()));
-			if (!samePlanet && !place.isSamePlaceAs(state)) {
-				throw new IllegalStateException("Ship group %s isn't where fleet %s is".formatted(group.shipGroupId(), name));
-			}
-			if (state instanceof InHyperspace) {
-				// gets rid of rounding errors, so that they arrive in the same turn
-				states.put(group, place.sameFor(group));
-			}
+		requireCanJoinFleet(group, name);
+		if (states.get(group) instanceof InHyperspace) {
+			// gets rid of rounding errors, so that they arrive in the same turn
+			inFleet(group.owner(), name).findFirst().ifPresent(member -> states.put(group, states.get(member).sameFor(group)));
 		}
 		fleets.join(group, name);
+	}
+
+	/**
+	 * Changes nothing.
+	 *
+	 * @throws IllegalStateException if the fleet is somewhere else, or on another way
+	 */
+	public void requireCanJoinFleet(ShipGroup group, String name) {
+		ShipGroupState state = require(group, ShipGroupState.class);
+		inFleet(group.owner(), name).findFirst().ifPresent(member -> {
+			boolean samePlanet = stationedAt(group).isPresent() && stationedAt(group).equals(stationedAt(member));
+			if (!samePlanet && !states.get(member).isSamePlaceAs(state)) {
+				throw new IllegalStateException("Ship group %s isn't where fleet %s is".formatted(group.label(), name));
+			}
+		});
 	}
 
 	/**

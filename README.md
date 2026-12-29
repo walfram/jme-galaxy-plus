@@ -35,7 +35,7 @@ The orders, all in the package `galaxy.order`:
 | Planets | `StartProduction`, `NamePlanet` |
 | Ship types and sciences | `DefineShipType`, `NameShipType`, `RemoveShipType`, `DefineScience`, `RemoveScience` |
 | Ship groups | `SendShipGroup`, `SendPartOfGroup`, `SplitShipGroup`, `JoinEqualShipGroups`, `UpgradeShipGroup`, `ScrapShipGroup`, `GiftShipGroup` |
-| Fleets | [Nine of their own](#how-fleets-work), `ScrapFleet`, `GiftFleet` |
+| Fleets | [Ten of their own](#how-fleets-work), `ScrapFleet`, `GiftFleet` |
 | Cargo | `LoadShipGroup`, `LoadPartOfGroup`, `UnloadShipGroup`, `UnloadPartOfGroup`, `SetRoute`, `CancelRoute`, `ChangeAutoUnload` |
 | The race | `DiplomacyChange`, `VoteFor`, `QuitGame` |
 
@@ -95,6 +95,7 @@ Ship groups at the same place can form a fleet, which travels at the speed of it
 | Order | What it does |
 |---|---|
 | `JoinFleet` | Adds a group, and starts the fleet if there is none with this name. The group leaves the fleet it was in |
+| `JoinFleetWithPartOfGroup` | The same for some ships of a group, which it splits off first |
 | `LeaveFleet` | Takes a group out |
 | `MergeFleets` | Moves all groups to another fleet |
 | `RenameFleet` | Gives the fleet a name the race doesn't use yet |

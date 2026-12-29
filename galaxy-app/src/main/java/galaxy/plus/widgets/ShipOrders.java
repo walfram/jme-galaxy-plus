@@ -12,7 +12,7 @@ public interface ShipOrders {
 	void send(ShipGroupId group, int ships);
 
 	/**
-	 * The group is not to leave after all.
+	 * The group is not to leave after all, and neither is the fleet it is in.
 	 */
 	void stay(ShipGroupId group);
 

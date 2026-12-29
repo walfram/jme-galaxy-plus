@@ -8,6 +8,7 @@ import com.simsilica.lemur.TextField;
 import com.simsilica.lemur.event.KeyAction;
 import galaxy.plus.snapshot.TypedName;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -18,13 +19,22 @@ public final class RenameWidget extends Container {
 	private static final float MESSAGE_WIDTH = 250f;
 
 	private final TextField field = new TextField("");
-	private final Button rename = new Button("Rename");
+	private final Button rename;
 	private final Label message = new Label("");
 	private final Consumer<String> onRename;
 
-	private String current = "";
+	// the name that needs no order, if there is one
+	private Optional<String> current = Optional.empty();
 
 	public RenameWidget(Consumer<String> onRename) {
+		this("Rename", onRename);
+	}
+
+	/**
+	 * @param action what the button says
+	 */
+	RenameWidget(String action, Consumer<String> onRename) {
+		this.rename = new Button(action);
 		this.onRename = onRename;
 		field.setSingleLine(true);
 		field.setPreferredWidth(FIELD_WIDTH);
@@ -41,7 +51,18 @@ public final class RenameWidget extends Container {
 	 * Forgets what the player has typed.
 	 */
 	public void show(String name, boolean canRename) {
-		current = name;
+		show(Optional.of(name), name, canRename);
+	}
+
+	/**
+	 * Proposes a name for something new, which the player can take as it is.
+	 */
+	void offer(String name) {
+		show(Optional.empty(), name, true);
+	}
+
+	private void show(Optional<String> used, String name, boolean canRename) {
+		current = used;
 		field.setText(name);
 		rename.setEnabled(canRename);
 		message.removeFromParent();
@@ -53,7 +74,7 @@ public final class RenameWidget extends Container {
 	}
 
 	private void submit() {
-		if (rename.isEnabled() && !new TypedName(field.getText()).value().equals(current)) {
+		if (rename.isEnabled() && current.filter(new TypedName(field.getText()).value()::equals).isEmpty()) {
 			onRename.accept(field.getText());
 		}
 	}

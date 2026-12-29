@@ -13,15 +13,21 @@ import galaxy.context.GameContext;
 import galaxy.order.CancelRoute;
 import galaxy.order.DefineShipType;
 import galaxy.order.DiplomacyChange;
+import galaxy.order.DisbandFleet;
 import galaxy.order.JoinEqualShipGroups;
+import galaxy.order.JoinFleetWithPartOfGroup;
+import galaxy.order.LeaveFleet;
 import galaxy.order.LoadPartOfGroup;
 import galaxy.order.SendShipGroup;
 import galaxy.order.NamePlanet;
 import galaxy.order.NameShipType;
 import galaxy.order.RemoveShipType;
+import galaxy.order.RenameFleet;
 import galaxy.order.ScrapPartOfGroup;
+import galaxy.order.SendFleet;
 import galaxy.order.SendPartOfGroup;
 import galaxy.order.SetRoute;
+import galaxy.order.SplitShipGroup;
 import galaxy.order.StartProduction;
 import galaxy.order.UnloadPartOfGroup;
 import galaxy.order.UpgradePartOfGroup;
@@ -319,6 +325,16 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
+	 * Goes from a planet to the map, where the player chooses the destination of a whole fleet.
+	 *
+	 * @param member any group of the fleet
+	 */
+	public void chooseFleetTarget(ShipGroupId member) {
+		ShipGroup group = group(member);
+		chooseTarget(new Mission(game(), fleetOf(member), group, origin(group)), destination -> sendFleet(member, destination));
+	}
+
+	/**
 	 * Goes from a planet to the map, where the player chooses where a cargo route of this planet goes.
 	 */
 	public void chooseRoute(PlanetId source, Freight freight) {
@@ -378,17 +394,30 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * Lets ships that were to leave a planet stay there.
+	 * Sends a whole fleet to a planet when the turn ends, and shows the map if the game allows it.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> sendFleet(ShipGroupId member, PlanetId destination) {
+		String fleet = fleetOf(member);
+		Optional<String> refusal = give("sending " + fleet, () -> new SendFleet(race(), fleet, game().planets().findById(destination)));
+		if (refusal.isEmpty()) {
+			showMap();
+		}
+		return refusal;
+	}
+
+	/**
+	 * Lets ships that were to leave a planet stay there, with the whole fleet if they are in one.
 	 *
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> stay(ShipGroupId id) {
 		Planet planet = origin(group(id));
-		Optional<String> refusal = give("letting ships stay", () -> new SendShipGroup(race(), group(id), planet, planet));
-		if (refusal.isEmpty()) {
-			refreshPlanet(planet.planetId());
-		}
-		return refusal;
+		return handle("letting ships stay", id, id, () -> game().shipGroups().fleetOf(group(id))
+				.<Order>map(fleet -> new SendFleet(race(), fleet, planet))
+				.orElseGet(() -> new SendShipGroup(race(), group(id), planet, planet)));
 	}
 
 	/**
@@ -440,6 +469,66 @@ public final class GameSessionState extends BaseAppState {
 			planet.ifPresent(this::refreshPlanet);
 		}
 		return refusal;
+	}
+
+	/**
+	 * Puts ships of a group into a new fleet. The others of the group stay as they are.
+	 *
+	 * @return why it can't be, or empty if it can
+	 */
+	public Optional<String> startFleet(ShipGroupId id, int ships, String name) {
+		TypedName typed = new TypedName(name);
+		return typed.problem()
+				.or(() -> game().shipGroups().hasFleet(race(), typed.value()) ? Optional.of("There already is a fleet " + typed.value()) : Optional.empty())
+				.or(() -> joinFleet(id, ships, typed.value()));
+	}
+
+	/**
+	 * Puts ships of a group into a fleet at the same place. The others of the group stay as they are.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> joinFleet(ShipGroupId id, int ships, String fleet) {
+		ShipGroupId joined = new ShipGroupId();
+		return handle("%s joining %s".formatted(label(id, ships), fleet), id, joined, () -> new JoinFleetWithPartOfGroup(race(), group(id), ships, joined, fleet));
+	}
+
+	/**
+	 * Takes ships of a group out of their fleet. The others of the group stay in it.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> leaveFleet(ShipGroupId id, int ships) {
+		ShipGroupId separated = new ShipGroupId();
+		// ships that are split off are in no fleet
+		return handle("taking out " + label(id, ships), id, separated, () -> ships == group(id).groupSize()
+				? new LeaveFleet(race(), group(id))
+				: new SplitShipGroup(race(), group(id), ships, separated));
+	}
+
+	/**
+	 * Gives a fleet another name.
+	 *
+	 * @param member any group of the fleet
+	 * @return why it can't have this name, or empty if it can
+	 */
+	public Optional<String> renameFleet(ShipGroupId member, String name) {
+		TypedName typed = new TypedName(name);
+		return typed.problem().or(() -> handle("renaming " + fleetOf(member), member, member, () -> new RenameFleet(race(), fleetOf(member), typed.value())));
+	}
+
+	/**
+	 * Ends a fleet. Its groups stay where they are.
+	 *
+	 * @param member any group of the fleet
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> breakUpFleet(ShipGroupId member) {
+		return handle("breaking up " + fleetOf(member), member, member, () -> new DisbandFleet(race(), fleetOf(member)));
+	}
+
+	private String fleetOf(ShipGroupId member) {
+		return game().shipGroups().fleetOf(group(member)).orElseThrow(() -> new IllegalStateException("These ships are in no fleet"));
 	}
 
 	/**

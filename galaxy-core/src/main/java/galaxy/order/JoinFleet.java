@@ -27,13 +27,23 @@ public final class JoinFleet implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
+		check(context);
+		context.shipGroups().joinFleet(shipGroup, name);
+	}
+
+	/**
+	 * Refuses the order if it can't be carried out. Changes nothing.
+	 */
+	void check(GameContext context) {
 		if (!shipGroup.owner().equals(race)) {
-			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
+			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.label(), race.raceId().value()));
 		}
 		if (context.shipGroups().fleetOf(shipGroup).filter(name::equals).isPresent()) {
-			throw new IllegalStateException("Ship group %s is already in fleet %s".formatted(shipGroup.shipGroupId(), name));
+			throw new IllegalStateException("Ship group %s is already in fleet %s".formatted(shipGroup.label(), name));
 		}
-
-		context.shipGroups().joinFleet(shipGroup, name);
+		if (name.isBlank()) {
+			throw new IllegalArgumentException("A fleet needs a name");
+		}
+		context.shipGroups().requireCanJoinFleet(shipGroup, name);
 	}
 }

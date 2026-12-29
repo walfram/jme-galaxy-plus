@@ -63,7 +63,7 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 				races,
 				game.map().size(),
 				game.planets().all().stream().map(planet -> new PlanetSnapshot(planet, sight, game)).toList(),
-				sight.ships().stream().map(state -> new ShipGroupSnapshot(state, sight, game)).toList(),
+				sight.ships().stream().map(state -> new ShipGroupSnapshot(state, player, sight, game)).toList(),
 				sight.approaches().stream().map(approach -> new ApproachRow(approach, sight, game.map())).toList(),
 				sight.unidentified(),
 				own.filter(game.shipGroups()::hasEqual).isPresent(),
@@ -138,6 +138,13 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 		return ships.stream().filter(group -> group.owner().equals(player))
 				.map(group -> new ShipGroupRow(group, group.planet().map(this::planet).map(PlanetSnapshot::name)))
 				.toList();
+	}
+
+	/**
+	 * The names of the player's fleets, wherever they are.
+	 */
+	List<String> fleets() {
+		return ships.stream().flatMap(group -> group.fleet().stream()).distinct().toList();
 	}
 
 	/**

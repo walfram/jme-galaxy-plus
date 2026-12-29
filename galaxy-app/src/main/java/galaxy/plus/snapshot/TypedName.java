@@ -3,7 +3,7 @@ package galaxy.plus.snapshot;
 import java.util.Optional;
 
 /**
- * A name for a planet or a ship design, just as the player typed it.
+ * A name for a planet, a ship design or a fleet, just as the player typed it.
  */
 public record TypedName(String text) {
 	// longer names don't fit into the lists
