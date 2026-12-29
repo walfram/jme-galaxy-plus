@@ -12,6 +12,11 @@ import com.simsilica.lemur.input.InputState;
 import com.simsilica.lemur.input.StateFunctionListener;
 import galaxy.plus.game.GameSessionState;
 import galaxy.plus.game.GeneratedGame;
+import galaxy.plus.saving.Autosave;
+import galaxy.plus.saving.PlayedGame;
+import galaxy.plus.saving.SaveSlot;
+import galaxy.plus.saving.StartOffer;
+import galaxy.plus.saving.UnreadableSave;
 import galaxy.plus.widgets.CentredControl;
 import galaxy.plus.widgets.Window;
 import jme3utilities.math.noise.Generator;
@@ -27,6 +32,8 @@ public final class MainMenuViewState extends BaseAppState {
 	private static final String GROUP_MENU = "main-menu";
 	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_MENU, "back");
 
+	private final SaveSlot slot;
+	private StartOffer offer = new StartOffer();
 	private final Generator seeds = new Generator();
 	private final Node menuNode = new Node("main-menu");
 	private final StateFunctionListener onBack = (function, value, tpf) -> {
@@ -34,6 +41,13 @@ public final class MainMenuViewState extends BaseAppState {
 			showMenu();
 		}
 	};
+
+	/**
+	 * @param slot keeps the game that can be continued
+	 */
+	public MainMenuViewState(SaveSlot slot) {
+		this.slot = slot;
+	}
 
 	@Override
 	protected void initialize(Application app) {
@@ -46,7 +60,16 @@ public final class MainMenuViewState extends BaseAppState {
 		InputMapper mapper = GuiGlobals.getInstance().getInputMapper();
 		mapper.addStateListener(onBack, FUNC_BACK);
 		mapper.activateGroup(GROUP_MENU);
+		offer = readOffer();
 		showMenu();
+	}
+
+	private StartOffer readOffer() {
+		try {
+			return slot.read().map(StartOffer::new).orElseGet(StartOffer::new);
+		} catch (UnreadableSave problem) {
+			return new StartOffer(problem);
+		}
 	}
 
 	@Override
@@ -58,11 +81,11 @@ public final class MainMenuViewState extends BaseAppState {
 	}
 
 	private void showMenu() {
-		show(new MainMenuWidget(this::showNewGame, getApplication()::stop));
+		show(new MainMenuWidget(offer, this::resume, this::showNewGame, getApplication()::stop));
 	}
 
 	private void showNewGame() {
-		show(new NewGameWidget(this::start, this::showMenu));
+		show(new NewGameWidget(offer.warning(), this::start, this::showMenu));
 	}
 
 	private void show(Window window) {
@@ -74,7 +97,16 @@ public final class MainMenuViewState extends BaseAppState {
 	private void start(GameOptions options) {
 		GeneratedGame game = new GeneratedGame(options, seeds.nextLong());
 		logger.info("Starting {}", game);
-		getStateManager().attach(new GameSessionState(game));
+		play(new PlayedGame(game.start(), game.player()), new Autosave(slot));
+	}
+
+	private void resume(PlayedGame saved) {
+		logger.info("Continuing in turn {}", saved.turn());
+		play(saved, new Autosave(slot, saved));
+	}
+
+	private void play(PlayedGame game, Autosave autosave) {
+		getStateManager().attach(new GameSessionState(game, autosave));
 		setEnabled(false);
 	}
 

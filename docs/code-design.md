@@ -46,6 +46,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 | `game` | The game being played: its session, views, cameras, input and turns |
 | `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit` |
 | `widgets` | Lemur panels, and the controls that place them |
+| `saving` | The game in a file: `PlayedGame`, `SaveFile`, `Autosave`. It doesn't use the other packages |
 | `snapshot` | What the player sees, as plain data without jMonkeyEngine or Lemur |
 
 `scene` and `widgets` don't use `game` or `menu`.
@@ -82,7 +83,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 ### Input
 
 - **Lemur's `InputMapper` with one `FunctionId` group per view.** `onEnable` activates the group, `onDisable` deactivates it. Mappings are made only once, because the mapper outlives a game.
-- **`MapClicks` decides what a click on the map means.** The input state only recognises it. A view in which clicks mean something else, such as `TargetState`, is a new implementation. `EndingState` wraps another one, so that Escape closes its message first.
+- **`MapClicks` decides what a click on the map means.** The input state only recognises it. A view in which clicks mean something else, such as `TargetState`, is a new implementation. `EndingState` and `SaveWarningState` wrap another one, so that Escape closes their message first.
 - **Listeners are fields,** so that the same object can be removed again.
 
 ### Style

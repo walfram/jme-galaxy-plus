@@ -29,6 +29,10 @@ import galaxy.plus.game.GameSessionState;
 import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.menu.GameOptions;
 import galaxy.plus.menu.MainMenuViewState;
+import galaxy.plus.saving.Autosave;
+import galaxy.plus.saving.PlayedGame;
+import galaxy.plus.saving.SaveFile;
+import galaxy.plus.saving.SaveSlot;
 import galaxy.plus.scene.GroundPoint;
 import galaxy.plus.scene.MapPosition;
 import galaxy.plus.widgets.IconButton;
@@ -43,8 +47,11 @@ import galaxy.victory.NoVictory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -71,11 +78,15 @@ class GalaxyPlusAppTest {
 
 	private static final ShipType HAULER = new ShipType("Hauler", new Engines(10.0), new Weapons(), new Shields(), new CargoBay(10.0));
 
+	@TempDir
+	private Path folder;
+	private SaveSlot slot;
 	private GalaxyPlusApp app;
 
 	@BeforeEach
 	void startWithoutWindow() throws Exception {
-		app = new GalaxyPlusApp(new GalaxyPlusInitState(new LemurWithoutWindow()));
+		slot = new SaveFile(folder, "game");
+		app = new GalaxyPlusApp(new GalaxyPlusInitState(new LemurWithoutWindow()), slot);
 		AppSettings settings = new AppSettings(true);
 		settings.setResolution(1280, 800);
 		app.setSettings(settings);
@@ -133,6 +144,93 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_continue_the_game_after_a_restart() throws Exception {
+		startGame();
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		// a turn is saved at once, and not only when the program closes
+		assertEquals(1, slot.read().orElseThrow().turn());
+		List<Vector3f> places = planetPlaces();
+
+		stop();
+		startWithoutWindow();
+		waitUntil(() -> menuTexts().contains("Continue game (turn 1)"));
+		clickOn("Continue game (turn 1)");
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+		assertEquals(places, planetPlaces());
+
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 2"));
+	}
+
+	private List<Vector3f> planetPlaces() throws Exception {
+		return planets().stream().map(planet -> planet.getWorldTranslation().clone()).toList();
+	}
+
+	/**
+	 * There is no question when the window closes, so the orders since the last turn must be kept.
+	 */
+	@Test
+	void should_save_orders_when_the_window_is_closed() throws Exception {
+		startGame();
+		onRenderThread(() -> app.getStateManager().getState(GameSessionState.class).define(HAULER));
+		stop();
+		assertTrue(slot.read().orElseThrow().game().races().playing().getFirst().shipTypes().all().contains(HAULER));
+	}
+
+	@Test
+	void should_warn_that_a_new_game_replaces_the_saved_one() throws Exception {
+		startGame();
+		key(true);
+		key(false);
+		waitForMenu(0);
+		clickOn("New game");
+		waitUntil(() -> menuTexts().contains("This replaces your saved game, which is in turn 0."));
+		clickOn("Cancel");
+		waitForMenu(0);
+	}
+
+	@Test
+	void should_say_that_the_saved_game_cannot_be_read() throws Exception {
+		stop();
+		Files.writeString(folder.resolve("game.json"), "{");
+		startWithoutWindow();
+		waitUntil(() -> menuTexts().contains("Your saved game can't be read, so you can't continue it. The file was kept as game-broken.json."));
+		clickOn("Continue game");
+		assertTrue(menuTexts().contains("Continue game"));
+		assertEquals("{", Files.readString(folder.resolve("game-broken.json")));
+	}
+
+	@Test
+	void should_ask_before_leaving_a_game_that_cannot_be_saved() throws Exception {
+		startGame();
+		// a folder where the unfinished file should be
+		Path obstacle = Files.createDirectory(folder.resolve("game.tmp"));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1 couldn't be saved. You can play on, but if you leave the game now, you lose it."));
+		clickOn("Play on");
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().contains("The game isn't saved"));
+		assertFalse(planets().isEmpty(), "The game goes on");
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+
+		// it works again
+		Files.delete(obstacle);
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		Files.createDirectory(obstacle);
+		clickOn("End turn");
+		waitUntil(() -> textStartingWith("Turn 3 couldn't").endsWith("you go back to turn 2."));
+		clickOn("Leave anyway");
+		waitForMenu(2);
+	}
+
+	@Test
 	void should_start_at_home() throws Exception {
 		startGame();
 		Vector3f middle = onRenderThread(() -> new GroundPoint(app.getCamera(), new Vector2f(640f, 400f)).vector());
@@ -187,7 +285,7 @@ class GalaxyPlusAppTest {
 		startGame();
 		key(true);
 		key(false);
-		waitForMenu();
+		waitForMenu(0);
 		assertTrue(planets().isEmpty());
 
 		startGame();
@@ -228,7 +326,7 @@ class GalaxyPlusAppTest {
 
 		key(true);
 		key(false);
-		waitForMenu();
+		waitForMenu(0);
 	}
 
 	@Test
@@ -318,7 +416,7 @@ class GalaxyPlusAppTest {
 		assertFalse(planets().isEmpty());
 		key(true);
 		key(false);
-		waitForMenu();
+		waitForMenu(0);
 	}
 
 	@Test
@@ -360,7 +458,7 @@ class GalaxyPlusAppTest {
 
 		onRenderThread(() -> {
 			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(game, generated.player()));
+			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
 		});
 		waitUntil(() -> !planets().isEmpty());
 		onRenderThread(() -> {
@@ -454,7 +552,7 @@ class GalaxyPlusAppTest {
 				started.turn(), new Victory(new NoVictory(), true, List.of()));
 		onRenderThread(() -> {
 			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(over, generated.player()));
+			return app.getStateManager().attach(new GameSessionState(new PlayedGame(over, generated.player()), new Autosave(slot)));
 		});
 		waitUntil(() -> menuTexts().contains("No race is left in turn 0, so nobody has won."));
 		clickOn("Look at the map");
@@ -494,7 +592,7 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 3", "End turn")));
 		key(true);
 		key(false);
-		waitForMenu();
+		waitForMenu(3);
 	}
 
 	private void destroy(Race race, GameContext game) throws Exception {
@@ -525,7 +623,7 @@ class GalaxyPlusAppTest {
 		int before = player.shipTypes().size();
 		onRenderThread(() -> {
 			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(game, generated.player()));
+			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
 		});
 		waitUntil(() -> menuTexts().equals(MAP));
 		clickOnIcon(1);
@@ -960,7 +1058,7 @@ class GalaxyPlusAppTest {
 	private void play(GameContext game, GeneratedGame generated) throws Exception {
 		onRenderThread(() -> {
 			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(game, generated.player()));
+			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
 		});
 		waitUntil(() -> !planets().isEmpty());
 	}
@@ -1032,7 +1130,7 @@ class GalaxyPlusAppTest {
 	}
 
 	private void startGame() throws Exception {
-		waitForMenu();
+		waitUntil(() -> menuTexts().contains("New game"));
 		clickOn("New game");
 		waitUntil(() -> menuTexts().contains("Start"));
 		clickOn("Start");
@@ -1081,6 +1179,13 @@ class GalaxyPlusAppTest {
 
 	private void waitForMenu() throws Exception {
 		waitUntil(() -> menuTexts().equals(MENU));
+	}
+
+	/**
+	 * @param savedTurn of the game that can be continued
+	 */
+	private void waitForMenu(int savedTurn) throws Exception {
+		waitUntil(() -> menuTexts().equals(List.of("Galaxy Plus", "Continue game (turn %d)".formatted(savedTurn), "New game", "Settings", "Exit")));
 	}
 
 	private void key(boolean pressed) throws Exception {

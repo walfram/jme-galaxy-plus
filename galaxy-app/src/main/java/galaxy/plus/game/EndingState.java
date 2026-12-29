@@ -8,7 +8,7 @@ import galaxy.plus.snapshot.Ending;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.plus.widgets.CentredControl;
-import galaxy.plus.widgets.EndingWidget;
+import galaxy.plus.widgets.MessageWidget;
 
 import java.util.Optional;
 
@@ -23,7 +23,7 @@ public final class EndingState extends BaseAppState implements MapClicks {
 	private final Node widgets = new Node("ending-widgets");
 	private final MapClicks map;
 	private GalaxySnapshot galaxy;
-	private Optional<EndingWidget> widget = Optional.empty();
+	private Optional<MessageWidget> widget = Optional.empty();
 	private Optional<Ending> told = Optional.empty();
 
 	/**
@@ -44,7 +44,7 @@ public final class EndingState extends BaseAppState implements MapClicks {
 		if (!ending.equals(told)) {
 			told = ending;
 			ending.ifPresent(news -> widget.ifPresent(panel -> {
-				panel.show(news);
+				panel.show(news.title(), news.text(), news.stay());
 				widgets.attachChild(panel);
 			}));
 		}
@@ -65,12 +65,12 @@ public final class EndingState extends BaseAppState implements MapClicks {
 	}
 
 	private void close() {
-		widget.ifPresent(EndingWidget::removeFromParent);
+		widget.ifPresent(MessageWidget::removeFromParent);
 	}
 
 	@Override
 	protected void initialize(Application app) {
-		EndingWidget panel = new EndingWidget(this::close, () -> getState(GameSessionState.class).leave());
+		MessageWidget panel = new MessageWidget("Main menu", this::close, () -> getState(GameSessionState.class).leave());
 		panel.addControl(new CentredControl(app.getCamera()));
 		widget = Optional.of(panel);
 		show(galaxy);

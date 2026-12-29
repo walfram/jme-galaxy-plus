@@ -19,6 +19,9 @@ import galaxy.order.StartProduction;
 import galaxy.order.UnloadPartOfGroup;
 import galaxy.planet.PlanetId;
 import galaxy.plus.menu.MainMenuViewState;
+import galaxy.plus.saving.Autosave;
+import galaxy.plus.saving.PlayedGame;
+import galaxy.plus.saving.SaveFailure;
 import galaxy.plus.snapshot.DesignDraft;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.Goods;
@@ -41,13 +44,15 @@ import java.util.stream.Stream;
  * those of the map, of choosing a target for ships there, of a single planet, of ship design and of the list of designs. Only one of these views is enabled at a time.
  */
 public final class GameSessionState extends BaseAppState {
+	private final PlayedGame played;
 	private final GameContext game;
 	private final RaceId player;
-	private final List<RaceId> races;
+	private final Autosave autosave;
 	private final TurnRunner turns;
 	private final StrategicViewState mapView;
 	private final StrategicUiState mapUi;
 	private final EndingState ending;
+	private final SaveWarningState saveWarning;
 	private final List<AppState> mapStates;
 	private final PlanetViewState planetView = new PlanetViewState();
 	private final ShipDesignState shipDesign = new ShipDesignState();
@@ -57,27 +62,27 @@ public final class GameSessionState extends BaseAppState {
 	private final List<AppState> planetStates;
 	private final List<AppState> designStates;
 	private final List<AppState> designListStates;
-
-	public GameSessionState(GeneratedGame generated) {
-		this(generated.start(), generated.player());
-	}
+	// not while a turn runs, because a turn that failed halfway leaves the game half changed
+	private boolean saveOnClose = true;
 
 	/**
-	 * @param game   one that no race has left yet
-	 * @param player the race of the person at the screen; the others are played automatically
+	 * @param played   a new game, or one to continue
+	 * @param autosave saves this game after every turn and when it is closed
 	 */
-	public GameSessionState(GameContext game, RaceId player) {
-		this.game = game;
-		this.player = player;
-		this.races = game.races().playing().stream().map(Race::raceId).toList();
-		this.turns = new TurnRunner(new Opponents(races, player).players());
+	public GameSessionState(PlayedGame played, Autosave autosave) {
+		this.played = played;
+		this.game = played.game();
+		this.player = played.player();
+		this.autosave = autosave;
+		this.turns = new TurnRunner(new Opponents(played.races(), player).players());
 		GalaxySnapshot galaxy = galaxy();
 		this.mapView = new StrategicViewState(galaxy);
 		this.mapUi = new StrategicUiState(galaxy);
 		this.ending = new EndingState(galaxy, mapUi);
+		this.saveWarning = new SaveWarningState(ending);
 		// they are updated in this order, so the camera has moved before anything is drawn
 		StrategicCameraState mapCamera = new StrategicCameraState(galaxy);
-		this.mapStates = List.of(new InputManagementState(ending), mapCamera, mapView, mapUi, ending);
+		this.mapStates = List.of(new InputManagementState(saveWarning), mapCamera, mapView, mapUi, ending, saveWarning);
 		this.targetStates = List.of(new InputManagementState(target), mapCamera, mapView, target);
 		CloseUpInputState closeUpInput = new CloseUpInputState();
 		CloseUpCameraState closeUpCamera = new CloseUpCameraState();
@@ -91,17 +96,23 @@ public final class GameSessionState extends BaseAppState {
 	 * What the player sees now.
 	 */
 	public GalaxySnapshot galaxy() {
-		return new GalaxySnapshot(game, player, races);
+		return new GalaxySnapshot(game, player, played.races());
 	}
 
 	/**
-	 * Lets the opponents give their orders, plays a turn, and shows on the map what has become of the galaxy.
+	 * Lets the opponents give their orders, plays a turn, saves the game, and shows on the map what has become of the
+	 * galaxy.
 	 *
 	 * @throws IllegalStateException if the game is over
 	 */
 	public void endTurn() {
+		// keeps the player's orders if the turn fails
+		autosave.save(played);
+		saveOnClose = false;
 		turns.play(game);
+		saveOnClose = true;
 		refreshMap();
+		saveWarning.show(autosave.save(played));
 	}
 
 	private void refreshMap() {
@@ -337,9 +348,21 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * Ends the game and goes back to the main menu. The game is lost, because it can't be saved yet.
+	 * Saves the game and goes back to the main menu. If it can't be saved, the player is asked first.
 	 */
 	public void leave() {
+		Optional<SaveFailure> failure = autosave.save(played);
+		saveWarning.show(failure);
+		if (failure.isEmpty()) {
+			leaveUnsaved();
+		}
+	}
+
+	/**
+	 * Goes back to the main menu with the game as it was last saved.
+	 */
+	public void leaveUnsaved() {
+		saveOnClose = false;
 		getStateManager().detach(this);
 		getState(MainMenuViewState.class).setEnabled(true);
 	}
@@ -371,6 +394,9 @@ public final class GameSessionState extends BaseAppState {
 
 	@Override
 	protected void cleanup(Application app) {
-		// nothing to release
+		// the player may have closed the window without leaving the game first
+		if (saveOnClose) {
+			autosave.save(played);
+		}
 	}
 }

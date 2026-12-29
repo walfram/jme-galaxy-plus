@@ -2,21 +2,36 @@ package galaxy.plus.menu;
 
 import com.jme3.math.Vector3f;
 import com.simsilica.lemur.Button;
+import com.simsilica.lemur.Label;
 import com.simsilica.lemur.style.ElementId;
+import galaxy.plus.saving.PlayedGame;
+import galaxy.plus.saving.StartOffer;
 import galaxy.plus.widgets.Window;
 
+import java.util.function.Consumer;
+
 /**
- * What the player can do first. A game can't be continued and there are no settings yet, so these buttons are disabled.
+ * What the player can do first. "Continue game" is disabled if there is no saved game, and "Settings" because there are
+ * none yet.
  */
 public final class MainMenuWidget extends Window {
 	private static final float WIDTH = 280f;
 
-	public MainMenuWidget(Runnable onNewGame, Runnable onExit) {
+	public MainMenuWidget(StartOffer offer, Consumer<PlayedGame> onContinue, Runnable onNewGame, Runnable onExit) {
 		super("Galaxy Plus");
-		add("Continue game").setEnabled(false);
+		offer.problem().ifPresent(this::addProblem);
+		Button continuing = add(offer.continuing());
+		continuing.setEnabled(offer.saved().isPresent());
+		continuing.addClickCommands(source -> offer.saved().ifPresent(onContinue));
 		add("New game").addClickCommands(source -> onNewGame.run());
 		add("Settings").setEnabled(false);
 		add("Exit").addClickCommands(source -> onExit.run());
+	}
+
+	private void addProblem(String text) {
+		Label label = new Label(text);
+		label.setMaxWidth(WIDTH);
+		addChild(label);
 	}
 
 	private Button add(String text) {

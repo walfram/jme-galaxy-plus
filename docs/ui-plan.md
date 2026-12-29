@@ -21,7 +21,7 @@ How the code is written is in [code-design.md](code-design.md), under "UI code i
 
 Done:
 
-- [x] **Main menu and new game options.** Continue game and Settings are disabled.
+- [x] **Main menu and new game options.** Settings is disabled.
 - [x] **Strategic view** of a generated map, with camera and mouse control.
 - [x] **Planet info widget.**
 - [x] **Planet view,** with one ship for each ship group.
@@ -35,10 +35,11 @@ Done:
 - [x] **Ship groups:** a table over the map with all groups of the player: how many ships, their cargo, where they are, where they go and when they arrive. A click on a line brings the ships to the middle of the map. At a planet it also opens the planet's info, and "View planet" then has these ships chosen.
 - [x] **Opponents:** automatic players control all other races and give their orders when the player ends the turn. They settle, do research and attack, some earlier and some later. There are no levels of difficulty.
 - [x] **End of the game:** a message in the middle of the map says that the player has won or lost, or is out of the game while others play on. It names the winners and their share of the votes. The player can stay and look at the map, or go to the main menu.
+- [x] **Saving and Continue game:** the game is saved after every turn, when the player goes to the main menu and when the window closes. There is one saved game, in `.galaxy-plus/game.json` in the user's home folder. New game says that it replaces it. If saving fails, a message on the map says what leaving would cost.
 
 Next, in a proposed order:
 
-- [ ] **Saving and Continue game,** with an autosave after each turn. Undo for orders of the current turn.
+- [ ] **Undo** for orders of the current turn.
 - [ ] **Reports:** battles, bombings, arrivals, new colonies and races leaving.
 - [ ] **Settings,** such as the theme.
 - [ ] **Remaining orders:** sciences, upgrades, diplomacy and votes, fleets, cargo routes, gifts, scrapping and names.
@@ -49,15 +50,14 @@ Next, in a proposed order:
 
 - **Attacks are silent.** Planets are bombed and ships destroyed without any message, until there are reports.
 - **Equal ship groups join only in turns without orders from the player,** as in OpenGS. Someone who gives an order every turn collects many small groups until there is a way to join them, with `JoinEqualShipGroups`.
-- **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed.
-- **Escape on the map ends the game without asking,** and it can't be saved.
+- **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed. The program then closes, and the saved game is the one from before the turn.
 - **The whole map is visible** to the player.
 
 ## What to borrow from `ui-alpha`
 
 The first version is not the model for structure or looks, but these parts don't depend on jMonkeyEngine and can be taken over when a step needs them:
 
-- `session`: saving, autosave, undo and playing a turn
+- `session`: undo, and playing a turn on a copy of the game
 
 ## Ideas for later steps
 
@@ -67,7 +67,6 @@ These come from the first plan. They are proposals to look at again when their s
 - **Each turn has its own seed,** worked out from the game's seed and the turn number, so a turn can be repeated exactly.
 - **End turn shows that the player is there,** so their race is never removed for silence. This differs from OpenGS, where turns run on a schedule.
 - **Undo never crosses End turn.** It is for fixing orders, not for replaying a turn.
-- **A save holds more than the game:** also a format version, the player's race and the seed. It is written to a temporary file first.
 - **Reports are recorded during the turn,** not worked out afterwards by the UI, and are kept apart from the game. Battles and bombings are only kept for the current turn so far.
 - **Refused orders need readable messages.** Many now print IDs such as `PlanetId[value=12]`.
 - **Looking is not ordering.** Sending ships starts with a button, and only then does a click on a planet choose the target.
