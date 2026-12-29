@@ -29,7 +29,8 @@ def palettes = [
                 activeText : color(0.50, 0.86, 1.00, 1),
                 titleText  : color(1, 1, 1, 1),
                 hovered    : 1.3f,
-                pressed    : 0.7f
+                pressed    : 0.7f,
+                disabled   : 0.4f
         ],
         [
                 style      : "galaxy-light",
@@ -44,7 +45,8 @@ def palettes = [
                 activeText : color(0.00, 0.22, 0.48, 1),
                 titleText  : color(1, 1, 1, 1),
                 hovered    : 0.9f,
-                pressed    : 0.75f
+                pressed    : 0.75f,
+                disabled   : 0.6f
         ]
 ]
 
@@ -115,8 +117,14 @@ class TintWhenUsed implements Command<Button> {
 }
 
 class FadeWhenDisabled implements Command<Button> {
+    private final float faded
+
+    FadeWhenDisabled(float faded) {
+        this.faded = faded
+    }
+
     void execute(Button button) {
-        button.setAlpha(button.isEnabled() ? 1f : 0.4f)
+        button.setAlpha(button.isEnabled() ? 1f : faded)
     }
 }
 
@@ -139,7 +147,7 @@ class RepeatWhenHeld implements Command<Button> {
 
 palettes.each { p ->
     def tintWhenUsed = new TintWhenUsed(p.hovered, p.pressed)
-    def fadeWhenDisabled = new FadeWhenDisabled()
+    def fadeWhenDisabled = new FadeWhenDisabled(p.disabled)
     def usualCommands = [
             (ButtonAction.Down)        : [tintWhenUsed],
             (ButtonAction.Up)          : [tintWhenUsed],

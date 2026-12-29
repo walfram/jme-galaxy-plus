@@ -21,7 +21,7 @@ How the code is written is in [code-design.md](code-design.md), under "UI code i
 
 Done:
 
-- [x] **Main menu and new game options.** Settings is disabled.
+- [x] **Main menu and new game options.**
 - [x] **Strategic view** of a generated map, with camera and mouse control.
 - [x] **Planet info widget.**
 - [x] **Planet view,** with one ship for each ship group.
@@ -48,11 +48,11 @@ Done:
 - [x] **Sciences:** a list over the map with the player's sciences, the share of each tech and how many planets research them. The player creates one from a name and four numbers, or starts with a copy of another. Planets choose it in their production, like a single tech. A science can't be changed, and only be removed while no planet researches it, as in OpenGS.
 - [x] **Diplomacy and votes:** a table over the map with the races in the game, their planets, their votes and the votes they received. The player declares war, guard or peace to the chosen race, or gives it their votes. As in OpenGS, the player doesn't see how others treat them, nor who voted for whom.
 - [x] **Visibility:** the player sees what their race sees, by the rules of OpenGS. Planets they can't see are outlines with a number and a place. Unknown ships are grey diamonds; the list of ship groups says when those that come to the player arrive, how fast they are and how heavy. News from places the player can't see is left out. When the game is over, or the player is out of it, everything is visible.
+- [x] **Settings:** in the main menu, a dark or light theme, and whether the grid with its arrows and the statistics of the engine are visible. Each change counts at once and is kept in `.galaxy-plus/settings.json`. If that file is missing or damaged, the usual settings are used: dark, and everything visible.
 
 Next, in a proposed order:
 
 - [ ] **Opponents that react:** they are at war with everybody and vote for themselves, whatever the player does.
-- [ ] **Settings,** such as the theme.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 
 ## Known gaps

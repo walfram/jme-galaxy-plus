@@ -17,14 +17,17 @@ import galaxy.plus.saving.PlayedGame;
 import galaxy.plus.saving.SaveSlot;
 import galaxy.plus.saving.StartOffer;
 import galaxy.plus.saving.UnreadableSave;
+import galaxy.plus.settings.SettingsState;
 import galaxy.plus.widgets.CentredControl;
 import galaxy.plus.widgets.Window;
 import jme3utilities.math.noise.Generator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Optional;
+
 /**
- * The first thing the player sees: the main menu, or the options of a new game in its place.
+ * The first thing the player sees: the main menu, or in its place the options of a new game or the settings.
  */
 public final class MainMenuViewState extends BaseAppState {
 	private static final Logger logger = LoggerFactory.getLogger(MainMenuViewState.class);
@@ -81,11 +84,20 @@ public final class MainMenuViewState extends BaseAppState {
 	}
 
 	private void showMenu() {
-		show(new MainMenuWidget(offer, this::resume, this::showNewGame, getApplication()::stop));
+		show(new MainMenuWidget(offer, this::resume, this::showNewGame, () -> showSettings(Optional.empty()), getApplication()::stop));
 	}
 
 	private void showNewGame() {
 		show(new NewGameWidget(offer.warning(), this::start, this::showMenu));
+	}
+
+	/**
+	 * @param problem with the last change, if there was one
+	 */
+	private void showSettings(Optional<String> problem) {
+		SettingsState settings = getState(SettingsState.class, true);
+		// a new widget, so that it has the new theme
+		show(new SettingsWidget(settings.current(), problem, next -> showSettings(settings.change(next)), this::showMenu));
 	}
 
 	private void show(Window window) {

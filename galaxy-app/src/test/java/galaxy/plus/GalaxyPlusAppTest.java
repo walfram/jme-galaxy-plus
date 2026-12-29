@@ -1,6 +1,7 @@
 package galaxy.plus;
 
 import com.jme3.app.FlyCamAppState;
+import com.jme3.app.StatsAppState;
 import com.jme3.input.InputManager;
 import com.jme3.input.KeyInput;
 import com.jme3.input.MouseInput;
@@ -35,6 +36,7 @@ import galaxy.plus.saving.SaveFile;
 import galaxy.plus.saving.SaveSlot;
 import galaxy.plus.scene.GroundPoint;
 import galaxy.plus.scene.MapPosition;
+import galaxy.plus.settings.SettingsFile;
 import galaxy.plus.widgets.IconButton;
 import galaxy.ship.CargoBay;
 import galaxy.ship.Engines;
@@ -87,7 +89,7 @@ class GalaxyPlusAppTest {
 	@BeforeEach
 	void startWithoutWindow() throws Exception {
 		slot = new SaveFile(folder, "game");
-		app = new GalaxyPlusApp(new GalaxyPlusInitState(new LemurWithoutWindow()), slot);
+		app = new GalaxyPlusApp(new GalaxyPlusInitState(new LemurWithoutWindow()), slot, new SettingsFile(folder.resolve("settings.json")));
 		AppSettings settings = new AppSettings(true);
 		settings.setResolution(1280, 800);
 		app.setSettings(settings);
@@ -118,11 +120,61 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
-	void should_not_react_to_what_does_not_exist_yet() throws Exception {
+	void should_not_continue_a_game_that_does_not_exist() throws Exception {
 		waitForMenu();
 		clickOn("Continue game");
-		clickOn("Settings");
 		assertEquals(MENU, menuTexts());
+	}
+
+	@Test
+	void should_change_the_settings_and_keep_them() throws Exception {
+		waitForMenu();
+		assertTrue(isInScene("debug"));
+		assertTrue(showsStatistics());
+		clickOn("Settings");
+		waitUntil(() -> menuTexts().containsAll(List.of("Theme", "Dark", "Light", "Back")));
+		assertFalse(isEnabled("Dark"));
+
+		clickOn("Light");
+		waitUntil(() -> isEnabled("Dark"));
+		assertTrue(hasDarkText("Back"));
+		clickOnBox("Grid and arrows");
+		waitUntil(() -> !isInScene("debug"));
+		clickOnBox("Statistics of the engine");
+		waitUntil(() -> !showsStatistics());
+		key(true);
+		key(false);
+		waitForMenu();
+		assertTrue(hasDarkText("Exit"));
+
+		stop();
+		startWithoutWindow();
+		waitForMenu();
+		assertTrue(hasDarkText("Exit"));
+		assertFalse(isInScene("debug"));
+		assertFalse(showsStatistics());
+
+		// a folder where the file should be
+		Files.delete(folder.resolve("settings.json"));
+		Files.createDirectory(folder.resolve("settings.json"));
+		clickOn("Settings");
+		waitUntil(() -> menuTexts().contains("Back"));
+		clickOn("Dark");
+		waitUntil(() -> menuTexts().contains("Your settings couldn't be saved. They only last until you close the program."));
+		clickOn("Back");
+		waitForMenu();
+		assertFalse(hasDarkText("Exit"));
+	}
+
+	private boolean showsStatistics() throws Exception {
+		return onRenderThread(() -> app.getStateManager().getState(StatsAppState.class).getFpsText().getCullHint() != Spatial.CullHint.Always);
+	}
+
+	/**
+	 * As in the light theme. Lemur doesn't tell the style of a button that has the default one.
+	 */
+	private boolean hasDarkText(String button) throws Exception {
+		return onRenderThread(() -> labels().stream().filter(label -> button.equals(label.getText())).findFirst().orElseThrow().getColor().r < 0.5f);
 	}
 
 	@Test
@@ -1093,11 +1145,15 @@ class GalaxyPlusAppTest {
 		waitUntil(() -> menuTexts().containsAll(List.of("No ships here", "Undo scrapping Convoy")));
 	}
 
+	private void tickWholeFleet() throws Exception {
+		clickOnBox("Whole fleet");
+	}
+
 	/**
 	 * On its text, because the rest of its width takes no clicks.
 	 */
-	private void tickWholeFleet() throws Exception {
-		Vector3f box = onRenderThread(() -> labels().stream().filter(label -> "Whole fleet".equals(label.getText())).findFirst().orElseThrow()
+	private void clickOnBox(String text) throws Exception {
+		Vector3f box = onRenderThread(() -> labels().stream().filter(label -> text.equals(label.getText())).findFirst().orElseThrow()
 				.getWorldTranslation().add(40f, -12f, 0f));
 		click((int) box.x, (int) box.y);
 	}

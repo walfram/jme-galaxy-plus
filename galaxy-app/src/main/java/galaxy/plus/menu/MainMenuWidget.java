@@ -11,20 +11,19 @@ import galaxy.plus.widgets.Window;
 import java.util.function.Consumer;
 
 /**
- * What the player can do first. "Continue game" is disabled if there is no saved game, and "Settings" because there are
- * none yet.
+ * What the player can do first. "Continue game" is disabled if there is no saved game.
  */
 public final class MainMenuWidget extends Window {
 	private static final float WIDTH = 280f;
 
-	public MainMenuWidget(StartOffer offer, Consumer<PlayedGame> onContinue, Runnable onNewGame, Runnable onExit) {
+	public MainMenuWidget(StartOffer offer, Consumer<PlayedGame> onContinue, Runnable onNewGame, Runnable onSettings, Runnable onExit) {
 		super("Galaxy Plus");
 		offer.problem().ifPresent(this::addProblem);
 		Button continuing = add(offer.continuing());
 		continuing.setEnabled(offer.saved().isPresent());
 		continuing.addClickCommands(source -> offer.saved().ifPresent(onContinue));
 		add("New game").addClickCommands(source -> onNewGame.run());
-		add("Settings").setEnabled(false);
+		add("Settings").addClickCommands(source -> onSettings.run());
 		add("Exit").addClickCommands(source -> onExit.run());
 	}
 
