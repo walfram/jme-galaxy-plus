@@ -40,12 +40,13 @@ Done:
 - [x] **Names:** the player can rename their planets in the planet view, and their ship designs in the list of designs. A name has at most 15 characters. A design that is being built keeps its name until the planet makes something else. Reports of earlier turns keep the old names.
 - [x] **Joining ship groups:** a button in the list of ship groups joins all groups with the same ships at the same place. Ships are the same if their design, tech levels and cargo are.
 - [x] **Ship upgrades:** the planet view shows the tech levels of the chosen ships, and what it costs the planet to raise one or all of them. Some or all ships of a group can be upgraded. If the planet's effort isn't enough, the levels shown are those the ships would get. A chosen level below the highest can't be ordered yet.
+- [x] **Scrapping:** in the planet view, for some or all ships of a group, at any planet. The player is asked first, and sees what the planet gets and how many colonists would be lost.
 
 Next, in a proposed order:
 
 - [ ] **Undo** for orders of the current turn.
 - [ ] **Settings,** such as the theme.
-- [ ] **Remaining orders:** sciences, diplomacy and votes, fleets, cargo routes, gifts and scrapping.
+- [ ] **Remaining orders:** sciences, diplomacy and votes, fleets, cargo routes and gifts.
 - [ ] **Visibility:** what a race can see, with rules in the core checked against OpenGS.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 

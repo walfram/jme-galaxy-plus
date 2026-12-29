@@ -27,4 +27,9 @@ public interface ShipOrders {
 	 * Upgrades as far as the planet's effort allows.
 	 */
 	void upgrade(ShipGroupId group, int ships, UpgradeTarget target);
+
+	/**
+	 * Takes ships apart for good.
+	 */
+	void scrap(ShipGroupId group, int ships);
 }

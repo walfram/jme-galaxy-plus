@@ -1054,6 +1054,46 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_scrap_ships_after_asking() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		double materials = home.materials().quantity();
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 5), home);
+		play(game, generated);
+
+		showPlanet(home);
+		waitUntil(() -> isEnabled("Scrap..."));
+		clickOnStep("-", 0);
+		clickOnButton("Scrap...");
+		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.startsWith("Scrap 4 x Hauler?")));
+		assertFalse(menuTexts().contains("Upgrade"));
+		clickOnButton("Keep them");
+		waitUntil(() -> !menuTexts().contains("Scrap them") && menuTexts().contains("Upgrade"));
+
+		clickOnButton("Scrap...");
+		waitUntil(() -> menuTexts().contains("Scrap them"));
+		clickOnStep("-", 0);
+		waitUntil(() -> !menuTexts().contains("Scrap them"));
+		assertEquals(1, game.shipGroups().size(), "It was about other ships, so nothing happened");
+
+		clickOnButton("Scrap...");
+		waitUntil(() -> menuTexts().contains("Scrap them"));
+		clickOnButton("Scrap them");
+		waitUntil(() -> menuTexts().contains("Red: 2 x Hauler"));
+		assertEquals(materials + 3 * HAULER.mass(), onRenderThread(() -> home.materials().quantity()), 1e-6);
+		assertFalse(menuTexts().contains("Scrap them"));
+
+		clickOnButton("Scrap...");
+		waitUntil(() -> menuTexts().contains("Scrap them"));
+		clickOnButton("Scrap them");
+		waitUntil(() -> menuTexts().contains("No ships here"));
+		assertFalse(menuTexts().contains("Scrap..."));
+	}
+
+	@Test
 	void should_rename_a_planet() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

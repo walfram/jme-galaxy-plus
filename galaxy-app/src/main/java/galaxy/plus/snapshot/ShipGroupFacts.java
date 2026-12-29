@@ -60,6 +60,13 @@ public record ShipGroupFacts(List<ShipGroupSnapshot> groups, List<ShipGroupSnaps
 		return yard.filter(here -> own.contains(group)).map(here -> here.upgrades(group, ships));
 	}
 
+	/**
+	 * What would be left of some ships of a group. Empty if the player can't scrap them.
+	 */
+	public Optional<Scrapping> scrapping(ShipGroupSnapshot group, int ships) {
+		return yard.filter(here -> own.contains(group) && group.hold().isOpen()).map(here -> new Scrapping(group, ships, here.available()));
+	}
+
 	public boolean canSend(ShipGroupSnapshot group) {
 		return sendable.contains(group);
 	}

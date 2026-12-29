@@ -37,7 +37,7 @@ import java.util.Optional;
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
  * planet they show changes. The player names their planets here, and chooses what
- * these make, which ships leave, what they carry and which are upgraded.
+ * these make, which ships leave, what they carry, and which are upgraded or scrapped.
  */
 public final class PlanetViewState extends BaseAppState implements ShipOrders {
 	private static final int REFINEMENT = 3;
@@ -117,6 +117,11 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 	@Override
 	public void upgrade(ShipGroupId group, int ships, UpgradeTarget target) {
 		tell(getState(GameSessionState.class).upgrade(group, ships, target));
+	}
+
+	@Override
+	public void scrap(ShipGroupId group, int ships) {
+		tell(getState(GameSessionState.class).scrap(group, ships));
 	}
 
 	private void tell(Optional<String> refusal) {

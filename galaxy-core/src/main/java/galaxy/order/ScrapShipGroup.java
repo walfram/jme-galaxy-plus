@@ -26,13 +26,20 @@ public final class ScrapShipGroup implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
+		new Scrap(race, check(context)).takeApart(shipGroup, context);
+	}
+
+	/**
+	 * Refuses what can't be scrapped, but changes nothing.
+	 *
+	 * @return the planet that gets what is left
+	 */
+	Planet check(GameContext context) {
 		if (!shipGroup.owner().equals(race)) {
 			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
 		}
 
-		Planet planet = context.shipGroups().planetInReach(shipGroup)
+		return context.shipGroups().planetInReach(shipGroup)
 				.orElseThrow(() -> new IllegalStateException("Ship group %s is not at a planet".formatted(shipGroup.shipGroupId())));
-
-		new Scrap(race, planet).takeApart(shipGroup, context);
 	}
 }

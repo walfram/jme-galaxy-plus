@@ -112,7 +112,7 @@ A group can still be given orders of its own. If it is sent with `SendShipGroup`
 
 - **Ships:** their mass divided by the race's cargo level, rounded to two decimals, becomes materials, and the rest becomes capital. A mass of 100 leaves 100 materials at level 1, and 50 materials and 50 capital at level 2.
 - **Cargo:** capital and materials on board become materials. **Colonists are lost**, so unload them first.
-- **To scrap only some ships**, split them off first with `SplitShipGroup`.
+- **To scrap only some ships**, use `ScrapPartOfGroup`. It splits them off first.
 
 ### How gifts work
 

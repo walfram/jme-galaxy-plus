@@ -17,6 +17,7 @@ import galaxy.order.SendShipGroup;
 import galaxy.order.NamePlanet;
 import galaxy.order.NameShipType;
 import galaxy.order.RemoveShipType;
+import galaxy.order.ScrapPartOfGroup;
 import galaxy.order.SendPartOfGroup;
 import galaxy.order.StartProduction;
 import galaxy.order.UnloadPartOfGroup;
@@ -333,6 +334,22 @@ public final class GameSessionState extends BaseAppState {
 	public Optional<String> upgrade(ShipGroupId id, int ships, UpgradeTarget target) {
 		ShipGroupId upgraded = new ShipGroupId();
 		return handle(id, upgraded, () -> new UpgradePartOfGroup(race(), group(id), ships, upgraded, target));
+	}
+
+	/**
+	 * Takes ships of a group apart at the planet they are at, which gets what is left. The others of the group stay as
+	 * they are.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> scrap(ShipGroupId id, int ships) {
+		// afterwards there may be no group to ask
+		Optional<PlanetId> planet = game.shipGroups().planetInReach(group(id)).map(Planet::planetId);
+		Optional<String> refusal = give(() -> new ScrapPartOfGroup(race(), group(id), ships));
+		if (refusal.isEmpty()) {
+			planet.ifPresent(shown -> planetView.show(galaxy(), shown, choices(shown)));
+		}
+		return refusal;
 	}
 
 	/**
