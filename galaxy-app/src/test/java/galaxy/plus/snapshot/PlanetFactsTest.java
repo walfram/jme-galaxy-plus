@@ -38,6 +38,6 @@ class PlanetFactsTest {
 	}
 
 	private PlanetSnapshot planet(Optional<RaceId> owner) {
-		return new PlanetSnapshot(new PlanetId("7"), "Terra", new Coordinates(1.5, -2), owner, 1000, 10, 500, 400, 0, 0, 3, owner.map(race -> new PlanetOutput(new Product.TechLevelsOf(Tech.ENGINES), 0.1)));
+		return new PlanetSnapshot(new PlanetId("7"), "Terra", new Coordinates(1.5, -2), owner, 1000, 10, 500, 400, 0, 0, 3, 425, owner.map(race -> new PlanetOutput(new Product.TechLevelsOf(Tech.ENGINES), 0.1)));
 	}
 }

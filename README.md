@@ -20,7 +20,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 ### How `galaxy-core` fits together
 
 - **`GameContext`** holds the whole game state: the turn number, how the game is won, the map, races, planets, ship groups, productions, cargo routes, and the battles, bombings and other news of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles, bombings and news. A new game is at turn 0, and each run of `StandardTurn` starts by adding 1.
-- **`Order`** is a player action, given with `GameContext.give`, which also notes that the race gave orders this turn. Examples are `SendShipGroup` and `StartProduction`. Orders for ship groups apply to the whole group, except `SendPartOfGroup`, `LoadPartOfGroup` and `UnloadPartOfGroup`, which take a number of ships. For the others, split some ships off first with `SplitShipGroup`, which gives them the ID you choose.
+- **`Order`** is a player action, given with `GameContext.give`, which also notes that the race gave orders this turn. Examples are `SendShipGroup` and `StartProduction`. Orders for ship groups apply to the whole group, except `SendPartOfGroup`, `LoadPartOfGroup`, `UnloadPartOfGroup` and `UpgradePartOfGroup`, which take a number of ships. For the others, split some ships off first with `SplitShipGroup`, which gives them the ID you choose.
 - **`SendShipGroup`** can be given again until the turn runs: the last destination counts, and sending a group back to the planet it starts from cancels the launch. The range is checked each time, so a launch from a planet out of range can't be cancelled, only redirected.
 - **`SendingRange`** says where a race can send ships: up to 40 times its engine level away from any planet it owns, wherever the ships are. A race without planets can't send any.
 - **`Phase`** is one step of turn processing. `StandardTurn` lists them in order.
@@ -75,7 +75,7 @@ The report is also meant for a future 3D replay, so keep these when changing it:
 
 New ships get the tech levels of their race, and keep them until they are upgraded. The `UpgradeShipGroup` order does that by the rules of OpenGS's `UpgradeShips`:
 
-- **Where:** at a planet of the group's own race, in orbit. The same group can be upgraded again in the same turn. To upgrade only some of its ships, split them off first.
+- **Where:** at a planet of the group's own race, in orbit. The same group can be upgraded again in the same turn. To upgrade only some of its ships, use `UpgradePartOfGroup`, which splits them off first.
 - **What:** all techs (`HighestLevels`), one tech (`HighestLevel`), or one tech to a chosen level (`ChosenLevel`), up to the levels of the race.
 - **Cost:** for each ship, 10 effort per unit of mass rebuilt, which is `mass × (new level − old level) / new level` for each component. The planet's production gets the effort that is left.
 - **Too little effort:** the group gets the part of the upgrade the effort pays for.

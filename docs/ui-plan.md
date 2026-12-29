@@ -37,12 +37,13 @@ Done:
 - [x] **End of the game:** a message in the middle of the map says that the player has won or lost, or is out of the game while others play on. It names the winners and their share of the votes. The player can stay and look at the map, or go to the main menu.
 - [x] **Saving and Continue game:** the game is saved after every turn, when the player goes to the main menu and when the window closes. There is one saved game, in `.galaxy-plus/game.json` in the user's home folder. New game says that it replaces it. If saving fails, a message on the map says what leaving would cost.
 - [x] **Report of the last turn:** a list over the map with battles, bombings, arrivals, new colonies and races leaving. It shows what concerns the player, or everything. A click on a line brings the planet to the middle of the map. It opens by itself when the player has fought or was bombed. The last report is saved with the game; older ones aren't kept.
+- [x] **Ship upgrades:** the planet view shows the tech levels of the chosen ships, and what it costs the planet to raise one or all of them. Some or all ships of a group can be upgraded. If the planet's effort isn't enough, the levels shown are those the ships would get. A chosen level below the highest can't be ordered yet.
 
 Next, in a proposed order:
 
 - [ ] **Undo** for orders of the current turn.
 - [ ] **Settings,** such as the theme.
-- [ ] **Remaining orders:** sciences, upgrades, diplomacy and votes, fleets, cargo routes, gifts, scrapping and names.
+- [ ] **Remaining orders:** sciences, diplomacy and votes, fleets, cargo routes, gifts, scrapping and names.
 - [ ] **Visibility:** what a race can see, with rules in the core checked against OpenGS.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 

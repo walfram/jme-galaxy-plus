@@ -14,11 +14,12 @@ import java.util.Optional;
  * What a player knows about a planet at one moment. It doesn't change when the planet does.
  *
  * @param owner  empty for a free planet
+ * @param effort left this turn
  * @param output what it makes, if anything
  */
 public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, Optional<RaceId> owner,
 							 double size, double resources, double population, double industry,
-							 double colonists, double capital, double materials, Optional<PlanetOutput> output) {
+							 double colonists, double capital, double materials, double effort, Optional<PlanetOutput> output) {
 
 	public PlanetSnapshot(Planet planet, Optional<Production> production) {
 		this(
@@ -33,6 +34,7 @@ public record PlanetSnapshot(PlanetId id, String name, Coordinates coordinates, 
 				planet.colonists().quantity(),
 				planet.capital().quantity(),
 				planet.materials().quantity(),
+				planet.effort().value(),
 				production.map(PlanetOutput::new)
 		);
 	}

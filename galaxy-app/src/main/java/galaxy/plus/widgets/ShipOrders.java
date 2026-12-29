@@ -2,6 +2,7 @@ package galaxy.plus.widgets;
 
 import galaxy.plus.snapshot.Goods;
 import galaxy.ship.ShipGroupId;
+import galaxy.upgrade.UpgradeTarget;
 
 /**
  * What a player can ask for in the list of ship groups. Apart from {@link #stay}, it is for some or all ships of a group.
@@ -21,4 +22,9 @@ public interface ShipOrders {
 	void load(ShipGroupId group, int ships, Goods goods);
 
 	void unload(ShipGroupId group, int ships);
+
+	/**
+	 * Upgrades as far as the planet's effort allows.
+	 */
+	void upgrade(ShipGroupId group, int ships, UpgradeTarget target);
 }

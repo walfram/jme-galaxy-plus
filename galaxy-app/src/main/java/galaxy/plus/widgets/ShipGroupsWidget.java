@@ -9,6 +9,7 @@ import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.ShipCount;
 import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
+import galaxy.plus.snapshot.Upgrades;
 import galaxy.ship.ShipGroupId;
 
 import java.util.EnumMap;
@@ -19,7 +20,8 @@ import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 /**
- * The ship groups at a planet. The player chooses one of their own, and how many of its ships to send, load or unload.
+ * The ship groups at a planet. The player chooses one of their own, and how many of its ships to
+ * send, load, unload or upgrade.
  */
 public final class ShipGroupsWidget extends Window {
 	private static final float WIDTH = 270f;
@@ -33,6 +35,7 @@ public final class ShipGroupsWidget extends Window {
 	private final Container cargo = new Container();
 	private final Map<Goods, Button> load = new EnumMap<>(Goods.class);
 	private final Button unload = new Button("Unload");
+	private final UpgradeWidget upgrades;
 	private final Label message = new Label("");
 
 	private ShipGroupFacts facts = new ShipGroupFacts();
@@ -57,6 +60,8 @@ public final class ShipGroupsWidget extends Window {
 			load.put(kind, button);
 		}
 		cargo.addChild(unload).addClickCommands(source -> withShips(player::unload));
+
+		upgrades = new UpgradeWidget(target -> withShips((group, number) -> player.upgrade(group, number, target)));
 	}
 
 	/**
@@ -85,12 +90,12 @@ public final class ShipGroupsWidget extends Window {
 		facts = next;
 		List<ShipGroupId> ids = facts.groups().stream().map(ShipGroupSnapshot::id).toList();
 		Optional<Integer> marked = wanted.filter(ids::contains).map(ids::indexOf)
-				.or(() -> Stream.concat(facts.sendable().stream(), facts.carriers().stream()).findFirst().map(facts.groups()::indexOf));
+				.or(() -> Stream.of(facts.sendable(), facts.carriers(), facts.own()).flatMap(List::stream).findFirst().map(facts.groups()::indexOf));
 		list.show(facts.groups(), marked);
 
-		List.of(none, list, orders, cargo, message).forEach(this::removeChild);
+		List.of(none, list, orders, cargo, upgrades, message).forEach(this::removeChild);
 		addChild(facts.groups().isEmpty() ? none : list);
-		if (!facts.sendable().isEmpty() || !facts.carriers().isEmpty()) {
+		if (!facts.own().isEmpty()) {
 			addChild(orders);
 		}
 		if (!facts.carriers().isEmpty()) {
@@ -113,6 +118,15 @@ public final class ShipGroupsWidget extends Window {
 		load.forEach((goods, button) -> button.setEnabled(counted.filter(group -> facts.canLoad(group, goods)).isPresent()));
 		unload.setEnabled(counted.filter(facts::canUnload).isPresent());
 		stay.setEnabled(chosen().filter(facts::canSend).flatMap(ShipGroupSnapshot::journey).isPresent());
+		chosen().flatMap(group -> facts.upgrades(group, count(group).number().orElse(0)))
+				.ifPresentOrElse(this::offer, () -> removeChild(upgrades));
+	}
+
+	private void offer(Upgrades next) {
+		upgrades.show(next);
+		if (!hasChild(upgrades)) {
+			addChild(upgrades);
+		}
 	}
 
 	private Optional<ShipGroupSnapshot> chosen() {

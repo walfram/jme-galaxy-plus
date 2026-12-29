@@ -31,10 +31,22 @@ public final class UpgradeShipGroup implements Order {
 
 	@Override
 	public void applyTo(GameContext context) {
+		check(context);
+		upgrade().applyTo(context);
+	}
+
+	/**
+	 * Refuses the order if it can't be carried out. Changes nothing.
+	 */
+	void check(GameContext context) {
 		if (!shipGroup.owner().equals(race)) {
 			throw new IllegalArgumentException("Ship group %s does not belong to race %s".formatted(shipGroup.shipGroupId(), race.raceId()));
 		}
 
-		new Upgrade(race, List.of(shipGroup), target).applyTo(context);
+		upgrade().check(context);
+	}
+
+	private Upgrade upgrade() {
+		return new Upgrade(race, List.of(shipGroup), target);
 	}
 }

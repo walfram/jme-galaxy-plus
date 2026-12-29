@@ -17,6 +17,7 @@ import galaxy.order.RemoveShipType;
 import galaxy.order.SendPartOfGroup;
 import galaxy.order.StartProduction;
 import galaxy.order.UnloadPartOfGroup;
+import galaxy.order.UpgradePartOfGroup;
 import galaxy.planet.PlanetId;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.saving.Autosave;
@@ -34,6 +35,7 @@ import galaxy.race.RaceId;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
 import galaxy.ship.ShipType;
+import galaxy.upgrade.UpgradeTarget;
 
 import java.util.List;
 import java.util.Optional;
@@ -272,7 +274,7 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public Optional<String> load(ShipGroupId id, int ships, Goods goods) {
 		ShipGroupId loaded = new ShipGroupId();
-		return handleCargo(id, loaded, () -> {
+		return handle(id, loaded, () -> {
 			ShipGroup group = group(id);
 			double space = new ShipGroup(group, ships).availableCapacity();
 			return new LoadPartOfGroup(race(), group, ships, loaded, goods.cargo(space));
@@ -286,16 +288,28 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public Optional<String> unload(ShipGroupId id, int ships) {
 		ShipGroupId unloaded = new ShipGroupId();
-		return handleCargo(id, unloaded, () -> new UnloadPartOfGroup(race(), group(id), ships, unloaded));
+		return handle(id, unloaded, () -> new UnloadPartOfGroup(race(), group(id), ships, unloaded));
 	}
 
 	/**
+	 * Upgrades ships of a group with the effort of the planet they are at. The others of the group stay as they are.
+	 *
+	 * @return why the game refused it, or empty if it didn't
+	 */
+	public Optional<String> upgrade(ShipGroupId id, int ships, UpgradeTarget target) {
+		ShipGroupId upgraded = new ShipGroupId();
+		return handle(id, upgraded, () -> new UpgradePartOfGroup(race(), group(id), ships, upgraded, target));
+	}
+
+	/**
+	 * Does something with ships that stay at their planet, which is shown with these ships chosen.
+	 *
 	 * @param part the ID the ships get if others of their group stay behind
 	 */
-	private Optional<String> handleCargo(ShipGroupId id, ShipGroupId part, Supplier<Order> order) {
+	private Optional<String> handle(ShipGroupId id, ShipGroupId part, Supplier<Order> order) {
 		Optional<String> refusal = give(order);
 		if (refusal.isEmpty()) {
-			// the ships that were loaded are probably the ones to send next
+			// they are probably the ones to do something else with next
 			ShipGroup handled = game.shipGroups().findById(part).orElseGet(() -> group(id));
 			PlanetId planet = game.shipGroups().planetInReach(handled).orElseThrow().planetId();
 			planetView.show(galaxy(), planet, choices(planet));

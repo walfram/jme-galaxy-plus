@@ -1022,6 +1022,46 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_upgrade_some_ships() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		player.shipTypes().add(HAULER);
+		Planet home = homeOf(player, game);
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 5), home);
+		play(game, generated);
+
+		showPlanet(home);
+		waitUntil(() -> menuTexts().containsAll(List.of("Red: 5 x Hauler", "Engines", "Cargo", "1.00")));
+		assertFalse(menuTexts().contains("Weapons"));
+		assertFalse(isEnabled("Upgrade"), "Nothing has been researched yet");
+		clickOnButton("Back to map");
+		onRenderThread(() -> {
+			player.research(Tech.ENGINES, 1.0);
+			return true;
+		});
+
+		showPlanet(home);
+		// 5 ships, for each half of the engines' 10 of mass
+		waitUntil(() -> menuTexts().containsAll(List.of("1.00 to 2.00", "250.00")));
+		clickOnStep("-", 0);
+		clickOnStep("-", 0);
+		waitUntil(() -> menuTexts().contains("150.00"));
+		clickOnButton("Upgrade");
+		waitUntil(() -> menuTexts().containsAll(List.of("Red: 2 x Hauler", "Red: 3 x Hauler, in upgrade", "2.00")));
+		waitUntil(() -> !isEnabled("Send...") && !isEnabled("Upgrade"));
+
+		clickOnButton("Back to map");
+		waitUntil(() -> menuTexts().contains("End turn"));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Red: 3 x Hauler"));
+		waitUntil(() -> isEnabled("Send..."));
+	}
+
+	@Test
 	void should_settle_a_free_planet() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

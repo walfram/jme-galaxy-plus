@@ -27,6 +27,7 @@ import galaxy.plus.widgets.ShipOrders;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
 import galaxy.ship.ShipGroupId;
+import galaxy.upgrade.UpgradeTarget;
 import jme3utilities.mesh.Icosphere;
 import shared.jme.mesh.FlatShadedMesh;
 
@@ -36,7 +37,7 @@ import java.util.Optional;
 /**
  * One planet from close up, with a ship for each ship group there. The nodes and widgets stay the same, only the
  * planet they show changes. The player chooses here what their planets make, which
- * ships leave, and what they carry.
+ * ships leave, what they carry and which are upgraded.
  */
 public final class PlanetViewState extends BaseAppState implements ShipOrders {
 	private static final int REFINEMENT = 3;
@@ -111,6 +112,11 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 	@Override
 	public void unload(ShipGroupId group, int ships) {
 		tell(getState(GameSessionState.class).unload(group, ships));
+	}
+
+	@Override
+	public void upgrade(ShipGroupId group, int ships, UpgradeTarget target) {
+		tell(getState(GameSessionState.class).upgrade(group, ships, target));
 	}
 
 	private void tell(Optional<String> refusal) {
