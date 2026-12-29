@@ -74,7 +74,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GalaxyPlusAppTest {
 	private static final List<String> MENU = List.of("Galaxy Plus", "Continue game", "New game", "Settings", "Exit");
 	// what is visible over a new map
-	private static final List<String> MAP = List.of("Turn 0", "End turn");
+	private static final List<String> MAP = List.of("Turn 0", "Undo", "End turn");
 
 	private static final ShipType HAULER = new ShipType("Hauler", new Engines(10.0), new Weapons(), new Shields(), new CargoBay(10.0));
 
@@ -156,7 +156,7 @@ class GalaxyPlusAppTest {
 		startWithoutWindow();
 		waitUntil(() -> menuTexts().contains("Continue game (turn 1)"));
 		clickOn("Continue game (turn 1)");
-		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "Undo", "End turn")));
 		assertEquals(places, planetPlaces());
 
 		clickOn("End turn");
@@ -209,7 +209,7 @@ class GalaxyPlusAppTest {
 		clickOn("End turn");
 		waitUntil(() -> menuTexts().contains("Turn 1 couldn't be saved. You can play on, but if you leave the game now, you lose it."));
 		clickOn("Play on");
-		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "Undo", "End turn")));
 
 		key(true);
 		key(false);
@@ -217,12 +217,12 @@ class GalaxyPlusAppTest {
 		assertFalse(planets().isEmpty(), "The game goes on");
 		key(true);
 		key(false);
-		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "Undo", "End turn")));
 
 		// it works again
 		Files.delete(obstacle);
 		clickOn("End turn");
-		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "Undo", "End turn")));
 		Files.createDirectory(obstacle);
 		clickOn("End turn");
 		waitUntil(() -> textStartingWith("Turn 3 couldn't").endsWith("you go back to turn 2."));
@@ -508,7 +508,7 @@ class GalaxyPlusAppTest {
 		assertEquals(location, cameraLocation());
 
 		clickOn("Close");
-		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "Undo", "End turn")));
 	}
 
 	@Test
@@ -556,7 +556,7 @@ class GalaxyPlusAppTest {
 		clickOn("Close");
 		waitUntil(() -> menuTexts().equals(MAP));
 		clickOn("End turn");
-		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "Undo", "End turn")));
 
 		// it takes the place of a list that is open
 		clickOnIcon(0);
@@ -577,14 +577,14 @@ class GalaxyPlusAppTest {
 		assertTrue(menuTexts().contains("Report of turn 2"));
 		key(true);
 		key(false);
-		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "Undo", "End turn")));
 
 		// it is still there after a restart
 		stop();
 		startWithoutWindow();
 		waitUntil(() -> menuTexts().contains("Continue game (turn 2)"));
 		clickOn("Continue game (turn 2)");
-		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "Undo", "End turn")));
 		clickOnIcon(4);
 		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.startsWith("Green bombed Red")));
 	}
@@ -602,7 +602,7 @@ class GalaxyPlusAppTest {
 		});
 		waitUntil(() -> menuTexts().contains("No race is left in turn 0, so nobody has won."));
 		clickOn("Look at the map");
-		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 0", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 0", "Undo", "End turn")));
 		assertFalse(onRenderThread(() -> labels().stream().filter(label -> "End turn".equals(label.getText()))
 				.map(Button.class::cast).findFirst().orElseThrow().isEnabled()));
 	}
@@ -635,7 +635,7 @@ class GalaxyPlusAppTest {
 		// Escape closes the message first, and only then leaves the game
 		key(true);
 		key(false);
-		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 3", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 3", "Undo", "End turn")));
 		key(true);
 		key(false);
 		waitForMenu(3);
@@ -795,7 +795,7 @@ class GalaxyPlusAppTest {
 		assertTrue(before.distance(ring()) > 0.1f, "The ring follows the ships");
 		key(true);
 		key(false);
-		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "Undo", "End turn")));
 		assertFalse(isMarked());
 
 		// at home there are others too, but the chosen ones stay chosen
@@ -1091,6 +1091,53 @@ class GalaxyPlusAppTest {
 		clickOnButton("Scrap them");
 		waitUntil(() -> menuTexts().contains("No ships here"));
 		assertFalse(menuTexts().contains("Scrap..."));
+	}
+
+	@Test
+	void should_take_orders_back() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		player.shipTypes().add(HAULER);
+		game.shipGroups().orbit(new ShipGroup(player, HAULER, 5), home);
+		play(game, generated);
+		assertFalse(isEnabled("Undo"));
+
+		showPlanet(home);
+		waitUntil(() -> isEnabled("Scrap..."));
+		assertTrue(menuTexts().stream().noneMatch(text -> text.startsWith("Undo")));
+		typeName(0, "Earth");
+		clickOnButton("Rename");
+		waitUntil(() -> menuTexts().containsAll(List.of("Planet Earth", "Undo renaming planet Earth")));
+		clickOnButton("Scrap...");
+		waitUntil(() -> menuTexts().contains("Scrap them"));
+		clickOnButton("Scrap them");
+		waitUntil(() -> menuTexts().containsAll(List.of("No ships here", "Undo scrapping 5 x Hauler")));
+
+		clickOnButton("Undo scrapping 5 x Hauler");
+		waitUntil(() -> menuTexts().containsAll(List.of("Red: 5 x Hauler", "Planet Earth", "Undo renaming planet Earth")));
+		clickOnButton("Back to map");
+		waitUntil(() -> isEnabled("Undo"));
+		Vector3f undo = middleOf("Undo");
+		move((int) undo.x, (int) undo.y, 0);
+		waitUntil(() -> menuTexts().contains("Undo renaming planet Earth"));
+		clickOn("Undo");
+		waitUntil(() -> !isEnabled("Undo"));
+		assertFalse(menuTexts().contains("Undo renaming planet Earth"));
+		showPlanet(home);
+		waitUntil(() -> menuTexts().contains("Planet " + home.planetId().value()));
+
+		// the orders of an earlier turn stay
+		typeName(0, "Mars");
+		clickOnButton("Rename");
+		waitUntil(() -> menuTexts().contains("Planet Mars"));
+		clickOnButton("Back to map");
+		waitUntil(() -> isEnabled("Undo"));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Turn 1"));
+		assertFalse(isEnabled("Undo"));
 	}
 
 	@Test

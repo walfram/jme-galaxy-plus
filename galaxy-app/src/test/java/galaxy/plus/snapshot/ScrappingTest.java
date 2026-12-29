@@ -55,11 +55,11 @@ class ScrappingTest {
 	@Test
 	void should_ask() {
 		game.shipGroups().orbit(haulers, home);
-		assertEquals("Scrap 2 x Hauler? The planet gets 40.00 materials. You can't undo this.", text(2));
+		assertEquals("Scrap 2 x Hauler? The planet gets 40.00 materials.", text(2));
 
 		red.research(Tech.CARGO, 1.0);
 		haulers.load(new Colonists(5.0));
-		assertEquals("Scrap 2 x Hauler? The planet gets 20.00 materials and 20.00 capital. The 2.00 colonists on board are lost. You can't undo this.", text(2));
+		assertEquals("Scrap 2 x Hauler? The planet gets 20.00 materials and 20.00 capital. The 2.00 colonists on board are lost.", text(2));
 	}
 
 	@Test

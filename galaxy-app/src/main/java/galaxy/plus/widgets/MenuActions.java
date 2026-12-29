@@ -24,5 +24,10 @@ public interface MenuActions {
 
 	void showShipDesigns();
 
+	/**
+	 * Takes back the last order of this turn.
+	 */
+	void undo();
+
 	void endTurn();
 }

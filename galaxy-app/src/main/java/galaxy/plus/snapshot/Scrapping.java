@@ -30,6 +30,6 @@ public record Scrapping(ShipGroupId group, int ships, String design, double mate
 				? "%s materials and %s capital".formatted(new Amount(materials).text(), new Amount(capital).text())
 				: "%s materials".formatted(new Amount(materials).text());
 		String lost = colonists > 0.0 ? " The %s colonists on board are lost.".formatted(new Amount(colonists).text()) : "";
-		return "Scrap %d x %s? The planet gets %s.%s You can't undo this.".formatted(ships, design, left, lost);
+		return "Scrap %d x %s? The planet gets %s.%s".formatted(ships, design, left, lost);
 	}
 }

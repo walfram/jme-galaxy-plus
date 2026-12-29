@@ -121,6 +121,18 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	@Override
+	public void undo() {
+		getState(GameSessionState.class).undo();
+	}
+
+	/**
+	 * @param last what the last order of this turn did, or empty if there is none to take back
+	 */
+	public void offerUndo(Optional<String> last) {
+		topMenu.ifPresent(menu -> menu.offerUndo(last));
+	}
+
+	@Override
 	public void endTurn() {
 		getState(GameSessionState.class).endTurn();
 	}

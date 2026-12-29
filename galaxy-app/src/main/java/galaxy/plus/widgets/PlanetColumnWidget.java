@@ -15,8 +15,8 @@ public final class PlanetColumnWidget extends Container {
 	private final PlanetWidget planet;
 	private final ProductionWidget production;
 
-	public PlanetColumnWidget(Consumer<String> onRename, Runnable onBack, Consumer<Product> onChoose) {
-		planet = addChild(new PlanetWidget(onRename, onBack));
+	public PlanetColumnWidget(Consumer<String> onRename, Runnable onUndo, Runnable onBack, Consumer<Product> onChoose) {
+		planet = addChild(new PlanetWidget(onRename, onUndo, onBack));
 		production = new ProductionWidget(onChoose);
 	}
 
@@ -30,6 +30,13 @@ public final class PlanetColumnWidget extends Container {
 	 */
 	public void tell(String text) {
 		planet.tell(text);
+	}
+
+	/**
+	 * @param last what the last order of this turn did, or empty if there is none to take back
+	 */
+	public void offerUndo(Optional<String> last) {
+		planet.offerUndo(last);
 	}
 
 	private void offer(ProductionChoices choices) {

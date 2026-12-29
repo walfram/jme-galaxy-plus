@@ -1,14 +1,11 @@
 package galaxy.plus.widgets;
 
 import com.jme3.asset.AssetManager;
-import com.jme3.input.event.MouseMotionEvent;
 import com.jme3.math.Vector2f;
-import com.jme3.scene.Spatial;
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.HAlignment;
 import com.simsilica.lemur.VAlignment;
 import com.simsilica.lemur.component.IconComponent;
-import com.simsilica.lemur.event.DefaultMouseListener;
 import com.simsilica.lemur.style.ElementId;
 
 /**
@@ -31,16 +28,6 @@ public final class IconButton extends Button {
 	 * Also while the button is disabled.
 	 */
 	public void onHover(Runnable onEnter, Runnable onLeave) {
-		addMouseListener(new DefaultMouseListener() {
-			@Override
-			public void mouseEntered(MouseMotionEvent event, Spatial target, Spatial capture) {
-				onEnter.run();
-			}
-
-			@Override
-			public void mouseExited(MouseMotionEvent event, Spatial target, Spatial capture) {
-				onLeave.run();
-			}
-		});
+		addMouseListener(new HoverListener(onEnter, onLeave));
 	}
 }

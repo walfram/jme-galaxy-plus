@@ -41,10 +41,10 @@ Done:
 - [x] **Joining ship groups:** a button in the list of ship groups joins all groups with the same ships at the same place. Ships are the same if their design, tech levels and cargo are.
 - [x] **Ship upgrades:** the planet view shows the tech levels of the chosen ships, and what it costs the planet to raise one or all of them. Some or all ships of a group can be upgraded. If the planet's effort isn't enough, the levels shown are those the ships would get. A chosen level below the highest can't be ordered yet.
 - [x] **Scrapping:** in the planet view, for some or all ships of a group, at any planet. The player is asked first, and sees what the planet gets and how many colonists would be lost.
+- [x] **Undo:** takes back the orders of the current turn one by one, on the map and in the planet view. The button says which order is next. Not for turns that have ended, and not after Continue game.
 
 Next, in a proposed order:
 
-- [ ] **Undo** for orders of the current turn.
 - [ ] **Settings,** such as the theme.
 - [ ] **Remaining orders:** sciences, diplomacy and votes, fleets, cargo routes and gifts.
 - [ ] **Visibility:** what a race can see, with rules in the core checked against OpenGS.
@@ -60,7 +60,7 @@ Next, in a proposed order:
 
 The first version is not the model for structure or looks, but these parts don't depend on jMonkeyEngine and can be taken over when a step needs them:
 
-- `session`: undo, and playing a turn on a copy of the game
+- `session`: playing a turn on a copy of the game
 
 ## Ideas for later steps
 
@@ -69,7 +69,6 @@ These come from the first plan. They are proposals to look at again when their s
 - **A turn runs on a copy of the game** and on another thread. The copy replaces the live game only if the turn succeeds, so a failed turn changes nothing.
 - **Each turn has its own seed,** worked out from the game's seed and the turn number, so a turn can be repeated exactly.
 - **End turn shows that the player is there,** so their race is never removed for silence. This differs from OpenGS, where turns run on a schedule.
-- **Undo never crosses End turn.** It is for fixing orders, not for replaying a turn.
 - **Refused orders need readable messages.** Many now print IDs such as `PlanetId[value=12]`.
 - **Looking is not ordering.** Sending ships starts with a button, and only then does a click on a planet choose the target.
 - **Automatic players and the person see by the same rules** once there is visibility.

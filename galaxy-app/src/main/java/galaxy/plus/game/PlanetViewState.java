@@ -82,6 +82,13 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 		shipsWidget.ifPresent(widget -> widget.show(new ShipGroupFacts(galaxy, id)));
 	}
 
+	/**
+	 * @param last what the last order of this turn did, or empty if there is none to take back
+	 */
+	public void offerUndo(Optional<String> last) {
+		planetWidget.ifPresent(widget -> widget.offerUndo(last));
+	}
+
 	@Override
 	public void update(float tpf) {
 		shipsWidget.ifPresent(ShipGroupsWidget::refresh);
@@ -133,6 +140,10 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 				.ifPresent(refusal -> planetWidget.ifPresent(widget -> widget.tell(refusal)));
 	}
 
+	private void undo() {
+		shown.ifPresent(getState(GameSessionState.class)::undo);
+	}
+
 	private void produce(Product product) {
 		shown.ifPresent(id -> getState(GameSessionState.class).produce(id, product));
 	}
@@ -143,7 +154,7 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders {
 		planetNode.attachChild(shipsNode);
 
 		Camera camera = app.getCamera();
-		PlanetColumnWidget planet = new PlanetColumnWidget(this::rename, () -> getState(GameSessionState.class).showMap(), this::produce);
+		PlanetColumnWidget planet = new PlanetColumnWidget(this::rename, this::undo, () -> getState(GameSessionState.class).showMap(), this::produce);
 		planet.addControl(new TopRightControl(camera));
 		ShipGroupsWidget ships = new ShipGroupsWidget(this);
 		ships.addControl(new TopLeftControl(camera));
