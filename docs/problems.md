@@ -67,6 +67,7 @@ Already settled by the code: ship types and tech levels belong to the race; plan
 
 - **What a race sees follows its orders at once.** If it scraps its last ship at a foreign planet, it no longer sees the planet. In OpenGS that takes until the next turn.
 - **Orders for ship groups take no number of ships.** To do something with only some of them, split the group first. `SendPartOfGroup`, `LoadPartOfGroup`, `UnloadPartOfGroup`, `UpgradePartOfGroup`, `ScrapPartOfGroup`, `GiftPartOfGroup` and `JoinFleetWithPartOfGroup` do that by themselves.
+- **In the app, no race leaves for being silent.** Ending the turn counts as a sign of life of all races, also without orders. In OpenGS turns run on a schedule, so silence means that a player is gone.
 - **Any order cancels an earlier `QuitGame`.** In OpenGS it takes a new list of orders.
 - **Rounding errors are ignored** when cargo, places and free space are compared. OpenGS compares some of them exactly, so equal groups may stay apart there that ours joins.
 - **Gifts of a fleet:** its groups are handed over in the order they joined the game, in OpenGS in the order they joined the fleet. It only matters when two new ship types get numbers: which one is `_2` and which `_3`.
