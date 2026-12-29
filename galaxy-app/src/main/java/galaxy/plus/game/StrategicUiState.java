@@ -10,9 +10,11 @@ import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
+import galaxy.plus.snapshot.TurnReport;
 import galaxy.plus.widgets.MenuActions;
 import galaxy.plus.widgets.PlanetInfoWidget;
 import galaxy.plus.widgets.PlanetListWidget;
+import galaxy.plus.widgets.ReportWidget;
 import galaxy.plus.widgets.ShipGroupListWidget;
 import galaxy.plus.widgets.TopBarControl;
 import galaxy.plus.widgets.TopLeftControl;
@@ -23,23 +25,38 @@ import galaxy.ship.ShipGroupId;
 import java.util.Optional;
 
 /**
- * The widgets over the map. Only the top menu is visible until the player asks for another one. A click on a planet shows
- * what is known about it, and a second click shows the planet from close up. The lists of planets and ship groups find them on the
- * map, and only one of them is open at a time.
+ * The widgets over the map. Only the top menu is visible until the player asks for another one or is
+ * attacked. A click on a planet shows
+ * what is known about it, and a second click shows the planet from close up. The lists of planets, ship groups and news find them on
+ * the map, and only one of them is open at a time.
  */
 public final class StrategicUiState extends BaseAppState implements MapClicks, MenuActions {
 	private final Node widgets = new Node("strategic-widgets");
 	private GalaxySnapshot galaxy;
+	private TurnReport report;
 	private Optional<TopMenuWidget> topMenu = Optional.empty();
 	private Optional<PlanetInfoWidget> planetInfo = Optional.empty();
 	private Optional<PlanetListWidget> planetList = Optional.empty();
 	private Optional<ShipGroupListWidget> shipGroupList = Optional.empty();
+	private Optional<ReportWidget> reportWidget = Optional.empty();
 	private Optional<PlanetId> shown = Optional.empty();
 	// chosen in the list, at the planet that is shown or on their way
 	private Optional<ShipGroupId> ships = Optional.empty();
 
-	public StrategicUiState(GalaxySnapshot galaxy) {
+	public StrategicUiState(GalaxySnapshot galaxy, TurnReport report) {
 		this.galaxy = galaxy;
+		this.report = report;
+	}
+
+	/**
+	 * Shows what happened in a turn. If the player has fought or was bombed, the report opens in place of another list.
+	 */
+	public void show(TurnReport next) {
+		report = next;
+		reportWidget.ifPresent(panel -> panel.show(report));
+		if (report.isUrgent() && !isOpen(reportWidget)) {
+			switchReport();
+		}
 	}
 
 	/**
@@ -57,6 +74,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	@Override
 	public void click(Optional<PlanetSnapshot> planet, boolean twice) {
 		choose(Optional.empty());
+		reportWidget.ifPresent(ReportWidget::unmark);
 		planet.ifPresentOrElse(this::showPlanet, this::closePlanet);
 		if (twice) {
 			planet.map(PlanetSnapshot::id).ifPresent(getState(GameSessionState.class)::showPlanet);
@@ -70,7 +88,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	public void back() {
 		if (shown.isPresent()) {
 			closePlanet();
-		} else if (isOpen(planetList) || isOpen(shipGroupList)) {
+		} else if (isOpen(planetList) || isOpen(shipGroupList) || isOpen(reportWidget)) {
 			closeLists();
 		} else {
 			getState(GameSessionState.class).leave();
@@ -85,6 +103,11 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	@Override
 	public void switchShipGroupList() {
 		switchList(shipGroupList);
+	}
+
+	@Override
+	public void switchReport() {
+		switchList(reportWidget);
 	}
 
 	@Override
@@ -103,7 +126,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	/**
-	 * They are in the same corner, so the other one closes.
+	 * They are in the same corner, so the others close.
 	 */
 	private void switchList(Optional<? extends Panel> list) {
 		boolean wasOpen = isOpen(list);
@@ -120,6 +143,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	private void closeLists() {
 		planetList.ifPresent(Panel::removeFromParent);
 		shipGroupList.ifPresent(Panel::removeFromParent);
+		reportWidget.ifPresent(Panel::removeFromParent);
 		if (shown.isEmpty()) {
 			// without the list, nothing would tell what the ring is around
 			closePlanet();
@@ -203,6 +227,10 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, this::closeLists);
 		groups.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		shipGroupList = Optional.of(groups);
+
+		ReportWidget news = new ReportWidget(report, this::findPlanet, this::closeLists);
+		news.addControl(new TopLeftControl(app.getCamera(), menuHeight));
+		reportWidget = Optional.of(news);
 		show(galaxy);
 	}
 

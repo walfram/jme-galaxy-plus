@@ -25,6 +25,7 @@ import galaxy.plus.saving.SaveFailure;
 import galaxy.plus.snapshot.DesignDraft;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.Goods;
+import galaxy.plus.snapshot.LastTurn;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.ShipDesign;
@@ -44,7 +45,6 @@ import java.util.stream.Stream;
  * those of the map, of choosing a target for ships there, of a single planet, of ship design and of the list of designs. Only one of these views is enabled at a time.
  */
 public final class GameSessionState extends BaseAppState {
-	private final PlayedGame played;
 	private final GameContext game;
 	private final RaceId player;
 	private final Autosave autosave;
@@ -62,6 +62,7 @@ public final class GameSessionState extends BaseAppState {
 	private final List<AppState> planetStates;
 	private final List<AppState> designStates;
 	private final List<AppState> designListStates;
+	private PlayedGame played;
 	// not while a turn runs, because a turn that failed halfway leaves the game half changed
 	private boolean saveOnClose = true;
 
@@ -77,7 +78,7 @@ public final class GameSessionState extends BaseAppState {
 		this.turns = new TurnRunner(new Opponents(played.races(), player).players());
 		GalaxySnapshot galaxy = galaxy();
 		this.mapView = new StrategicViewState(galaxy);
-		this.mapUi = new StrategicUiState(galaxy);
+		this.mapUi = new StrategicUiState(galaxy, played.report());
 		this.ending = new EndingState(galaxy, mapUi);
 		this.saveWarning = new SaveWarningState(ending);
 		// they are updated in this order, so the camera has moved before anything is drawn
@@ -111,7 +112,9 @@ public final class GameSessionState extends BaseAppState {
 		saveOnClose = false;
 		turns.play(game);
 		saveOnClose = true;
+		played = played.with(new LastTurn(game, player).report());
 		refreshMap();
+		mapUi.show(played.report());
 		saveWarning.show(autosave.save(played));
 	}
 

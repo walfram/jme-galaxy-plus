@@ -3,6 +3,7 @@ package galaxy.phase;
 import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.news.RaceLeft;
 
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
@@ -39,5 +40,6 @@ final class Departure {
 		}
 		game.shipGroups().removeAllOf(race);
 		game.races().remove(race);
+		game.news().add(new RaceLeft(race));
 	}
 }

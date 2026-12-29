@@ -8,19 +8,20 @@ import java.util.List;
 
 /**
  * The whole state of a game. It hides nothing on purpose: it only keeps the map, the
- * turn number, how the game is won and the seven collections together and takes the players' orders, and each of them guards its
+ * turn number, how the game is won and the eight collections together and takes the players' orders, and each of them guards its
  * own rules. Take a single collection instead of the context where that is enough.
  *
  * @param battles  the battles of the current turn; not part of a saved game
  * @param bombings the bombings of the current turn; not part of a saved game
+ * @param news     what else happened in the last turn; not part of a saved game
  */
-public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, Routes routes, TurnCounter turn, Victory victory, Battles battles, Bombings bombings) {
+public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, Routes routes, TurnCounter turn, Victory victory, Battles battles, Bombings bombings, News news) {
 
 	/**
-	 * A game without cargo routes, in which no battle has been fought and no planet bombed this turn.
+	 * A game without cargo routes, in which nothing has happened this turn.
 	 */
 	public GameContext(GalaxyMap map, Races races, Planets planets, ShipGroups shipGroups, Productions productions, TurnCounter turn, Victory victory) {
-		this(map, races, planets, shipGroups, productions, new Routes(), turn, victory, new Battles(), new Bombings());
+		this(map, races, planets, shipGroups, productions, new Routes(), turn, victory, new Battles(), new Bombings(), new News());
 	}
 
 	/**
@@ -54,7 +55,7 @@ public record GameContext(GalaxyMap map, Races races, Planets planets, ShipGroup
 	}
 
 	/**
-	 * Writes the game in the form {@link JsonGameContext} reads. Leaves out the battles and bombings,
+	 * Writes the game in the form {@link JsonGameContext} reads. Leaves out the battles, bombings and news,
 	 * which are not needed to play on.
 	 */
 	public void serializeTo(ObjectNode target) {

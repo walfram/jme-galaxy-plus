@@ -19,7 +19,7 @@ The project is currently a **game-rules library with tests, not a playable game*
 
 ### How `galaxy-core` fits together
 
-- **`GameContext`** holds the whole game state: the turn number, how the game is won, the map, races, planets, ship groups, productions, cargo routes and the battles and bombings of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles and bombings. A new game is at turn 0, and each run of `StandardTurn` starts by adding 1.
+- **`GameContext`** holds the whole game state: the turn number, how the game is won, the map, races, planets, ship groups, productions, cargo routes, and the battles, bombings and other news of the current turn. `JsonGameContext` reads it from JSON, and `GameContext.serializeTo` writes it, without the battles, bombings and news. A new game is at turn 0, and each run of `StandardTurn` starts by adding 1.
 - **`Order`** is a player action, given with `GameContext.give`, which also notes that the race gave orders this turn. Examples are `SendShipGroup` and `StartProduction`. Orders for ship groups apply to the whole group, except `SendPartOfGroup`, `LoadPartOfGroup` and `UnloadPartOfGroup`, which take a number of ships. For the others, split some ships off first with `SplitShipGroup`, which gives them the ID you choose.
 - **`SendShipGroup`** can be given again until the turn runs: the last destination counts, and sending a group back to the planet it starts from cancels the launch. The range is checked each time, so a launch from a planet out of range can't be cancelled, only redirected.
 - **`SendingRange`** says where a race can send ships: up to 40 times its engine level away from any planet it owns, wherever the ships are. A race without planets can't send any.
@@ -69,7 +69,7 @@ The report is also meant for a future 3D replay, so keep these when changing it:
 - **Order:** the race with the most damage goes first, and the next one bombs what is left.
 - **Damage:** industry becomes materials, then colonists and population die. If nobody survives, the planet is wiped out: only its materials stay, and it has no owner or production.
 
-`GameContext.bombings()` keeps a `Bombing` for each, with the planet's condition before it, until the next turn starts.
+`GameContext.bombings()` keeps a `Bombing` for each, with the planet's condition before and after it, until the next turn starts.
 
 ### How upgrades work
 

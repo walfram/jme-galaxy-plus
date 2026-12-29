@@ -8,6 +8,7 @@ import common.JsonNumber;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.context.JsonGameContext;
+import galaxy.plus.snapshot.TurnReport;
 import galaxy.race.RaceId;
 
 import java.util.List;
@@ -18,8 +19,9 @@ import java.util.List;
  *
  * @param player the race of the person at the screen; the others are played automatically
  * @param races  all that started the game, also those that have left it since; their colours follow this order
+ * @param report what happened in the last turn
  */
-public record PlayedGame(GameContext game, RaceId player, List<RaceId> races) {
+public record PlayedGame(GameContext game, RaceId player, List<RaceId> races, TurnReport report) {
 	private static final int FORMAT = 1;
 
 	/**
@@ -36,17 +38,25 @@ public record PlayedGame(GameContext game, RaceId player, List<RaceId> races) {
 	 * @param game one that no race has left yet
 	 */
 	public PlayedGame(GameContext game, RaceId player) {
-		this(game, player, game.races().playing().stream().map(Race::raceId).toList());
+		this(game, player, game.races().playing().stream().map(Race::raceId).toList(), new TurnReport(game.turn().number()));
 	}
 
 	/**
 	 * @throws RuntimeException of some kind if this isn't a saved game of a known format
 	 */
 	PlayedGame(JsonNode source) {
+		this(new JsonGameContext(new KnownFormat(source).game()).parse(), source);
+	}
+
+	/**
+	 * Games saved before there were reports go on without one.
+	 */
+	private PlayedGame(GameContext game, JsonNode source) {
 		this(
-				new JsonGameContext(new KnownFormat(source).game()).parse(),
+				game,
 				new RaceId(source.required("player").asText()),
-				new JsonChildren(source.required("races"), "races").items().map(race -> new RaceId(race.asText())).toList()
+				new JsonChildren(source.required("races"), "races").items().map(race -> new RaceId(race.asText())).toList(),
+				source.has("report") ? new TurnReport(source.required("report")) : new TurnReport(game.turn().number())
 		);
 	}
 
@@ -55,7 +65,15 @@ public record PlayedGame(GameContext game, RaceId player, List<RaceId> races) {
 		target.put("player", player.value());
 		ArrayNode list = target.putArray("races");
 		races.forEach(race -> list.add(race.value()));
+		report.serializeTo(target.putObject("report"));
 		game.serializeTo(target.putObject("game"));
+	}
+
+	/**
+	 * The same game, after a turn in which this happened.
+	 */
+	public PlayedGame with(TurnReport next) {
+		return new PlayedGame(game, player, races, next);
 	}
 
 	public int turn() {

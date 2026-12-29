@@ -531,7 +531,7 @@ class GalaxyPlusAppTest {
 		startGame();
 		click(640, 400);
 		waitUntil(() -> menuTexts().contains("View planet"));
-		for (String name : List.of("Planet list", "Create ship design", "Ship designs", "Ship groups")) {
+		for (String name : List.of("Planet list", "Create ship design", "Ship designs", "Ship groups", "Report of the last turn")) {
 			assertFalse(menuTexts().contains(name));
 		}
 
@@ -541,6 +541,52 @@ class GalaxyPlusAppTest {
 
 		move(640, 400, 0);
 		waitUntil(() -> !menuTexts().contains("Planet list"));
+	}
+
+	@Test
+	void should_open_the_report_when_the_player_is_attacked() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Planet home = homeOf(game.races().playing().getFirst(), game);
+		play(game, generated);
+
+		clickOnIcon(4);
+		waitUntil(() -> menuTexts().containsAll(List.of("Report of turn 0", "Nothing to report")));
+		clickOn("Close");
+		waitUntil(() -> menuTexts().equals(MAP));
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().equals(List.of("Turn 1", "End turn")));
+
+		// it takes the place of a list that is open
+		clickOnIcon(0);
+		waitUntil(() -> menuTexts().contains("Population"));
+		ShipType bomber = new ShipType("Bomber", new Engines(10.0), new Weapons(1, 10.0), new Shields(), new CargoBay(0.0));
+		Race green = game.races().playing().getLast();
+		green.shipTypes().add(bomber);
+		game.shipGroups().orbit(new ShipGroup(green, bomber, 1), home);
+		clickOn("End turn");
+		waitUntil(() -> menuTexts().contains("Report of turn 2"));
+		assertFalse(menuTexts().contains("Population"));
+		clickOn(textStartingWith("Green bombed Red"));
+		waitUntil(() -> menuTexts().contains("Planet " + home.name()));
+
+		key(true);
+		key(false);
+		waitUntil(() -> !menuTexts().contains("View planet"));
+		assertTrue(menuTexts().contains("Report of turn 2"));
+		key(true);
+		key(false);
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+
+		// it is still there after a restart
+		stop();
+		startWithoutWindow();
+		waitUntil(() -> menuTexts().contains("Continue game (turn 2)"));
+		clickOn("Continue game (turn 2)");
+		waitUntil(() -> menuTexts().equals(List.of("Turn 2", "End turn")));
+		clickOnIcon(4);
+		waitUntil(() -> menuTexts().stream().anyMatch(text -> text.startsWith("Green bombed Red")));
 	}
 
 	@Test

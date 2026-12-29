@@ -24,7 +24,7 @@ public final class JsonGameContext {
 				new JsonProductions(entities.path("productions"), planets, shipGroups).parse()
 		);
 		return new GameContext(new GalaxyMap(root.required("map")), races, planets, shipGroups, productions,
-				new Routes(entities.path("routes"), planets), turn(), victory(), new Battles(), new Bombings());
+				new Routes(entities.path("routes"), planets), turn(), victory(), new Battles(), new Bombings(), new News());
 	}
 
 	/**

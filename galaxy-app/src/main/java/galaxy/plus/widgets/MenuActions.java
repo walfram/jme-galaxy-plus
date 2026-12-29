@@ -15,6 +15,11 @@ public interface MenuActions {
 	 */
 	void switchShipGroupList();
 
+	/**
+	 * Opens the report of the last turn, or closes it if it is open.
+	 */
+	void switchReport();
+
 	void createShipDesign();
 
 	void showShipDesigns();

@@ -46,7 +46,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 | `game` | The game being played: its session, views, cameras, input and turns |
 | `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit` |
 | `widgets` | Lemur panels, and the controls that place them |
-| `saving` | The game in a file: `PlayedGame`, `SaveFile`, `Autosave`. It doesn't use the other packages |
+| `saving` | The game in a file: `PlayedGame`, `SaveFile`, `Autosave`. It only uses `snapshot` |
 | `snapshot` | What the player sees, as plain data without jMonkeyEngine or Lemur |
 
 `scene` and `widgets` don't use `game` or `menu`.
@@ -72,7 +72,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 - **Looks belong in the theme.** Colours, margins and backgrounds are in `galaxy.groovy`, under an `ElementId`. See [lemur-themes.md](lemur-themes.md).
 - **A list to choose from is a `ChoiceList`,** and one with several columns a `TableList`. Both keep their place when the content changes.
 - **What can't be done is visible but disabled,** such as "Settings" in the main menu.
-- **Keep the screen clean.** Only the top menu is visible on the map until the player asks for something.
+- **Keep the screen clean.** Only the top menu is visible on the map until the player asks for something. The exceptions are what they must not miss: an attack on them, a game that can't be saved, and the end of the game.
 
 ### Data and calculations
 

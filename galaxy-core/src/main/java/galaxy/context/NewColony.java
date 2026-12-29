@@ -2,6 +2,7 @@ package galaxy.context;
 
 import galaxy.Planet;
 import galaxy.Race;
+import galaxy.news.PlanetSettled;
 import galaxy.production.CapitalProduction;
 
 /**
@@ -19,5 +20,6 @@ public final class NewColony {
 	public void foundIn(GameContext game) {
 		planet.changeOwner(race);
 		game.productions().start(planet, race, new CapitalProduction(planet));
+		game.news().add(new PlanetSettled(race, planet));
 	}
 }

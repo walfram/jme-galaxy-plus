@@ -7,10 +7,13 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.menu.GameOptions;
+import galaxy.plus.snapshot.ReportLine;
+import galaxy.plus.snapshot.TurnReport;
 import galaxy.race.RaceId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -38,6 +41,22 @@ class PlayedGameTest {
 		assertEquals(new RaceId("Red"), read.player());
 		assertEquals(List.of(new RaceId("Red"), new RaceId("Green"), new RaceId("Blue")), read.races());
 		assertEquals(2, read.game().races().playing().size());
+	}
+
+	@Test
+	void should_keep_the_report_of_the_last_turn() {
+		Planet planet = game.planets().all().getFirst();
+		TurnReport report = new TurnReport(7, List.of(
+				new ReportLine(Optional.of(planet.planetId()), planet.name(), "Green bombed Red: nobody is left", ReportLine.Importance.URGENT),
+				new ReportLine(Optional.empty(), "", "Red has left the game", ReportLine.Importance.OWN)));
+		ObjectNode saved = new ObjectMapper().createObjectNode();
+		new PlayedGame(game, new RaceId("Red")).with(report).serializeTo(saved);
+
+		assertEquals(report, new PlayedGame(saved).report());
+
+		// as saved before there were reports
+		saved.remove("report");
+		assertEquals(new TurnReport(0), new PlayedGame(saved).report());
 	}
 
 	@Test

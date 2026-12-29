@@ -10,7 +10,7 @@ How the code is written is in [code-design.md](code-design.md), under "UI code i
 
 - **Main menu:** continue game, new game, settings, exit. New game asks for the number of races and the planets per race. Continue and new game both lead to the strategic view.
 - **Strategic view:** the map in 3D, with the planets in the xz plane. It can be dragged, turned, tilted and zoomed. The top menu is the only widget visible by default.
-- **Top menu:** icons for planet list, create ship design, ship designs and ship groups. The planet list shows what planets make, so there is no icon for productions. The turn number and End turn are at its right end.
+- **Top menu:** icons for planet list, create ship design, ship designs, ship groups and the report of the last turn. The planet list shows what planets make, so there is no icon for productions. The turn number and End turn are at its right end.
 - **Planet info:** a click on a planet shows what is known about it. A double-click or "View planet" opens the planet view.
 - **Planet view:** the planet from close up, with the ship groups there. Later the terrain shows how developed the planet is.
 - **Ship design:** a view of its own, with a low-poly ship like a cigar or submarine that changes live with the parameters in its widgets.
@@ -36,11 +36,11 @@ Done:
 - [x] **Opponents:** automatic players control all other races and give their orders when the player ends the turn. They settle, do research and attack, some earlier and some later. There are no levels of difficulty.
 - [x] **End of the game:** a message in the middle of the map says that the player has won or lost, or is out of the game while others play on. It names the winners and their share of the votes. The player can stay and look at the map, or go to the main menu.
 - [x] **Saving and Continue game:** the game is saved after every turn, when the player goes to the main menu and when the window closes. There is one saved game, in `.galaxy-plus/game.json` in the user's home folder. New game says that it replaces it. If saving fails, a message on the map says what leaving would cost.
+- [x] **Report of the last turn:** a list over the map with battles, bombings, arrivals, new colonies and races leaving. It shows what concerns the player, or everything. A click on a line brings the planet to the middle of the map. It opens by itself when the player has fought or was bombed. The last report is saved with the game; older ones aren't kept.
 
 Next, in a proposed order:
 
 - [ ] **Undo** for orders of the current turn.
-- [ ] **Reports:** battles, bombings, arrivals, new colonies and races leaving.
 - [ ] **Settings,** such as the theme.
 - [ ] **Remaining orders:** sciences, upgrades, diplomacy and votes, fleets, cargo routes, gifts, scrapping and names.
 - [ ] **Visibility:** what a race can see, with rules in the core checked against OpenGS.
@@ -48,7 +48,7 @@ Next, in a proposed order:
 
 ## Known gaps
 
-- **Attacks are silent.** Planets are bombed and ships destroyed without any message, until there are reports.
+- **The report of a battle only counts ships.** The core records every shot, but there is no view for it yet.
 - **Equal ship groups join only in turns without orders from the player,** as in OpenGS. Someone who gives an order every turn collects many small groups until there is a way to join them, with `JoinEqualShipGroups`.
 - **A turn runs on the live game,** on the thread that draws. If it failed halfway, the game would be left half changed. The program then closes, and the saved game is the one from before the turn.
 - **The whole map is visible** to the player.
@@ -67,7 +67,6 @@ These come from the first plan. They are proposals to look at again when their s
 - **Each turn has its own seed,** worked out from the game's seed and the turn number, so a turn can be repeated exactly.
 - **End turn shows that the player is there,** so their race is never removed for silence. This differs from OpenGS, where turns run on a schedule.
 - **Undo never crosses End turn.** It is for fixing orders, not for replaying a turn.
-- **Reports are recorded during the turn,** not worked out afterwards by the UI, and are kept apart from the game. Battles and bombings are only kept for the current turn so far.
 - **Refused orders need readable messages.** Many now print IDs such as `PlanetId[value=12]`.
 - **Looking is not ordering.** Sending ships starts with a button, and only then does a click on a planet choose the target.
 - **Automatic players and the person see by the same rules** once there is visibility.

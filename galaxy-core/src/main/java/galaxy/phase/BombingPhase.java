@@ -28,7 +28,7 @@ public final class BombingPhase implements Phase {
 		for (Bomber bomber : bombers) {
 			PlanetCondition before = new PlanetCondition(planet);
 			BombingResult result = planet.bomb(bomber.damage());
-			context.bombings().add(new Bombing(planet, owner, bomber.race(), bomber.damage(), before, result));
+			context.bombings().add(new Bombing(planet, owner, bomber.race(), bomber.damage(), before, new PlanetCondition(planet), result));
 			if (result == BombingResult.WIPED) {
 				context.productions().abandon(planet);
 				context.routes().abandon(planet);

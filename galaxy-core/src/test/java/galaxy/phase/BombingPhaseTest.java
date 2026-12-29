@@ -79,6 +79,7 @@ class BombingPhaseTest {
 		assertEquals(red, report.bomber());
 		assertEquals(DESTROYER_DAMAGE, report.damage(), PRECISION);
 		assertEquals(before, report.before());
+		assertEquals(new PlanetCondition(planet), report.after());
 		assertEquals(BombingResult.DAMAGED, report.result());
 		assertEquals(List.of(report), game.bombings().at(planet));
 		assertEquals(List.of(), game.bombings().at(nearby));
