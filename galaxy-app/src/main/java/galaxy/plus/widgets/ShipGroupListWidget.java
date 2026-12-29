@@ -15,17 +15,19 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * All ship groups of the player, with where they are and where they go. A click on one chooses it.
+ * All ship groups of the player, with where they are and where they go. A click on one chooses it, and
+ * a button joins those with the same ships at the same place.
  */
 public final class ShipGroupListWidget extends Window {
 	private final TableList<ShipGroupRow> table;
 	private final Label none = new Label("No ships", new ElementId("dim.label"));
 	private final Container content = new Container();
+	private final Button join = new Button("Join equal groups");
 
 	private List<ShipGroupRow> groups = List.of();
 	private Optional<ShipGroupId> marked = Optional.empty();
 
-	public ShipGroupListWidget(Consumer<ShipGroupSnapshot> onChoose, Runnable onClose) {
+	public ShipGroupListWidget(Consumer<ShipGroupSnapshot> onChoose, Runnable onJoin, Runnable onClose) {
 		super("Ship groups");
 		// clicks beside the lines are not meant for the map behind
 		addMouseListener(ConsumingMouseListener.INSTANCE);
@@ -38,11 +40,18 @@ public final class ShipGroupListWidget extends Window {
 				new TableColumn<>("Arrives in", 70f, HAlignment.Left, ShipGroupRow::arrival)
 		), row -> onChoose.accept(row.group()));
 		addChild(content);
-		addChild(new Button("Close")).addClickCommands(source -> onClose.run());
+
+		Container buttons = addChild(new Container());
+		buttons.addChild(join).addClickCommands(source -> onJoin.run());
+		buttons.addChild(new Button("Close"), 1).addClickCommands(source -> onClose.run());
 	}
 
-	public void show(List<ShipGroupRow> next) {
+	/**
+	 * @param canJoin whether there are equal groups to join
+	 */
+	public void show(List<ShipGroupRow> next, boolean canJoin) {
 		groups = List.copyOf(next);
+		join.setEnabled(canJoin);
 		content.clearChildren();
 		content.addChild(groups.isEmpty() ? none : table);
 		rename("Ship groups: %d".formatted(groups.size()));

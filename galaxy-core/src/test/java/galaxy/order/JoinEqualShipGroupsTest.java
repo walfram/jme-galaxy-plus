@@ -184,7 +184,11 @@ class JoinEqualShipGroupsTest {
 	}
 
 	private void join(GameContext game) {
+		boolean announced = game.shipGroups().hasEqual(race);
+		int before = game.shipGroups().size();
 		new JoinEqualShipGroups(race).applyTo(game);
+		assertEquals(announced, game.shipGroups().size() < before);
+		assertFalse(game.shipGroups().hasEqual(race));
 	}
 
 	private List<ShipGroup> groups(GameContext game) {

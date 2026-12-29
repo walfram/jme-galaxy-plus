@@ -11,6 +11,7 @@ import galaxy.Production;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.order.DefineShipType;
+import galaxy.order.JoinEqualShipGroups;
 import galaxy.order.LoadPartOfGroup;
 import galaxy.order.SendShipGroup;
 import galaxy.order.RemoveShipType;
@@ -316,6 +317,16 @@ public final class GameSessionState extends BaseAppState {
 			planetView.mark(galaxy(), handled.shipGroupId());
 		}
 		return refusal;
+	}
+
+	/**
+	 * Joins all ship groups of the player that have the same ships at the same place, and shows on the map what is left.
+	 *
+	 * @throws IllegalStateException if the player can't give orders any more
+	 */
+	public void joinShips() {
+		game.give(new JoinEqualShipGroups(race()));
+		refreshMap();
 	}
 
 	private ShipGroup group(ShipGroupId id) {

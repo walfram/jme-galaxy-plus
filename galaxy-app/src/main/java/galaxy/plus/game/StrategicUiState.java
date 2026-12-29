@@ -67,7 +67,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		galaxy = next;
 		topMenu.ifPresent(menu -> menu.show(galaxy));
 		planetList.ifPresent(list -> list.show(galaxy.planetRows()));
-		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows()));
+		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows(), galaxy.canJoinShips()));
 		shown.map(galaxy::planet).ifPresentOrElse(this::showPlanet, this::markFlight);
 	}
 
@@ -224,7 +224,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		list.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		planetList = Optional.of(list);
 
-		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, this::closeLists);
+		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, () -> getState(GameSessionState.class).joinShips(), this::closeLists);
 		groups.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		shipGroupList = Optional.of(groups);
 

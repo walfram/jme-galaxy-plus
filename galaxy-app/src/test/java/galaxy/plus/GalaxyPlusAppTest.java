@@ -1022,6 +1022,35 @@ class GalaxyPlusAppTest {
 	}
 
 	@Test
+	void should_join_equal_ship_groups() throws Exception {
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		Race player = game.races().playing().getFirst();
+		Planet home = homeOf(player, game);
+		for (int ships = 1; ships <= 3; ships++) {
+			game.shipGroups().orbit(new ShipGroup(player, HAULER, ships), home);
+		}
+		ShipGroup loaded = new ShipGroup(player, HAULER, 1);
+		loaded.load(new Materials(1.0));
+		game.shipGroups().orbit(loaded, home);
+		play(game, generated);
+
+		clickOnIcon(3);
+		waitUntil(() -> menuTexts().contains("Ship groups: 4"));
+		// the last of the equal ones, which is gone afterwards
+		clickOn("3");
+		waitUntil(() -> menuTexts().contains("Planet " + home.name()));
+		assertTrue(isEnabled("Join equal groups"));
+		clickOnButton("Join equal groups");
+		waitUntil(() -> menuTexts().containsAll(List.of("Ship groups: 2", "6", "   1.00 materials")));
+		assertFalse(isEnabled("Join equal groups"));
+
+		clickOn("View planet");
+		waitUntil(() -> menuTexts().contains("Red: 6 x Hauler"));
+	}
+
+	@Test
 	void should_upgrade_some_ships() throws Exception {
 		waitForMenu();
 		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);

@@ -11,6 +11,7 @@ import galaxy.ship.ShipType;
 import galaxy.state.*;
 
 import java.util.*;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public final class ShipGroups {
@@ -118,6 +119,19 @@ public final class ShipGroups {
 	}
 
 	/**
+	 * Whether {@link #joinEqual} would change anything.
+	 */
+	public boolean hasEqual(Race owner) {
+		List<ShipGroupState> own = states.values().stream().filter(state -> state.group().owner().equals(owner)).toList();
+		return IntStream.range(0, own.size())
+				.anyMatch(i -> own.subList(0, i).stream().anyMatch(earlier -> areEqual(earlier, own.get(i))));
+	}
+
+	private boolean areEqual(ShipGroupState one, ShipGroupState other) {
+		return one.isSamePlaceAs(other) && fleetOf(one.group()).equals(fleetOf(other.group())) && one.group().hasSameShipsAs(other.group());
+	}
+
+	/**
 	 * Joins the race's groups that have the same ships in the same place and fleet. Each joins the earliest such
 	 * group, which keeps its ID. Port of OpenGS's {@code Race.concateGroups}.
 	 */
@@ -128,8 +142,7 @@ public final class ShipGroups {
 				continue;
 			}
 			Optional<ShipGroupState> equal = kept.stream()
-					.filter(earlier -> earlier.isSamePlaceAs(state) && fleetOf(earlier.group()).equals(fleetOf(state.group())))
-					.filter(earlier -> earlier.group().hasSameShipsAs(state.group()))
+					.filter(earlier -> areEqual(earlier, state))
 					.findFirst();
 			if (equal.isPresent()) {
 				equal.get().group().join(state.group());

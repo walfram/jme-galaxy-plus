@@ -23,9 +23,10 @@ import java.util.Optional;
  * @param races   all races that started the game, also those that have left it, so that each keeps its colour
  * @param mapSize length of each side of the map, which has (0, 0) in its middle
  * @param ships   all ship groups, wherever they are
+ * @param hasEqualShips whether some ship groups of the player could be joined
  */
 public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
-							 List<ShipGroupSnapshot> ships) {
+							 List<ShipGroupSnapshot> ships, boolean hasEqualShips) {
 
 	public GalaxySnapshot {
 		winners = List.copyOf(winners);
@@ -47,7 +48,8 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 				races,
 				game.map().size(),
 				game.planets().all().stream().map(planet -> new PlanetSnapshot(planet, game.productions().atPlanet(planet))).toList(),
-				game.shipGroups().all().stream().map(state -> new ShipGroupSnapshot(state, game)).toList()
+				game.shipGroups().all().stream().map(state -> new ShipGroupSnapshot(state, game)).toList(),
+				game.races().playing().stream().filter(race -> race.raceId().equals(player)).anyMatch(game.shipGroups()::hasEqual)
 		);
 	}
 
@@ -63,6 +65,13 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 	 */
 	public boolean takesOrders() {
 		return !isOver && techLevels.isPresent();
+	}
+
+	/**
+	 * Whether the player can join equal ship groups now.
+	 */
+	public boolean canJoinShips() {
+		return takesOrders() && hasEqualShips;
 	}
 
 	/**
