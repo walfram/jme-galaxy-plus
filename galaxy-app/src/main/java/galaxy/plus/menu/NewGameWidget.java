@@ -6,6 +6,7 @@ import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.Spinner;
 import galaxy.plus.game.GameOptions;
+import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.widgets.WholeNumbers;
 import galaxy.plus.widgets.Window;
 
@@ -19,7 +20,7 @@ public final class NewGameWidget extends Window {
 	private static final float LABEL_WIDTH = 180f;
 	private static final float VALUE_WIDTH = 100f;
 
-	private final Spinner<Integer> races = new Spinner<>(new WholeNumbers(2, 10, 5));
+	private final Spinner<Integer> races = new Spinner<>(new WholeNumbers(2, GeneratedGame.MOST_RACES, 5));
 	// the map generator needs at least 3, for the homeworld and its two daughter worlds
 	private final Spinner<Integer> planetsPerRace = new Spinner<>(new WholeNumbers(3, 20, 10));
 

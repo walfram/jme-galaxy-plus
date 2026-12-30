@@ -28,8 +28,11 @@ class GeneratedGameTest {
 	}
 
 	@Test
-	void should_refuse_more_races_than_names() {
-		assertThrows(IllegalArgumentException.class, () -> new GeneratedGame(new GameOptions(11, 3), 1).start());
+	void should_allow_as_many_races_as_there_are_names() {
+		int most = GeneratedGame.MOST_RACES;
+
+		assertEquals(most, view(new GeneratedGame(new GameOptions(most, 3), 1)).races().size());
+		assertThrows(IllegalArgumentException.class, () -> new GeneratedGame(new GameOptions(most + 1, 3), 1).start());
 	}
 
 	private GalaxySnapshot view(GeneratedGame generated) {

@@ -11,7 +11,7 @@ import java.util.Optional;
  */
 public final class RaceColours {
 	private static final ColorRGBA FREE = new ColorRGBA().setAsSrgb(0.42f, 0.45f, 0.50f, 1f);
-	// in the order of the race names of a generated game
+	// in the order of the race names of a generated game, one for each of them
 	private static final List<ColorRGBA> PALETTE = List.of(
 			new ColorRGBA().setAsSrgb(0.92f, 0.22f, 0.20f, 1f),
 			new ColorRGBA().setAsSrgb(0.25f, 0.80f, 0.35f, 1f),
