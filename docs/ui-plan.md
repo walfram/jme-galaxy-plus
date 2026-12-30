@@ -53,7 +53,7 @@ Done:
 Next, in a proposed order:
 
 - [ ] **Opponents that react:** they are at war with everybody and vote for themselves, whatever the player does.
-- [ ] **Safe and repeatable turns:** a turn runs on a copy of the game, which replaces the live game only if the turn succeeds. A failed turn then changes nothing, and the player can play on. Each turn has its own seed, worked out from the game's seed and the turn number. The game's seed is saved, so the same game and orders always give the same turn, also after loading.
+- [ ] **Safe and repeatable turns:** a turn runs on a copy of the game, which replaces the live game only if the turn succeeds. A failed turn then changes nothing, and the player can play on. Each turn has its own seed, worked out from the game's seed, the turn number and how often the turn has failed. All of these are saved, so the same game and orders always give the same turn, also after loading. See part A of the [overhaul plan](overhaul-plan.md).
 - [x] **Faster automatic players:** with 10 races and 20 planets each, they need about 0.06 seconds per turn, and up to 0.08. It was 0.46 and up to 0.67, mostly for their search for targets. The window stands still meanwhile, but too briefly to need another thread.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 

@@ -1,6 +1,6 @@
 # Refactoring plan for `galaxy-app`
 
-_Written 2026-12-29, after a review of the module at commit `145a3fb`._
+_Written 2026-12-29, after a review of the module at commit `145a3fb`. **Done** on 2026-12-30; the next steps are in the [overhaul plan](overhaul-plan.md)._
 
 **Goal:** smaller classes and packages, orders without a delay on large maps, and no rule written twice. What the player can do stays the same, apart from the messages in step 8.
 
