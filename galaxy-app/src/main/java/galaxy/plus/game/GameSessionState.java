@@ -13,9 +13,9 @@ import galaxy.plus.game.closeup.ShipDesignState;
 import galaxy.plus.game.command.DesignCommands;
 import galaxy.plus.game.command.PlayerTurn;
 import galaxy.plus.game.command.Views;
-import galaxy.plus.game.map.EndingState;
 import galaxy.plus.game.map.InputManagementState;
-import galaxy.plus.game.map.SaveWarningState;
+import galaxy.plus.game.map.Message;
+import galaxy.plus.game.map.MessageState;
 import galaxy.plus.game.map.StrategicCameraState;
 import galaxy.plus.game.map.StrategicUiState;
 import galaxy.plus.game.map.StrategicViewState;
@@ -45,8 +45,8 @@ public final class GameSessionState extends BaseAppState implements Views {
 	private final TurnRunner turns;
 	private final StrategicViewState mapView;
 	private final StrategicUiState mapUi;
-	private final EndingState ending;
-	private final SaveWarningState saveWarning;
+	private final MessageState ending;
+	private final MessageState saveWarning;
 	private final TargetState target;
 	private final PlanetViewState planetView;
 	private final ShipDesignState shipDesign;
@@ -73,8 +73,8 @@ public final class GameSessionState extends BaseAppState implements Views {
 		GalaxySnapshot galaxy = turn.galaxy();
 		this.mapView = new StrategicViewState(galaxy);
 		this.mapUi = new StrategicUiState(galaxy, turn, this, this::endTurn, this::leave);
-		this.ending = new EndingState(galaxy, mapUi, this::leave);
-		this.saveWarning = new SaveWarningState(ending, this::leaveUnsaved);
+		this.ending = new MessageState(1, "Main menu", mapUi, this::leave);
+		this.saveWarning = new MessageState(2, "Leave anyway", ending, this::leaveUnsaved);
 		this.target = new TargetState(this);
 		this.planetView = new PlanetViewState(turn, this);
 		DesignCommands designs = new DesignCommands(turn);
@@ -89,6 +89,7 @@ public final class GameSessionState extends BaseAppState implements Views {
 		this.planetStates = List.of(closeUpInput, closeUpCamera, planetView);
 		this.designStates = List.of(closeUpInput, closeUpCamera, shipDesign);
 		this.designListStates = List.of(closeUpInput, closeUpCamera, designList);
+		ending.showOnce(galaxy.ending().map(Message::new));
 		enable(mapStates);
 	}
 
@@ -107,7 +108,7 @@ public final class GameSessionState extends BaseAppState implements Views {
 		turn.end();
 		showMap();
 		mapUi.show(turn.report());
-		saveWarning.show(turn.saveTo(autosave));
+		saveWarning.show(turn.saveTo(autosave).map(Message::new));
 	}
 
 	@Override
@@ -121,7 +122,7 @@ public final class GameSessionState extends BaseAppState implements Views {
 	private void showMap(GalaxySnapshot galaxy) {
 		mapView.show(galaxy);
 		mapUi.show(galaxy);
-		ending.show(galaxy);
+		ending.showOnce(galaxy.ending().map(Message::new));
 		enable(mapStates);
 	}
 
@@ -202,7 +203,7 @@ public final class GameSessionState extends BaseAppState implements Views {
 	 */
 	private void leave() {
 		Optional<SaveFailure> failure = turn.saveTo(autosave);
-		saveWarning.show(failure);
+		saveWarning.show(failure.map(Message::new));
 		if (failure.isEmpty()) {
 			leaveUnsaved();
 		}

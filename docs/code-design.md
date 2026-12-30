@@ -45,7 +45,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 | `menu` | The main menu, where the player starts a game or changes the settings |
 | `game` | The game being played: its options, how it is generated, `GameSessionState`, which switches the views, and `TurnRunner`. It uses the four packages below, and none of them uses it |
 | `game.command` | What the player can do in their turn, without jMonkeyEngine: `PlayerTurn` holds the game and takes orders back, and the commands, such as `FleetCommands`, turn what the player wants into orders. They don't refresh any view. `Views` is how a view asks for another one |
-| `game.map` | The states of the map: what is drawn, camera, widgets and input, and the messages and choices shown over it, such as `EndingState` and `TargetState` |
+| `game.map` | The states of the map: what is drawn, camera, widgets and input, and the messages and choices shown over it, such as `MessageState` and `TargetState` |
 | `game.closeup` | The states of the views close up, a planet and the ship designs, with their camera and input. `game.map` and `game.closeup` don't use each other |
 | `game.input` | What the mouse does, for both of them: `ClickOrDrag`, `DoubleClick`, `PanelsAside`, `PanelUnderCursor` |
 | `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit`. Also the grid and arrows of `DebugShapesState` |
@@ -94,7 +94,7 @@ No two packages use each other. `scene` and `widgets` don't use `game` or `menu`
 ### Input
 
 - **Lemur's `InputMapper` with one `FunctionId` group per view.** `onEnable` activates the group, `onDisable` deactivates it. Mappings are made only once, because the mapper outlives a game.
-- **`MapClicks` decides what a click on the map means.** The input state only recognises it. A view in which clicks mean something else, such as `TargetState`, is a new implementation. `EndingState` and `SaveWarningState` wrap another one, so that Escape closes their message first.
+- **`MapClicks` decides what a click on the map means.** The input state only recognises it. A view in which clicks mean something else, such as `TargetState`, is a new implementation. `MessageState` wraps another one, so that Escape closes its message first.
 - **Listeners are fields,** so that the same object can be removed again.
 
 ### Style
