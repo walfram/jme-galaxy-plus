@@ -2,8 +2,8 @@ package galaxy.plus.snapshot;
 
 import galaxy.context.GameContext;
 import galaxy.context.Victory;
+import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GeneratedGame;
-import galaxy.plus.menu.GameOptions;
 import galaxy.race.RaceId;
 import galaxy.victory.NoVictory;
 import org.junit.jupiter.api.Test;

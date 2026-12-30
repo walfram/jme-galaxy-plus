@@ -1,4 +1,4 @@
-package galaxy.plus.menu;
+package galaxy.plus.game;
 
 /**
  * What the player chooses for a new game.

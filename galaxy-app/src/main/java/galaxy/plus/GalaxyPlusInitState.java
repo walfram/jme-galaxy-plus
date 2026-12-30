@@ -1,5 +1,6 @@
 package galaxy.plus;
 
+import galaxy.plus.scene.DebugShapesState;
 import com.jme3.app.Application;
 import com.jme3.app.FlyCamAppState;
 import com.jme3.app.SimpleApplication;

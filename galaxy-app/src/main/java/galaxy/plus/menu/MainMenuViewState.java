@@ -10,6 +10,7 @@ import com.simsilica.lemur.input.FunctionId;
 import com.simsilica.lemur.input.InputMapper;
 import com.simsilica.lemur.input.InputState;
 import com.simsilica.lemur.input.StateFunctionListener;
+import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GameSessionState;
 import galaxy.plus.game.GeneratedGame;
 import galaxy.plus.saving.Autosave;
@@ -118,7 +119,7 @@ public final class MainMenuViewState extends BaseAppState {
 	}
 
 	private void play(PlayedGame game, Autosave autosave) {
-		getStateManager().attach(new GameSessionState(game, autosave));
+		getStateManager().attach(new GameSessionState(game, autosave, () -> setEnabled(true)));
 		setEnabled(false);
 	}
 

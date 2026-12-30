@@ -41,15 +41,16 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 
 | Package | Contents |
 |---|---|
-| `galaxy.plus` | The app, and the states that every view needs: `GalaxyPlusInitState`, `DebugShapesState` |
-| `menu` | The main menu and the options of a new game |
-| `game` | The game being played: its session, views, cameras, input and turns |
-| `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit` |
+| `galaxy.plus` | The app, and `GalaxyPlusInitState`, which prepares what every view needs |
+| `menu` | The main menu, where the player starts a game or changes the settings |
+| `game` | The game being played: its options, session, views, cameras, input and turns |
+| `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit`. Also the grid and arrows of `DebugShapesState` |
+| `settings` | What the player has chosen about the program: `PlayerSettings`, the file that keeps them, and `SettingsState`, which puts them into effect |
 | `widgets` | Lemur panels, and the controls that place them |
 | `saving` | The game in a file: `PlayedGame`, `SaveFile`, `Autosave`. It only uses `snapshot` |
 | `snapshot` | What the player sees, as plain data without jMonkeyEngine or Lemur |
 
-`scene` and `widgets` don't use `game` or `menu`.
+No two packages use each other. `scene` and `widgets` don't use `game` or `menu`, and `game` doesn't use `menu`: the menu starts a game, and hands over what is to happen when the player leaves it.
 
 ### App states
 

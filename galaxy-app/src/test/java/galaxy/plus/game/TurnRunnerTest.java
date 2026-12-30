@@ -5,7 +5,6 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.order.DefineShipType;
 import galaxy.order.StartProduction;
-import galaxy.plus.menu.GameOptions;
 import galaxy.production.CapitalProduction;
 import galaxy.production.ShipGroupBuildProduction;
 import galaxy.race.RaceId;

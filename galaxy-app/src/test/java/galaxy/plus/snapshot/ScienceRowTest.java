@@ -7,8 +7,8 @@ import galaxy.Science;
 import galaxy.Tech;
 import galaxy.context.GameContext;
 import galaxy.order.StartProduction;
+import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GeneratedGame;
-import galaxy.plus.menu.GameOptions;
 import galaxy.production.PlanetFactory;
 import org.junit.jupiter.api.Test;
 

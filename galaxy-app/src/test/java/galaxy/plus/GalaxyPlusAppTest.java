@@ -26,9 +26,9 @@ import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
 import galaxy.context.GameContext;
 import galaxy.context.Victory;
+import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GameSessionState;
 import galaxy.plus.game.GeneratedGame;
-import galaxy.plus.menu.GameOptions;
 import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.saving.Autosave;
 import galaxy.plus.saving.PlayedGame;
@@ -511,10 +511,7 @@ class GalaxyPlusAppTest {
 		game.shipGroups().launch(leaving, other);
 		game.shipGroups().orbit(new ShipGroup(red, drone, 7), other);
 
-		onRenderThread(() -> {
-			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
-		});
+		enter(new PlayedGame(game, generated.player()));
 		waitForMap();
 		onRenderThread(() -> {
 			app.getStateManager().getState(GameSessionState.class).showPlanet(home.planetId());
@@ -535,10 +532,7 @@ class GalaxyPlusAppTest {
 		waitForMenu();
 		// always the same map, because near the edge of a map the camera would stop before the planet is in the corner
 		GeneratedGame generated = new GeneratedGame(new GameOptions(5, 10), 1);
-		onRenderThread(() -> {
-			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(new PlayedGame(generated.start(), generated.player()), new Autosave(slot)));
-		});
+		enter(new PlayedGame(generated.start(), generated.player()));
 		waitForMap();
 		// brings the home planet from the middle to the upper right corner
 		move(640, 400, 0);
@@ -659,10 +653,7 @@ class GalaxyPlusAppTest {
 		GameContext started = generated.start();
 		GameContext over = new GameContext(started.map(), started.races(), started.planets(), started.shipGroups(), started.productions(),
 				started.turn(), new Victory(new NoVictory(), true, List.of()));
-		onRenderThread(() -> {
-			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(new PlayedGame(over, generated.player()), new Autosave(slot)));
-		});
+		enter(new PlayedGame(over, generated.player()));
 		waitUntil(() -> menuTexts().contains("No race is left in turn 0, so nobody has won."));
 		clickOn("Look at the map");
 		waitUntil(() -> menuTexts().equals(List.of("Game over in turn 0", "Undo", "End turn")));
@@ -730,10 +721,7 @@ class GalaxyPlusAppTest {
 		GameContext game = generated.start();
 		Race player = game.races().playing().getFirst();
 		int before = player.shipTypes().size();
-		onRenderThread(() -> {
-			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
-		});
+		enter(new PlayedGame(game, generated.player()));
 		waitUntil(() -> menuTexts().equals(MAP));
 		clickOnIcon(1);
 		waitUntil(() -> menuTexts().containsAll(List.of("New ship design", "Give the design a name", "With your tech levels")));
@@ -1759,11 +1747,19 @@ class GalaxyPlusAppTest {
 		return game.planets().ownedBy(race).stream().max(Comparator.comparingDouble(planet -> planet.size().value())).orElseThrow();
 	}
 
-	private void play(GameContext game, GeneratedGame generated) throws Exception {
+	/**
+	 * Starts this game as the main menu does.
+	 */
+	private void enter(PlayedGame played) throws Exception {
 		onRenderThread(() -> {
-			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
-			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
+			MainMenuViewState menu = app.getStateManager().getState(MainMenuViewState.class);
+			menu.setEnabled(false);
+			return app.getStateManager().attach(new GameSessionState(played, new Autosave(slot), () -> menu.setEnabled(true)));
 		});
+	}
+
+	private void play(GameContext game, GeneratedGame generated) throws Exception {
+		enter(new PlayedGame(game, generated.player()));
 		waitForMap();
 	}
 

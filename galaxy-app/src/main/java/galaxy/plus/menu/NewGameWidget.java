@@ -5,6 +5,7 @@ import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.Spinner;
+import galaxy.plus.game.GameOptions;
 import galaxy.plus.widgets.WholeNumbers;
 import galaxy.plus.widgets.Window;
 

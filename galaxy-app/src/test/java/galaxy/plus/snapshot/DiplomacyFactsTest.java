@@ -5,8 +5,8 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.order.DiplomacyChange;
 import galaxy.order.VoteFor;
+import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GeneratedGame;
-import galaxy.plus.menu.GameOptions;
 import galaxy.victory.Votes;
 import org.junit.jupiter.api.Test;
 

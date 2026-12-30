@@ -43,7 +43,6 @@ import galaxy.order.UpgradeFleet;
 import galaxy.order.UpgradePartOfGroup;
 import galaxy.order.VoteFor;
 import galaxy.planet.PlanetId;
-import galaxy.plus.menu.MainMenuViewState;
 import galaxy.plus.saving.Autosave;
 import galaxy.plus.saving.PlayedGame;
 import galaxy.plus.saving.SaveFailure;
@@ -80,6 +79,7 @@ import java.util.stream.Stream;
 public final class GameSessionState extends BaseAppState {
 	private final RaceId player;
 	private final Autosave autosave;
+	private final Runnable onLeave;
 	private final TurnRunner turns;
 	private final StrategicViewState mapView;
 	private final StrategicUiState mapUi;
@@ -102,11 +102,13 @@ public final class GameSessionState extends BaseAppState {
 	/**
 	 * @param played   a new game, or one to continue
 	 * @param autosave saves this game after every turn and when it is closed
+	 * @param onLeave  is called when the player has left the game, but not when the program closes
 	 */
-	public GameSessionState(PlayedGame played, Autosave autosave) {
+	public GameSessionState(PlayedGame played, Autosave autosave, Runnable onLeave) {
 		this.played = played;
 		this.player = played.player();
 		this.autosave = autosave;
+		this.onLeave = onLeave;
 		this.turns = new TurnRunner(new Opponents(played.races(), player).players());
 		GalaxySnapshot galaxy = galaxy();
 		this.mapView = new StrategicViewState(galaxy);
@@ -789,7 +791,7 @@ public final class GameSessionState extends BaseAppState {
 	public void leaveUnsaved() {
 		saveOnClose = false;
 		getStateManager().detach(this);
-		getState(MainMenuViewState.class).setEnabled(true);
+		onLeave.run();
 	}
 
 	@Override

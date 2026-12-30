@@ -36,9 +36,9 @@ Each step leaves a working program. The maintainer reviews and commits it before
 
 ### 3. No circles between packages
 
-- [ ] Move `GameOptions` from `menu` to `game`.
-- [ ] `GameSessionState` gets a `Runnable onLeave` instead of looking up `MainMenuViewState`.
-- [ ] Move `DebugShapesState` from `galaxy.plus` to `scene`.
+- [x] Move `GameOptions` from `menu` to `game`.
+- [x] `GameSessionState` gets a `Runnable onLeave` instead of looking up `MainMenuViewState`.
+- [x] Move `DebugShapesState` from `galaxy.plus` to `scene`.
 
 **Done when** `game` doesn't import `menu`, and `settings` doesn't import `galaxy.plus` itself.
 
@@ -117,7 +117,7 @@ Independent of each other, and possible at any time.
 - Steps 1 to 7 don't change what tests expect. Only imports, and how objects are created, may change in them.
 - `./gradlew :galaxy-app:test` passes; for steps 2 and 8 also `./gradlew test`.
 - Moves and other changes are separate commits, so that Git recognises the moved files.
-- The package table and class names in [code-design.md](code-design.md) are brought up to date. `settings` is missing there already.
+- The package table and class names in [code-design.md](code-design.md) are brought up to date.
 
 ## Not part of this plan
 

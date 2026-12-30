@@ -1,7 +1,6 @@
 package galaxy.plus.game;
 
 import galaxy.context.GameContext;
-import galaxy.plus.menu.GameOptions;
 import galaxy.race.RaceId;
 import galaxy.victory.AllianceVictory;
 import galaxy.victory.RequiredShare;

@@ -1,9 +1,9 @@
 package galaxy.plus.settings;
 
+import galaxy.plus.scene.DebugShapesState;
 import com.jme3.app.Application;
 import com.jme3.app.StatsAppState;
 import com.jme3.app.state.BaseAppState;
-import galaxy.plus.DebugShapesState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

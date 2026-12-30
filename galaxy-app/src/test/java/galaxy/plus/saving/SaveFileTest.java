@@ -1,7 +1,7 @@
 package galaxy.plus.saving;
 
+import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GeneratedGame;
-import galaxy.plus.menu.GameOptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

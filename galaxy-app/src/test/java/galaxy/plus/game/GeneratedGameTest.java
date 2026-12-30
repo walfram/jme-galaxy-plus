@@ -1,6 +1,5 @@
 package galaxy.plus.game;
 
-import galaxy.plus.menu.GameOptions;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import org.junit.jupiter.api.Test;
 
