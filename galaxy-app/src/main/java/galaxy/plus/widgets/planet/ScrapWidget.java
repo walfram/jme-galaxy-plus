@@ -3,7 +3,7 @@ package galaxy.plus.widgets.planet;
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
-import galaxy.plus.snapshot.Scrapping;
+import galaxy.plus.snapshot.ships.Scrapping;
 
 /**
  * Asks the player whether some ships are really to be taken apart.

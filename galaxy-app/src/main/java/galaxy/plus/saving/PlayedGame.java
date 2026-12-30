@@ -8,7 +8,7 @@ import common.JsonNumber;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.context.JsonGameContext;
-import galaxy.plus.snapshot.TurnReport;
+import galaxy.plus.snapshot.report.TurnReport;
 import galaxy.race.RaceId;
 
 import java.util.List;

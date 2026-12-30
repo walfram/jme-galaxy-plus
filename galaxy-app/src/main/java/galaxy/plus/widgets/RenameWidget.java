@@ -6,7 +6,7 @@ import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.TextField;
 import com.simsilica.lemur.event.KeyAction;
-import galaxy.plus.snapshot.TypedName;
+import galaxy.plus.snapshot.draft.TypedName;
 
 import java.util.Optional;
 import java.util.function.Consumer;

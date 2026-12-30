@@ -67,8 +67,8 @@ Only moves. The new packages may use `snapshot`, but not the other way round.
 | `snapshot.report` | `LastTurn`, `TurnReport`, `ReportLine` |
 | `snapshot` | All others |
 
-- [ ] Move the classes and their tests.
-- [ ] Make public what is used across the new packages: `GalaxySnapshot.fleets`, `ShipGroupSnapshot.isSameWayAs`, and `PlayerSight` with `visibility`.
+- [x] Move the classes and their tests.
+- [x] Make public what is used across the new packages: `GalaxySnapshot.fleets`, `ShipGroupSnapshot.isSameWayAs`, and `PlayerSight` with `visibility`.
 
 ### 6. Split `GameSessionState`
 

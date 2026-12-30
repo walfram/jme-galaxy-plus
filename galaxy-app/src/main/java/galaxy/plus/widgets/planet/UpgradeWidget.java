@@ -7,8 +7,8 @@ import com.simsilica.lemur.HAlignment;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.Panel;
 import com.simsilica.lemur.style.ElementId;
-import galaxy.plus.snapshot.UpgradeOffer;
-import galaxy.plus.snapshot.Upgrades;
+import galaxy.plus.snapshot.ships.UpgradeOffer;
+import galaxy.plus.snapshot.ships.Upgrades;
 import galaxy.upgrade.UpgradeTarget;
 
 import java.util.function.Consumer;

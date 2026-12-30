@@ -48,8 +48,11 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 | `settings` | What the player has chosen about the program: `PlayerSettings`, the file that keeps them, and `SettingsState`, which puts them into effect |
 | `widgets` | Lemur panels that any view can use, such as `Window` and `ChoiceList`, and the controls that place them |
 | `widgets.map`, `widgets.planet`, `widgets.design` | The panels of one view: the map, a planet, or the ship designs. They don't use each other |
-| `saving` | The game in a file: `PlayedGame`, `SaveFile`, `Autosave`. It only uses `snapshot` |
-| `snapshot` | What the player sees, as plain data without jMonkeyEngine or Lemur |
+| `saving` | The game in a file: `PlayedGame`, `SaveFile`, `Autosave`. It only uses `snapshot.report` |
+| `snapshot` | What the player sees, as plain data without jMonkeyEngine or Lemur. The three packages below use it, but not each other |
+| `snapshot.ships` | What the player can do with the ships at a planet, and what it costs or brings: `ShipGroupFacts`, `Shipyard`, `Scrapping` |
+| `snapshot.draft` | What the player types, and whether it is allowed: `DesignDraft`, `ScienceDraft`, `TypedName` |
+| `snapshot.report` | What happened in the last turn: `LastTurn`, `TurnReport` |
 
 No two packages use each other. `scene` and `widgets` don't use `game` or `menu`, and `game` doesn't use `menu`: the menu starts a game, and hands over what is to happen when the player leaves it.
 
@@ -69,7 +72,7 @@ No two packages use each other. `scene` and `widgets` don't use `game` or `menu`
 
 - **Extend the engine's class.** A widget is a `final` class that extends `Container`, `Button` or our `Window`, and an object in space extends `Geometry`. No builder classes that return a ready panel.
 - **A widget knows nothing about the game.** Its constructor takes a `Runnable` for each thing the player can do, such as `new PlanetInfoWidget(onView, onClose)`, and `show(...)` takes what it displays. The state connects the two.
-- **Text comes from the snapshot package.** `PlanetFacts` and `ShipGroupFacts` turn data into lines, so wording and number formats are tested without the engine.
+- **Text comes from the snapshot packages.** `PlanetFacts` and `ShipGroupFacts` turn data into lines, so wording and number formats are tested without the engine.
 - **Position is a control:** `CentredControl`, `TopRightControl` and `TopBarControl` keep a panel in place, also when the window changes its size.
 - **Looks belong in the theme.** Colours, margins and backgrounds are in `galaxy.groovy`, under an `ElementId`. See [lemur-themes.md](lemur-themes.md).
 - **A list to choose from is a `ChoiceList`,** and one with several columns a `TableList`. Both keep their place when the content changes.

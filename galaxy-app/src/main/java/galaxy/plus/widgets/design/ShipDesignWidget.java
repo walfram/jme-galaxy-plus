@@ -7,8 +7,8 @@ import com.simsilica.lemur.Label;
 import com.simsilica.lemur.Panel;
 import com.simsilica.lemur.TextField;
 import com.simsilica.lemur.event.ConsumingMouseListener;
-import galaxy.plus.snapshot.DesignDraft;
-import galaxy.plus.snapshot.ShipPart;
+import galaxy.plus.snapshot.draft.DesignDraft;
+import galaxy.plus.snapshot.draft.ShipPart;
 import galaxy.plus.widgets.NumberField;
 import galaxy.plus.widgets.Window;
 

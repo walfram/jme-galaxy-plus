@@ -146,7 +146,7 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 	/**
 	 * The names of the player's fleets, wherever they are.
 	 */
-	List<String> fleets() {
+	public List<String> fleets() {
 		return ships.stream().flatMap(group -> group.fleet().stream()).distinct().toList();
 	}
 

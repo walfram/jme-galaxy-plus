@@ -3,8 +3,8 @@ package galaxy.plus.widgets.planet;
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
-import galaxy.plus.snapshot.GiftOffer;
 import galaxy.plus.snapshot.RaceSnapshot;
+import galaxy.plus.snapshot.ships.GiftOffer;
 import galaxy.race.RaceId;
 
 import java.util.Optional;

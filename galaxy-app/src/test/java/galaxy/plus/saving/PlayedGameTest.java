@@ -7,8 +7,8 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GeneratedGame;
-import galaxy.plus.snapshot.ReportLine;
-import galaxy.plus.snapshot.TurnReport;
+import galaxy.plus.snapshot.report.ReportLine;
+import galaxy.plus.snapshot.report.TurnReport;
 import galaxy.race.RaceId;
 import org.junit.jupiter.api.Test;
 

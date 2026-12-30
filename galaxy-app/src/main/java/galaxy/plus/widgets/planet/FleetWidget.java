@@ -3,7 +3,7 @@ package galaxy.plus.widgets.planet;
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
-import galaxy.plus.snapshot.FleetFacts;
+import galaxy.plus.snapshot.ships.FleetFacts;
 import galaxy.plus.widgets.RenameWidget;
 import galaxy.ship.ShipGroupId;
 

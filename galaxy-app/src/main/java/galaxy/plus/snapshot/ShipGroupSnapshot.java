@@ -85,7 +85,7 @@ public record ShipGroupSnapshot(ShipGroupId id, RaceId owner, ShipType design, i
 	/**
 	 * Whether both leave for the same place, or both stay. They must be at the same planet.
 	 */
-	boolean isSameWayAs(ShipGroupSnapshot other) {
+	public boolean isSameWayAs(ShipGroupSnapshot other) {
 		return journey.map(Journey::goal).equals(other.journey.map(Journey::goal));
 	}
 

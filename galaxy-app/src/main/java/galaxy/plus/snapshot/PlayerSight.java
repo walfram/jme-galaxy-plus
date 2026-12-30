@@ -13,12 +13,12 @@ import java.util.Optional;
  * What the person at the screen may see. Somebody who still plays sees what their race sees. When the game is over, or
  * their race has left it, nothing is hidden any more.
  */
-record PlayerSight(GameContext game, RaceId player) {
+public record PlayerSight(GameContext game, RaceId player) {
 
 	/**
 	 * As it is now. It doesn't follow later changes of the game.
 	 */
-	Visibility visibility() {
+	public Visibility visibility() {
 		return race().filter(race -> !game.victory().isOver()).map(race -> new RaceVisibility(race, game).now())
 				.orElseGet(() -> new FullVisibility(game));
 	}
