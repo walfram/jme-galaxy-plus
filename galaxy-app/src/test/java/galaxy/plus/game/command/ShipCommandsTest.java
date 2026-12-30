@@ -55,6 +55,17 @@ class ShipCommandsTest {
 	}
 
 	@Test
+	void should_join_equal_groups() {
+		yard.build(SNAIL, 2);
+
+		ships.joinEqual();
+
+		assertEquals(1, turn.game().shipGroups().all().size());
+		assertEquals(7, turn.game().shipGroups().all().getFirst().group().groupSize());
+		assertEquals(Optional.of("joining equal groups"), turn.lastOrder());
+	}
+
+	@Test
 	void should_change_nothing_if_refused() {
 		assertInstanceOf(ShipOutcome.Refused.class, ships.unload(snails, 5), "They carry nothing");
 

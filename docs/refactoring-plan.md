@@ -73,15 +73,14 @@ Only moves. The new packages may use `snapshot`, but not the other way round.
 ### 6. Split `GameSessionState`
 
 - [x] **`PlayerTurn`**, without jMonkeyEngine: holds the `PlayedGame`, the player and the `UndoHistory`. It gives an order that can be taken back, takes it back, and makes the snapshot.
+
 The commands turn what the player wants into orders for `PlayerTurn`. They return why an order was refused, but don't refresh any view. All of this is in `game.command` from the start, so step 7 doesn't move it.
 
 - [x] **`ShipCommands` and `FleetCommands`** return a `ShipOutcome`: the ships stayed and are chosen next, they are gone, or the order was refused. `GameSessionState.follow` shows it.
-- [ ] **`PlanetCommands`, `DesignCommands` and `RaceCommands`.** The last one is for diplomacy, votes and sciences.
+- [x] **`PlanetCommands`, `DesignCommands` and `RaceCommands`.** The last one is for diplomacy, votes and sciences.
 - [ ] **`Views`**, a small interface to go to the map, a planet, ship design or the list of designs, or to choose a target. `GameSessionState` implements it.
 - [ ] The states of the views use the commands and `Views`, not `GameSessionState`. The methods in `PlanetViewState` that only pass calls on go away where possible.
-- [ ] Unit tests for the commands, which now need no running program. Those for `PlayerTurn`, `ShipCommands` and `FleetCommands` are there.
-
-It can be done one command class at a time.
+- [x] Unit tests for the commands, which now need no running program.
 
 **Done when** `GameSessionState` only switches views, ends turns, saves and leaves, in about 250 lines or fewer.
 

@@ -3,6 +3,7 @@ package galaxy.plus.game.command;
 import galaxy.Order;
 import galaxy.Planet;
 import galaxy.order.GiftPartOfGroup;
+import galaxy.order.JoinEqualShipGroups;
 import galaxy.order.LoadPartOfGroup;
 import galaxy.order.ScrapPartOfGroup;
 import galaxy.order.SendFleet;
@@ -84,6 +85,15 @@ public final class ShipCommands {
 	public ShipOutcome give(ShipGroupId id, int count, RaceId recipient) {
 		return ships.partWith("giving %s to %s".formatted(ships.label(id, count), recipient.value()), id,
 				() -> new GiftPartOfGroup(turn.race(), ships.group(id), count, new ShipGroupId(), turn.game().races().raceById(recipient)));
+	}
+
+	/**
+	 * Joins all groups of the player that have the same ships at the same place.
+	 *
+	 * @throws IllegalStateException if the player can't give orders any more
+	 */
+	public void joinEqual() {
+		turn.perform("joining equal groups", () -> new JoinEqualShipGroups(turn.race()));
 	}
 
 	/**
