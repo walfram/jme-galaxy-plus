@@ -13,12 +13,17 @@ import galaxy.state.ShipGroupState;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * What a race can see. It knows its own planets, those where it has ships, and all ships there. Of foreign ships between
  * planets it only knows those that come to its planets, and that something is there if it is close to one of them. Port
  * of OpenGS's {@code Race.isVisible} and of its reports on groups in space.
+ * <p>
+ * It follows every change of the game, and so goes through all ship groups for each answer. Ask {@link #now()} where many
+ * questions follow each other.
  */
 public final class RaceVisibility implements Visibility {
 	private final Race race;
@@ -35,14 +40,32 @@ public final class RaceVisibility implements Visibility {
 	}
 
 	/**
+	 * All planets that it {@link #identifies}.
+	 */
+	public Set<Planet> identified() {
+		return Stream.concat(
+				game.planets().ownedBy(race).stream(),
+				game.shipGroups().all().stream().filter(this::isOwn).flatMap(state -> looksAt(state).stream())
+		).collect(Collectors.toUnmodifiableSet());
+	}
+
+	/**
+	 * What the race sees at this moment. It stays the same when the game changes.
+	 */
+	public Visibility now() {
+		return new MomentaryVisibility(identified(), ships(), approaches(), unidentified());
+	}
+
+	/**
 	 * Foreign ships look as if they stayed at their planet, whatever they were ordered to do.
 	 */
 	@Override
 	public List<ShipGroupState> ships() {
+		Set<Planet> known = identified();
 		return game.shipGroups().all().stream()
 				.flatMap(state -> isOwn(state)
 						? Stream.of(state)
-						: place(state).filter(this::identifies).map(planet -> new InOrbit(state.group(), planet)).stream())
+						: place(state).filter(known::contains).map(planet -> new InOrbit(state.group(), planet)).stream())
 				.toList();
 	}
 

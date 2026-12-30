@@ -72,6 +72,6 @@ final class Settling implements Habit {
 	}
 
 	private Optional<Planet> target(Surroundings surroundings, Planet from) {
-		return surroundings.nearest(from, surroundings.free().filter(planet -> !surroundings.isTarget(planet))).findFirst();
+		return surroundings.nearest(from, surroundings.withoutTargets(surroundings.free())).findFirst();
 	}
 }

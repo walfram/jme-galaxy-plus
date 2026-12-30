@@ -54,7 +54,7 @@ Next, in a proposed order:
 
 - [ ] **Opponents that react:** they are at war with everybody and vote for themselves, whatever the player does.
 - [ ] **Safe and repeatable turns:** a turn runs on a copy of the game, which replaces the live game only if the turn succeeds. A failed turn then changes nothing, and the player can play on. Each turn has its own seed, worked out from the game's seed and the turn number. The game's seed is saved, so the same game and orders always give the same turn, also after loading.
-- [ ] **Faster automatic players:** with 10 races and 20 planets each, a turn takes about 0.5 seconds and up to 1.4, and the window stands still meanwhile. Most of that seems to go into their search for targets. With 5 races and 10 planets each it is about 0.03 seconds. Only if this isn't enough should turns run on another thread.
+- [x] **Faster automatic players:** with 10 races and 20 planets each, they need about 0.06 seconds per turn, and up to 0.08. It was 0.46 and up to 0.67, mostly for their search for targets. The window stands still meanwhile, but too briefly to need another thread.
 - [ ] **Later:** 3D battle replay, terrain on planets, better graphics and sound.
 
 ## Known gaps

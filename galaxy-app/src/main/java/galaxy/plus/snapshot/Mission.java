@@ -43,7 +43,7 @@ public record Mission(String title, String question, PlanetId origin, List<Targe
 	}
 
 	private Mission(String title, Race race, double speed, Planet origin, GameContext game) {
-		this(title, origin, game, new SendingRange(race, game.planets(), game.map()), new Travel(game.map(), speed), new RaceVisibility(race, game));
+		this(title, origin, game, new SendingRange(race, game.planets(), game.map()), new Travel(game.map(), speed), new RaceVisibility(race, game).now());
 	}
 
 	private Mission(String title, Planet origin, GameContext game, SendingRange range, Travel travel, Visibility sight) {

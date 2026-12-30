@@ -28,11 +28,11 @@ Each step leaves a working program. The maintainer reviews and commits it before
 
 `RaceVisibility.identifies` goes through all ship groups each time. A snapshot asks it for every planet and every foreign group.
 
-- [ ] `RaceVisibility.ships()` works out the planets the race sees once, not per foreign group.
-- [ ] A snapshot uses a `Visibility` that has worked out these planets once. This is a new class, because `RaceVisibility` must keep following the live game: `RaceVisibilityTest` relies on it.
-- [ ] See whether `Surroundings` in `galaxy-players` can use it too. That could help with "Faster automatic players" in the [UI plan](ui-plan.md).
+- [x] `RaceVisibility.ships()` works out the planets the race sees once, not per foreign group.
+- [x] A snapshot uses a `Visibility` that has worked out these planets once. `RaceVisibility.now()` makes it. This is a new class, `MomentaryVisibility`, because `RaceVisibility` must keep following the live game: `RaceVisibilityTest` relies on it.
+- [x] `Surroundings` in `galaxy-players` works out once per search which planets the race sees, and which its ships are on their way to.
 
-**Done when** both kinds of visibility give the same answers in a test, and the snapshot of the large game above is measured again. Aim for less than 5 ms.
+**Result:** both kinds of visibility give the same answers in a test. The snapshot of the large game takes about 1 ms instead of 16. The automatic players need about 55 ms per turn there instead of 460, and with the same seeds they play the same game.
 
 ### 3. No circles between packages
 

@@ -5,14 +5,17 @@ import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.context.RaceVisibility;
 import galaxy.context.SendingRange;
-import galaxy.context.Visibility;
 import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipType;
+import galaxy.state.InHyperspace;
 import galaxy.state.InOrbit;
+import galaxy.state.Launched;
 import galaxy.state.ShipGroupState;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -21,7 +24,7 @@ import java.util.stream.Stream;
 final class Surroundings {
 	private final GameContext game;
 	private final Race race;
-	private final Visibility sight;
+	private final RaceVisibility sight;
 
 	Surroundings(GameContext game, Race race) {
 		this.game = game;
@@ -30,25 +33,31 @@ final class Surroundings {
 	}
 
 	Stream<Planet> free() {
-		return game.planets().all().stream().filter(sight::identifies).filter(planet -> planet.owner().isEmpty());
+		return identified().filter(planet -> planet.owner().isEmpty());
 	}
 
 	Stream<Planet> hostile() {
-		return game.planets().all().stream().filter(sight::identifies).filter(planet -> planet.owner().filter(race::atWarWith).isPresent());
+		return identified().filter(planet -> planet.owner().filter(race::atWarWith).isPresent());
 	}
 
 	/**
 	 * The planets the race knows nothing about but where they are.
 	 */
 	Stream<Planet> unidentified() {
-		return game.planets().all().stream().filter(planet -> !sight.identifies(planet));
+		Set<Planet> known = sight.identified();
+		return game.planets().all().stream().filter(planet -> !known.contains(planet));
+	}
+
+	private Stream<Planet> identified() {
+		Set<Planet> known = sight.identified();
+		return game.planets().all().stream().filter(known::contains);
 	}
 
 	/**
 	 * The unidentified planets that no ships of the race are on their way to.
 	 */
 	Stream<Planet> unexplored() {
-		return unidentified().filter(planet -> !isTarget(planet));
+		return withoutTargets(unidentified());
 	}
 
 	Stream<Planet> own() {
@@ -91,11 +100,14 @@ final class Surroundings {
 	}
 
 	/**
-	 * Whether ships of the race are on their way to this planet.
+	 * Those planets that no ships of the race are on their way to.
 	 */
-	boolean isTarget(Planet planet) {
-		return game.shipGroups().launched().stream().anyMatch(state -> isOwn(state) && state.destination().equals(planet))
-				|| game.shipGroups().inHyperspace().stream().anyMatch(state -> isOwn(state) && state.destination().equals(planet));
+	Stream<Planet> withoutTargets(Stream<Planet> planets) {
+		Set<Planet> targets = Stream.concat(
+				game.shipGroups().launched().stream().filter(this::isOwn).map(Launched::destination),
+				game.shipGroups().inHyperspace().stream().filter(this::isOwn).map(InHyperspace::destination)
+		).collect(Collectors.toSet());
+		return planets.filter(planet -> !targets.contains(planet));
 	}
 
 	private boolean isOwn(ShipGroupState state) {

@@ -34,7 +34,7 @@ class RaceVisibilityTest {
 	private final Planet free = planetAt(30.0);
 	private final GameContext game = new GameContext(new GalaxyMap(1000.0), new Races(List.of(red, green)), new Planets(List.of(home, foreign, free)),
 			new ShipGroups(), new Productions());
-	private final Visibility sight = new RaceVisibility(red, game);
+	private final RaceVisibility sight = new RaceVisibility(red, game);
 
 	@BeforeEach
 	void settle() {
@@ -125,6 +125,50 @@ class RaceVisibilityTest {
 		assertEquals("Emerald", full.nameOf(foreign));
 		assertEquals(2, full.ships().size());
 		assertEquals(List.of(), full.approaches());
+	}
+
+	@Test
+	void should_see_the_same_at_one_moment() {
+		assertSameSight();
+
+		ShipGroup scout = orbiting(red, foreign);
+		orbiting(green, foreign);
+		orbiting(green, home);
+		orbiting(green, free);
+		travelling(red, home, free, 20.0);
+		travelling(green, foreign, home, 20.0);
+		travelling(green, foreign, free, 60.0);
+		// far enough to notice the last ones
+		red.research(Tech.ENGINES, 0.34);
+		assertSameSight();
+		assertEquals(1, sight.now().approaches().size());
+		assertEquals(1, sight.now().unidentified().size());
+
+		game.shipGroups().launch(scout, home);
+		assertSameSight();
+		game.shipGroups().transfer(scout);
+		assertSameSight();
+	}
+
+	@Test
+	void should_not_follow_the_game_after_that_moment() {
+		Visibility before = sight.now();
+		orbiting(red, foreign);
+
+		assertFalse(before.identifies(foreign));
+		assertEquals(List.of(), before.ships());
+		assertTrue(sight.now().identifies(foreign));
+	}
+
+	private void assertSameSight() {
+		Visibility now = sight.now();
+		for (Planet planet : game.planets().all()) {
+			assertEquals(sight.identifies(planet), now.identifies(planet), planet.name());
+			assertEquals(sight.nameOf(planet), now.nameOf(planet));
+		}
+		assertEquals(sight.ships(), now.ships());
+		assertEquals(sight.approaches(), now.approaches());
+		assertEquals(sight.unidentified(), now.unidentified());
 	}
 
 	private ShipGroup orbiting(Race owner, Planet planet) {

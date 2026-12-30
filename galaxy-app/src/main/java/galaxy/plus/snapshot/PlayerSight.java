@@ -15,8 +15,11 @@ import java.util.Optional;
  */
 record PlayerSight(GameContext game, RaceId player) {
 
+	/**
+	 * As it is now. It doesn't follow later changes of the game.
+	 */
 	Visibility visibility() {
-		return race().filter(race -> !game.victory().isOver()).<Visibility>map(race -> new RaceVisibility(race, game))
+		return race().filter(race -> !game.victory().isOver()).map(race -> new RaceVisibility(race, game).now())
 				.orElseGet(() -> new FullVisibility(game));
 	}
 

@@ -19,7 +19,7 @@ public record RoutePlan(GameContext game, Race race, Planet origin, Freight frei
 	 * Every other planet can be chosen. A route to one that is too far away waits.
 	 */
 	public Mission mission() {
-		Visibility sight = new RaceVisibility(race, game);
+		Visibility sight = new RaceVisibility(race, game).now();
 		SendingRange range = new SendingRange(race, game.planets(), game.map());
 		return new Mission(
 				"Cargo route: " + freight.label(),
