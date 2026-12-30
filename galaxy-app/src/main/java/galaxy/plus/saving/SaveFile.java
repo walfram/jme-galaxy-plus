@@ -60,16 +60,22 @@ public final class SaveFile implements SaveSlot {
 		}
 		try {
 			return Optional.of(new PlayedGame(json.readTree(file().toFile())));
+		} catch (NewerFormat problem) {
+			logger.warn("{} can't be used: {}", file(), problem.getMessage());
+			throw new UnreadableSave("Your saved game comes from a newer version", putAside("newer"), problem);
 		} catch (IOException | RuntimeException problem) {
 			// a damaged file can go wrong in any way, and none of them may keep the game from starting
 			logger.error("{} can't be read", file(), problem);
-			throw new UnreadableSave(putAside(), problem);
+			throw new UnreadableSave("Your saved game can't be read", putAside("broken"), problem);
 		}
 	}
 
-	private Optional<String> putAside() {
+	/**
+	 * @param why goes into the new name of the file
+	 */
+	private Optional<String> putAside(String why) {
 		Path free = IntStream.iterate(1, number -> number + 1)
-				.mapToObj(number -> folder.resolve(name + "-broken" + (number == 1 ? "" : "-" + number) + ENDING))
+				.mapToObj(number -> folder.resolve(name + "-" + why + (number == 1 ? "" : "-" + number) + ENDING))
 				.filter(path -> !Files.exists(path))
 				.findFirst().orElseThrow();
 		try {

@@ -58,13 +58,29 @@ class SaveFileTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"", "{", "[]", "{\"format\": 1}", "{\"format\": \"1\"}", "{\"format\": 2, \"player\": \"Red\"}"})
+	@ValueSource(strings = {"", "{", "[]", "{\"format\": 1}", "{\"format\": \"1\"}", "{\"format\": 0, \"player\": \"Red\"}"})
 	void should_put_aside_what_it_cannot_read(String content) throws IOException {
 		Files.createDirectories(folder);
 		Files.writeString(folder.resolve("game.json"), content);
 
 		assertEquals(Optional.of("game-broken.json"), assertThrows(UnreadableSave.class, file::read).keptAs());
 		assertEquals(content, Files.readString(folder.resolve("game-broken.json")));
+		assertTrue(file.read().isEmpty());
+	}
+
+	@Test
+	void should_put_aside_a_game_from_a_newer_version() throws IOException {
+		String content = "{\"format\": 2, \"player\": \"Red\"}";
+		Files.createDirectories(folder);
+		Files.writeString(folder.resolve("game.json"), content);
+
+		UnreadableSave problem = assertThrows(UnreadableSave.class, file::read);
+
+		assertEquals(
+				Optional.of("Your saved game comes from a newer version, so you can't continue it. The file was kept as game-newer.json."),
+				new StartOffer(problem).problem()
+		);
+		assertEquals(content, Files.readString(folder.resolve("game-newer.json")));
 		assertTrue(file.read().isEmpty());
 	}
 

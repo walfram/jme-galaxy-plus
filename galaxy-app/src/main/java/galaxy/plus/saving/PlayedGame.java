@@ -42,7 +42,8 @@ public record PlayedGame(GameContext game, RaceId player, List<RaceId> races, Tu
 	}
 
 	/**
-	 * @throws RuntimeException of some kind if this isn't a saved game of a known format
+	 * @throws NewerFormat      if a later version saved it
+	 * @throws RuntimeException of some other kind if this isn't a saved game
 	 */
 	PlayedGame(JsonNode source) {
 		this(new JsonGameContext(new KnownFormat(source).game()).parse(), source);
@@ -84,6 +85,9 @@ public record PlayedGame(GameContext game, RaceId player, List<RaceId> races, Tu
 
 		JsonNode game() {
 			int format = new JsonNumber(source, "format").whole();
+			if (format > FORMAT) {
+				throw new NewerFormat(format, FORMAT);
+			}
 			if (format != FORMAT) {
 				throw new IllegalArgumentException("The saved game has format %d, but only %d is known".formatted(format, FORMAT));
 			}

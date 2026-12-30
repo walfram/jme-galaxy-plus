@@ -11,10 +11,11 @@ public final class UnreadableSave extends RuntimeException {
 	private final transient Optional<String> keptAs;
 
 	/**
+	 * @param reason what the player is told, such as "Your saved game can't be read"
 	 * @param keptAs the new name of the file; empty if it couldn't be put aside, so that the next save replaces it
 	 */
-	public UnreadableSave(Optional<String> keptAs, Throwable cause) {
-		super("The saved game can't be read", cause);
+	public UnreadableSave(String reason, Optional<String> keptAs, Throwable cause) {
+		super(reason, cause);
 		this.keptAs = keptAs;
 	}
 

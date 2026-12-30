@@ -22,7 +22,7 @@ public record StartOffer(Optional<PlayedGame> saved, Optional<String> problem) {
 	}
 
 	public StartOffer(UnreadableSave problem) {
-		this(Optional.empty(), Optional.of("Your saved game can't be read, so you can't continue it. "
+		this(Optional.empty(), Optional.of(problem.getMessage() + ", so you can't continue it. "
 				+ problem.keptAs().map("The file was kept as %s."::formatted).orElse("A new game will replace it.")));
 	}
 
