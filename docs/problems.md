@@ -41,6 +41,10 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 - [ ] **No tech levels** (from reading). Every ship has level 1 in all four techs. A setting such as `race.<name>.tech` is needed.
 - [ ] **The output is very long** (confirmed). The bundled config prints about 7,700 lines, mostly the group tables (256 groups per `system` fleet). Options: a short mode with groups added up per ship type, or writing the text report to a file.
 
+### Tests
+
+- [x] **App tests failed now and then** (confirmed), for three reasons, all in `GalaxyPlusAppTest`. **Done:** a test that drags a planet to a corner uses a fixed map, because near the edge of a map the camera stops earlier. Double-clicks are made with a `StandingClock`, because on a busy computer they were too slow. Tests wait until the menu bar has its full width before they click on it.
+
 ## Missing pieces
 
 - [x] **Impossible ship designs are accepted** (from reading). **Done:** `DefineShipType` refuses them, by the rules in `DesignRules`. OpenGS's `DefineShipType` refuses a component between 0 and 1, guns without a caliber or a caliber without guns, and a ship with no components. Ours only refuses negative numbers. A ship without mass would be built in absurd numbers.

@@ -20,7 +20,7 @@ Each step leaves a working program. The maintainer reviews and commits it before
 
 ### 1. One snapshot per action
 
-- [ ] In `GameSessionState`, make the snapshot once per action, after the order, and pass it to `refreshPlanet`, `choices`, `showPlanet`, `refreshDesignList` and `planetView.mark`.
+- [x] In `GameSessionState`, make the snapshot once per action, after the order, and pass it to `refreshPlanet`, `choices`, `showPlanet`, `refreshDesignList` and `planetView.mark`.
 
 **Done when** an order for ships makes one snapshot instead of four.
 
