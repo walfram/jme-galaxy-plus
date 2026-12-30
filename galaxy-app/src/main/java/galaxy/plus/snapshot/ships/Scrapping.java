@@ -1,8 +1,10 @@
 package galaxy.plus.snapshot.ships;
 
-import galaxy.cargo.Cargo;
 import galaxy.plus.snapshot.Amount;
+import galaxy.ship.Salvage;
 import galaxy.ship.TechLevels;
+
+import java.util.List;
 
 /**
  * What would be left if some ships were taken apart.
@@ -17,27 +19,16 @@ public record Scrapping(ShipSelection ships, double materials, double capital, d
 	 * @param reached the levels the player has researched; the higher the one for cargo, the more capital is left
 	 */
 	Scrapping(ShipSelection ships, TechLevels reached) {
-		this(ships, Math.max(1.0, reached.cargo().rounded().value()));
+		this(ships, ships.parts().stream().map(part -> new Salvage(part.group().design(), part.ships(), part.cargo(), reached)).toList());
 	}
 
-	private Scrapping(ShipSelection ships, double level) {
+	private Scrapping(ShipSelection ships, List<Salvage> remains) {
 		this(
 				ships,
-				ships.parts().stream().mapToDouble(part -> new Remains(part).mass() / level + new Remains(part).cargo().salvage().quantity()).sum(),
-				ships.parts().stream().mapToDouble(part -> new Remains(part).mass() * (1.0 - 1.0 / level)).sum(),
-				ships.parts().stream().filter(part -> part.group().hold().hasColonists()).mapToDouble(part -> new Remains(part).cargo().quantity()).sum()
+				remains.stream().mapToDouble(salvage -> salvage.materials().quantity()).sum(),
+				remains.stream().mapToDouble(salvage -> salvage.capital().quantity()).sum(),
+				ships.parts().stream().filter(part -> part.group().hold().hasColonists()).mapToDouble(part -> part.cargo().quantity()).sum()
 		);
-	}
-
-	private record Remains(ShipSelection.Part part) {
-
-		double mass() {
-			return part.group().design().mass() * part.ships();
-		}
-
-		Cargo cargo() {
-			return part.group().hold().cargo().share((double) part.ships() / part.group().ships());
-		}
 	}
 
 	public String text() {

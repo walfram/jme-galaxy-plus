@@ -1,20 +1,20 @@
 package galaxy.upgrade;
 
-import galaxy.ship.ShipGroup;
+import galaxy.ship.ShipType;
 import galaxy.ship.TechLevels;
 
 /**
- * What a player wants a ship group to be upgraded to.
+ * What a player wants ships to be upgraded to.
  */
 public interface UpgradeTarget {
 
 	/**
-	 * The levels the group should reach. A level lower than the group's own is allowed, and leaves that
-	 * one as it is.
+	 * The levels the ships should reach. A level lower than their own is allowed, and leaves that one as it is.
 	 *
-	 * @param available the levels of the group's race
+	 * @param current   the levels of the ships
+	 * @param available the levels of their race
 	 * @throws IllegalArgumentException if ships of this type, or the race's levels, don't allow it
 	 */
-	TechLevels levelsFor(ShipGroup group, TechLevels available);
+	TechLevels levelsFor(ShipType type, TechLevels current, TechLevels available);
 
 }

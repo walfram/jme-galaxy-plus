@@ -106,7 +106,7 @@ Needs step 6. Otherwise the new packages would use each other in circles.
 
 Independent of each other, and possible at any time.
 
-- [ ] **Scrapping and upgrades:** core works out the result, and both the order and the preview use it.
+- [x] **Scrapping and upgrades:** core works out the result (`Salvage`, `JointUpgrade`), and both the order and the preview use it.
 - [ ] **A save from a newer version** gets its own message instead of "can't be read". It is still put aside.
 - [ ] **Number of races:** the most is given once, not in `NewGameWidget`, `GeneratedGame` and the colours of `RaceColours`.
 - [ ] **Share of votes needed to win:** the text in `DiplomacyFacts` gets it from the game, not as fixed words.

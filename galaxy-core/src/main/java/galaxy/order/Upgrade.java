@@ -4,14 +4,15 @@ import galaxy.Planet;
 import galaxy.Race;
 import galaxy.context.GameContext;
 import galaxy.ship.ShipGroup;
-import galaxy.ship.TechLevels;
+import galaxy.upgrade.JointUpgrade;
+import galaxy.upgrade.ShipUpgrade;
 import galaxy.upgrade.UpgradeTarget;
 
+import java.util.Iterator;
 import java.util.List;
 
 /**
- * Upgrades ship groups at the same planet together. If the planet hasn't enough effort for all, every group
- * gets the same part of its upgrade.
+ * Upgrades ship groups at the same planet together, by the rules of {@link JointUpgrade}.
  */
 final class Upgrade {
 	private final Race race;
@@ -26,10 +27,8 @@ final class Upgrade {
 
 	/**
 	 * Refuses the upgrade if it can't be carried out. Changes nothing.
-	 *
-	 * @return the effort for all of it
 	 */
-	double check(GameContext context) {
+	void check(GameContext context) {
 		Planet planet = requirePlanet(context);
 		if (planet.owner().filter(race::equals).isEmpty()) {
 			throw new IllegalStateException("Planet %s is not owned by %s, cannot upgrade ship group".formatted(planet.name(), race.raceId().value()));
@@ -39,15 +38,11 @@ final class Upgrade {
 			throw new IllegalStateException("Planet %s has no effort left this turn, cannot upgrade ship group".formatted(planet.name()));
 		}
 
-		double cost = 0.0;
 		for (ShipGroup group : groups) {
-			double groupCost = group.upgradeCost(wantedFor(group));
-			if (groupCost <= 0.0) {
+			if (!wantedFor(group).isUseful()) {
 				throw new IllegalStateException("Ship group %s already has the requested tech levels".formatted(group.label()));
 			}
-			cost += groupCost;
 		}
-		return cost;
 	}
 
 	private Planet requirePlanet(GameContext context) {
@@ -57,20 +52,19 @@ final class Upgrade {
 	}
 
 	void applyTo(GameContext context) {
-		double cost = check(context);
+		check(context);
 		Planet planet = requirePlanet(context);
-		double effort = planet.effort().value();
+		JointUpgrade upgrade = new JointUpgrade(groups.stream().map(this::wantedFor).toList(), planet.effort().value());
 
+		planet.spend(upgrade.spent());
+		Iterator<ShipUpgrade> affordable = upgrade.affordable().iterator();
 		for (ShipGroup group : groups) {
-			TechLevels wanted = wantedFor(group);
-			TechLevels affordable = effort < cost ? group.techLevels().partlyUpgradedTo(wanted, effort / cost) : wanted;
-			planet.spend(group.upgradeCost(affordable));
-			group.upgrade(affordable);
+			group.upgrade(affordable.next().levels());
 			context.shipGroups().upgrade(group);
 		}
 	}
 
-	private TechLevels wantedFor(ShipGroup group) {
-		return target.levelsFor(group, race.techLevels());
+	private ShipUpgrade wantedFor(ShipGroup group) {
+		return new ShipUpgrade(group.type(), group.groupSize(), group.techLevels(), target.levelsFor(group.type(), group.techLevels(), race.techLevels()));
 	}
 }

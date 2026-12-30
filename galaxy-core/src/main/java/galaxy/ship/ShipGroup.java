@@ -217,14 +217,16 @@ public final class ShipGroup {
 	 * Raises the group to the given levels where its design has the component. Never lowers a level.
 	 */
 	public void upgrade(TechLevels available) {
-		this.techLevels = techLevels.max(type.fitted(available));
+		this.techLevels = type.upgraded(techLevels, available);
 	}
 
 	/**
-	 * Effort to raise the whole group to the given levels: 0 if none of them is an improvement.
+	 * What a planet gets if the whole group is taken apart.
+	 *
+	 * @param reached the levels the owner has researched
 	 */
-	public double upgradeCost(TechLevels target) {
-		return type.upgradeCost(techLevels, target) * groupSize;
+	public Salvage salvage(TechLevels reached) {
+		return new Salvage(type, groupSize, cargo, reached);
 	}
 
 	public double cargoCapacity() {

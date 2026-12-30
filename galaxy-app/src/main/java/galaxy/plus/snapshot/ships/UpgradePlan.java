@@ -2,48 +2,40 @@ package galaxy.plus.snapshot.ships;
 
 import galaxy.Tech;
 import galaxy.plus.snapshot.Amount;
-import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.ship.TechLevels;
+import galaxy.upgrade.JointUpgrade;
+import galaxy.upgrade.ShipUpgrade;
 
 import java.util.List;
-import java.util.function.Function;
 import java.util.stream.DoubleStream;
+import java.util.stream.Stream;
 
 /**
- * One upgrade of some ships. If the effort isn't enough, all of them get the same part of it.
+ * What the player reads about one upgrade of some ships.
  *
- * @param wanted the levels each group is to get
- * @param usable the effort there is for it, 0 if the ships can't be upgraded here
+ * @param upgrade its effort is 0 if the ships can't be upgraded here
  */
-record UpgradePlan(ShipSelection ships, Function<ShipGroupSnapshot, TechLevels> wanted, double usable) {
+record UpgradePlan(JointUpgrade upgrade) {
 
 	/**
 	 * Whether it improves any of the ships.
 	 */
 	boolean isUseful() {
-		return ships.parts().stream().anyMatch(part -> cost(part, wanted.apply(part.group())) > 0.0);
+		return upgrade.wanted().stream().anyMatch(ShipUpgrade::isUseful);
 	}
 
 	/**
-	 * The game refuses an upgrade that doesn't improve every group.
+	 * Whether the effort is enough only for a part of it.
 	 */
-	boolean isPossible() {
-		return usable > 0.0 && ships.parts().stream().allMatch(part -> cost(part, wanted.apply(part.group())) > 0.0);
+	boolean isPartial() {
+		return upgrade.isPossible() && !levels(upgrade.affordable()).equals(levels(upgrade.wanted()));
 	}
 
 	/**
-	 * Whether the effort is enough for all of it.
-	 */
-	boolean isComplete() {
-		return ships.groups().stream().allMatch(group -> reached(group).equals(wanted.apply(group)));
-	}
-
-	/**
-	 * What the planet pays. The levels of a part are rounded, so they can be worth a little more than the effort, but the
-	 * planet doesn't pay more than it has.
+	 * What the planet pays, 0 if the game refuses the upgrade.
 	 */
 	double effort() {
-		return isPossible() ? Math.min(usable, ships.parts().stream().mapToDouble(part -> cost(part, reached(part.group()))).sum()) : 0.0;
+		return upgrade.isPossible() ? upgrade.spent() : 0.0;
 	}
 
 	/**
@@ -51,9 +43,8 @@ record UpgradePlan(ShipSelection ships, Function<ShipGroupSnapshot, TechLevels> 
 	 * for one of both: "to 1.35", or "1.00 - 1.35" if nothing changes.
 	 */
 	String level(Tech tech) {
-		List<ShipGroupSnapshot> users = ships.groups().stream().filter(group -> group.design().uses(tech)).toList();
-		String now = range(users.stream().mapToDouble(group -> group.levels().level(tech).value()));
-		String next = range(users.stream().mapToDouble(group -> reached(group).level(tech).value()));
+		String now = range(users(upgrade.wanted(), tech).mapToDouble(ships -> ships.current().level(tech).value()));
+		String next = upgrade.isPossible() ? range(users(upgrade.affordable(), tech).mapToDouble(ships -> ships.levels().level(tech).value())) : now;
 		if (now.equals(next)) {
 			return now;
 		}
@@ -63,22 +54,18 @@ record UpgradePlan(ShipSelection ships, Function<ShipGroupSnapshot, TechLevels> 
 		return now.contains(" ") ? "to " + next : now + " to " + next;
 	}
 
+	private Stream<ShipUpgrade> users(List<ShipUpgrade> upgrades, Tech tech) {
+		return upgrades.stream().filter(ships -> ships.type().uses(tech));
+	}
+
+	private List<TechLevels> levels(List<ShipUpgrade> upgrades) {
+		return upgrades.stream().map(ShipUpgrade::levels).toList();
+	}
+
 	private String range(DoubleStream levels) {
 		var all = levels.summaryStatistics();
 		String lowest = new Amount(all.getMin()).text();
 		String highest = new Amount(all.getMax()).text();
 		return lowest.equals(highest) ? lowest : lowest + " - " + highest;
-	}
-
-	private TechLevels reached(ShipGroupSnapshot group) {
-		if (!isPossible()) {
-			return group.levels();
-		}
-		double cost = ships.parts().stream().mapToDouble(part -> cost(part, wanted.apply(part.group()))).sum();
-		return usable < cost ? group.levels().partlyUpgradedTo(wanted.apply(group), usable / cost) : wanted.apply(group);
-	}
-
-	private double cost(ShipSelection.Part part, TechLevels levels) {
-		return part.group().design().upgradeCost(part.group().levels(), levels) * part.ships();
 	}
 }

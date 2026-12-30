@@ -69,6 +69,13 @@ public record ShipType(String name, Engines engines, Weapons weapons, Shields sh
 		);
 	}
 
+	/**
+	 * Tech levels ships of this type have after an upgrade. Never lower than the current ones.
+	 */
+	public TechLevels upgraded(TechLevels current, TechLevels wanted) {
+		return current.max(fitted(wanted));
+	}
+
 	public ShipComponent component(Tech tech) {
 		return switch (tech) {
 			case ENGINES -> engines;

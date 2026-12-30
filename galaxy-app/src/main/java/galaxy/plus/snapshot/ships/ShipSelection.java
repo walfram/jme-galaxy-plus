@@ -1,5 +1,6 @@
 package galaxy.plus.snapshot.ships;
 
+import galaxy.cargo.Cargo;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 
 import java.util.List;
@@ -16,6 +17,13 @@ public record ShipSelection(List<Part> parts, Optional<String> fleet) {
 	 * Some ships of a group.
 	 */
 	record Part(ShipGroupSnapshot group, int ships) {
+
+		/**
+		 * Their share of what the group has on board.
+		 */
+		Cargo cargo() {
+			return group.hold().cargo().share((double) ships / group.ships());
+		}
 	}
 
 	public ShipSelection {

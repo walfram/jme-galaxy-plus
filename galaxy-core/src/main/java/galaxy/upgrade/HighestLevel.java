@@ -1,7 +1,7 @@
 package galaxy.upgrade;
 
 import galaxy.Tech;
-import galaxy.ship.ShipGroup;
+import galaxy.ship.ShipType;
 import galaxy.ship.TechLevels;
 
 /**
@@ -10,7 +10,7 @@ import galaxy.ship.TechLevels;
 public record HighestLevel(Tech tech) implements UpgradeTarget {
 
 	@Override
-	public TechLevels levelsFor(ShipGroup group, TechLevels available) {
-		return new ChosenLevel(tech, available.level(tech)).levelsFor(group, available);
+	public TechLevels levelsFor(ShipType type, TechLevels current, TechLevels available) {
+		return new ChosenLevel(tech, available.level(tech)).levelsFor(type, current, available);
 	}
 }

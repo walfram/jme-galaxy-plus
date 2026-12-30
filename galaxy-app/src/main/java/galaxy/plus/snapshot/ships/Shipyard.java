@@ -7,11 +7,14 @@ import galaxy.plus.snapshot.TechName;
 import galaxy.ship.TechLevels;
 import galaxy.upgrade.HighestLevel;
 import galaxy.upgrade.HighestLevels;
+import galaxy.upgrade.JointUpgrade;
+import galaxy.upgrade.ShipUpgrade;
 import galaxy.upgrade.UpgradeTarget;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Where the player's ships can be upgraded, by the rules of {@link galaxy.order.UpgradeShipGroup} and
@@ -29,18 +32,27 @@ public record Shipyard(TechLevels available, boolean isOwn, double effort) {
 
 		List<UpgradeOffer> offers = new ArrayList<>();
 		for (Tech tech : techs) {
-			UpgradePlan plan = new UpgradePlan(ships, group -> group.levels().max(group.levels().with(tech, fitted(group).level(tech))), usable);
-			offers.add(offer(new TechName(tech).text(), new HighestLevel(tech), plan.level(tech), plan));
+			UpgradeTarget target = new HighestLevel(tech);
+			// a fleet can have ships without this tech, which stay as they are
+			UpgradePlan plan = plan(ships, group -> group.design().uses(tech) ? wanted(group, target) : group.levels(), usable);
+			offers.add(offer(new TechName(tech).text(), target, plan.level(tech), plan));
 		}
-		UpgradePlan all = new UpgradePlan(ships, group -> group.levels().max(fitted(group)), usable);
+		UpgradePlan all = plan(ships, group -> wanted(group, new HighestLevels()), usable);
 		if (techs.size() > 1) {
-			offers.add(offer("All", new HighestLevels(), all.isPossible() && !all.isComplete() ? "in part" : "", all));
+			offers.add(offer("All", new HighestLevels(), all.isPartial() ? "in part" : "", all));
 		}
 		return new Upgrades(offers, note(ships, all.isUseful(), offers.stream().allMatch(UpgradeOffer::isPossible)));
 	}
 
-	private TechLevels fitted(ShipGroupSnapshot group) {
-		return group.design().fitted(available);
+	private UpgradePlan plan(ShipSelection ships, Function<ShipGroupSnapshot, TechLevels> wanted, double usable) {
+		return new UpgradePlan(new JointUpgrade(
+				ships.parts().stream().map(part -> new ShipUpgrade(part.group().design(), part.ships(), part.group().levels(), wanted.apply(part.group()))).toList(),
+				usable
+		));
+	}
+
+	private TechLevels wanted(ShipGroupSnapshot group, UpgradeTarget target) {
+		return target.levelsFor(group.design(), group.levels(), available);
 	}
 
 	private UpgradeOffer offer(String name, UpgradeTarget target, String level, UpgradePlan plan) {
