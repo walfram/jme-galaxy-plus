@@ -1,4 +1,4 @@
-package galaxy.plus.game;
+package galaxy.plus.game.input;
 
 import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;
@@ -17,17 +17,17 @@ import java.util.stream.StreamSupport;
  * Tells whether the mouse is over a panel. The wheel is meant for the panel then, but Lemur reports it to the view
  * behind as well.
  */
-final class PanelUnderCursor {
+public final class PanelUnderCursor {
 	// in front of all panels
 	private static final float NEAREST = 1000f;
 
 	private final SimpleApplication app;
 
-	PanelUnderCursor(Application app) {
+	public PanelUnderCursor(Application app) {
 		this.app = (SimpleApplication) app;
 	}
 
-	boolean isPresent() {
+	public boolean isPresent() {
 		Vector2f cursor = app.getInputManager().getCursorPosition();
 		CollisionResults hits = new CollisionResults();
 		app.getGuiNode().collideWith(new Ray(new Vector3f(cursor.x, cursor.y, NEAREST), Vector3f.UNIT_Z.negate()), hits);

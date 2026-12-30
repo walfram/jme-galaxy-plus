@@ -1,4 +1,4 @@
-package galaxy.plus.game;
+package galaxy.plus.game.input;
 
 import com.jme3.math.Vector2f;
 
@@ -8,7 +8,7 @@ import java.util.function.BiConsumer;
 /**
  * Tells a click from dragging while the mouse button is down.
  */
-final class ClickOrDrag {
+public final class ClickOrDrag {
 	private static final float CLICK_PIXELS = 4f;
 
 	private final Runnable onClick;
@@ -20,17 +20,17 @@ final class ClickOrDrag {
 	/**
 	 * @param onDrag gets where the mouse was before and where it is now
 	 */
-	ClickOrDrag(Runnable onClick, BiConsumer<Vector2f, Vector2f> onDrag) {
+	public ClickOrDrag(Runnable onClick, BiConsumer<Vector2f, Vector2f> onDrag) {
 		this.onClick = onClick;
 		this.onDrag = onDrag;
 	}
 
-	void press(Vector2f point) {
+	public void press(Vector2f point) {
 		pressed = Optional.of(point);
 		dragging = false;
 	}
 
-	void move(Vector2f point) {
+	public void move(Vector2f point) {
 		pressed.ifPresent(from -> {
 			// a hand is never quite still during a click
 			dragging = dragging || from.distance(point) > CLICK_PIXELS;
@@ -41,7 +41,7 @@ final class ClickOrDrag {
 		});
 	}
 
-	void release(Vector2f point) {
+	public void release(Vector2f point) {
 		// the mouse may have moved since the last frame
 		move(point);
 		boolean clicked = pressed.isPresent() && !dragging;
@@ -54,7 +54,7 @@ final class ClickOrDrag {
 	/**
 	 * Forgets that the button is down.
 	 */
-	void cancel() {
+	public void cancel() {
 		pressed = Optional.empty();
 	}
 }

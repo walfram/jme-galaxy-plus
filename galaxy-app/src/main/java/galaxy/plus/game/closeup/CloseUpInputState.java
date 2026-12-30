@@ -1,4 +1,4 @@
-package galaxy.plus.game;
+package galaxy.plus.game.closeup;
 
 import com.jme3.app.Application;
 import com.jme3.app.state.BaseAppState;
@@ -13,6 +13,8 @@ import com.simsilica.lemur.input.InputMapper;
 import com.simsilica.lemur.input.InputState;
 import com.simsilica.lemur.input.StateFunctionListener;
 import galaxy.plus.game.command.Views;
+import galaxy.plus.game.input.PanelUnderCursor;
+import galaxy.plus.game.input.PanelsAside;
 
 import java.util.Optional;
 

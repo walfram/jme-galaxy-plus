@@ -1,4 +1,4 @@
-package galaxy.plus.game;
+package galaxy.plus.game.input;
 
 import com.jme3.math.Vector2f;
 import org.junit.jupiter.api.Test;

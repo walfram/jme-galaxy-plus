@@ -100,7 +100,7 @@ Needs step 6. Otherwise the new packages would use each other in circles.
 
 `UndoHistory` stays in `saving`, because it reads and writes a `PlayedGame` through methods that only that package can see.
 
-- [ ] Move the classes and their tests, and make the four classes of `game.input` public.
+- [x] Move the classes and their tests, and make the four classes of `game.input` public.
 
 ### 8. Rules in one place, and smaller things
 

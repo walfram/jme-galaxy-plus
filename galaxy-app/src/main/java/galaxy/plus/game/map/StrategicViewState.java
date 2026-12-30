@@ -1,4 +1,4 @@
-package galaxy.plus.game;
+package galaxy.plus.game.map;
 
 import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;

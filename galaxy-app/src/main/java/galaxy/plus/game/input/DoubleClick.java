@@ -1,4 +1,4 @@
-package galaxy.plus.game;
+package galaxy.plus.game.input;
 
 import com.jme3.math.Vector2f;
 
@@ -7,7 +7,7 @@ import java.util.Optional;
 /**
  * Tells whether a click is the second of two quick ones at the same place.
  */
-final class DoubleClick {
+public final class DoubleClick {
 	private static final float SECONDS = 0.4f;
 	private static final float REACH_PIXELS = 4f;
 
@@ -18,7 +18,7 @@ final class DoubleClick {
 	 *
 	 * @param now in seconds
 	 */
-	boolean completedBy(Vector2f point, float now) {
+	public boolean completedBy(Vector2f point, float now) {
 		boolean second = isAwaited(point, now);
 		first = second ? Optional.empty() : Optional.of(new Click(point, now));
 		return second;
@@ -27,18 +27,18 @@ final class DoubleClick {
 	/**
 	 * Whether a click here and now would be the second one.
 	 */
-	boolean isAwaited(Vector2f point, float now) {
+	public boolean isAwaited(Vector2f point, float now) {
 		return first.filter(click -> click.isCloseTo(point, now)).isPresent();
 	}
 
 	/**
 	 * Forgets the first click if the mouse leaves its place, even if it comes back in time.
 	 */
-	void move(Vector2f point) {
+	public void move(Vector2f point) {
 		first = first.filter(click -> click.isNear(point));
 	}
 
-	void forget() {
+	public void forget() {
 		first = Optional.empty();
 	}
 

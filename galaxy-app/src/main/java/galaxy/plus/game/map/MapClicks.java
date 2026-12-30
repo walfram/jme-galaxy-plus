@@ -1,4 +1,4 @@
-package galaxy.plus.game;
+package galaxy.plus.game.map;
 
 import galaxy.plus.snapshot.PlanetSnapshot;
 
