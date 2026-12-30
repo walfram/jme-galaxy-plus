@@ -4,52 +4,32 @@ import com.jme3.app.Application;
 import com.jme3.app.state.AppState;
 import com.jme3.app.state.AppStateManager;
 import com.jme3.app.state.BaseAppState;
-import galaxy.Order;
 import galaxy.Planet;
 import galaxy.Product;
 import galaxy.Production;
-import galaxy.Race;
 import galaxy.Science;
-import galaxy.context.GameContext;
 import galaxy.order.CancelRoute;
 import galaxy.order.DefineScience;
 import galaxy.order.DefineShipType;
 import galaxy.order.DiplomacyChange;
-import galaxy.order.DisbandFleet;
-import galaxy.order.GiftFleet;
-import galaxy.order.GiftPartOfGroup;
 import galaxy.order.JoinEqualShipGroups;
-import galaxy.order.JoinFleetWithPartOfGroup;
-import galaxy.order.LeaveFleet;
-import galaxy.order.LoadFleet;
-import galaxy.order.LoadPartOfGroup;
-import galaxy.order.MergeFleets;
-import galaxy.order.SendShipGroup;
 import galaxy.order.NamePlanet;
 import galaxy.order.NameShipType;
 import galaxy.order.RemoveScience;
 import galaxy.order.RemoveShipType;
-import galaxy.order.RenameFleet;
-import galaxy.order.ScrapFleet;
-import galaxy.order.ScrapPartOfGroup;
-import galaxy.order.SendFleet;
-import galaxy.order.SendPartOfGroup;
 import galaxy.order.SetRoute;
-import galaxy.order.SplitShipGroup;
 import galaxy.order.StartProduction;
-import galaxy.order.UnloadFleet;
-import galaxy.order.UnloadPartOfGroup;
-import galaxy.order.UpgradeFleet;
-import galaxy.order.UpgradePartOfGroup;
 import galaxy.order.VoteFor;
 import galaxy.planet.PlanetId;
+import galaxy.plus.game.command.FleetCommands;
+import galaxy.plus.game.command.PlayerTurn;
+import galaxy.plus.game.command.ShipCommands;
+import galaxy.plus.game.command.ShipOutcome;
 import galaxy.plus.saving.Autosave;
 import galaxy.plus.saving.PlayedGame;
 import galaxy.plus.saving.SaveFailure;
-import galaxy.plus.saving.UndoHistory;
 import galaxy.plus.snapshot.Freight;
 import galaxy.plus.snapshot.GalaxySnapshot;
-import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.Policy;
 import galaxy.plus.snapshot.ProductionChoices;
@@ -58,18 +38,14 @@ import galaxy.plus.snapshot.ShipDesign;
 import galaxy.plus.snapshot.draft.DesignDraft;
 import galaxy.plus.snapshot.draft.ScienceDraft;
 import galaxy.plus.snapshot.draft.TypedName;
-import galaxy.plus.snapshot.report.LastTurn;
 import galaxy.production.PlanetFactory;
 import galaxy.race.RaceId;
-import galaxy.ship.ShipGroup;
 import galaxy.ship.ShipGroupId;
 import galaxy.ship.ShipType;
-import galaxy.upgrade.UpgradeTarget;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -77,7 +53,9 @@ import java.util.stream.Stream;
  * those of the map, of choosing a target there, of a single planet, of ship design and of the list of designs. Only one of these views is enabled at a time.
  */
 public final class GameSessionState extends BaseAppState {
-	private final RaceId player;
+	private final PlayerTurn turn;
+	private final ShipCommands ships;
+	private final FleetCommands fleets;
 	private final Autosave autosave;
 	private final Runnable onLeave;
 	private final TurnRunner turns;
@@ -86,7 +64,7 @@ public final class GameSessionState extends BaseAppState {
 	private final EndingState ending;
 	private final SaveWarningState saveWarning;
 	private final List<AppState> mapStates;
-	private final PlanetViewState planetView = new PlanetViewState();
+	private final PlanetViewState planetView;
 	private final ShipDesignState shipDesign = new ShipDesignState();
 	private final DesignListState designList = new DesignListState();
 	private final TargetState target = new TargetState();
@@ -94,8 +72,6 @@ public final class GameSessionState extends BaseAppState {
 	private final List<AppState> planetStates;
 	private final List<AppState> designStates;
 	private final List<AppState> designListStates;
-	private final UndoHistory history = new UndoHistory();
-	private PlayedGame played;
 	// not while a turn runs, because a turn that failed halfway leaves the game half changed
 	private boolean saveOnClose = true;
 
@@ -105,11 +81,13 @@ public final class GameSessionState extends BaseAppState {
 	 * @param onLeave  is called when the player has left the game, but not when the program closes
 	 */
 	public GameSessionState(PlayedGame played, Autosave autosave, Runnable onLeave) {
-		this.played = played;
-		this.player = played.player();
+		this.turn = new PlayerTurn(played);
+		this.ships = new ShipCommands(turn);
+		this.fleets = new FleetCommands(turn);
+		this.planetView = new PlanetViewState(ships, fleets);
 		this.autosave = autosave;
 		this.onLeave = onLeave;
-		this.turns = new TurnRunner(new Opponents(played.races(), player).players());
+		this.turns = new TurnRunner(new Opponents(played.races(), played.player()).players());
 		GalaxySnapshot galaxy = galaxy();
 		this.mapView = new StrategicViewState(galaxy);
 		this.mapUi = new StrategicUiState(galaxy, played.report());
@@ -128,17 +106,10 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * Another one after the player has taken an order back.
-	 */
-	private GameContext game() {
-		return played.game();
-	}
-
-	/**
 	 * What the player sees now.
 	 */
 	public GalaxySnapshot galaxy() {
-		return new GalaxySnapshot(game(), player, played.races());
+		return turn.galaxy();
 	}
 
 	/**
@@ -149,15 +120,14 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public void endTurn() {
 		// keeps the player's orders if the turn fails
-		autosave.save(played);
+		turn.saveTo(autosave);
 		saveOnClose = false;
-		turns.play(game());
+		turns.play(turn.game());
 		saveOnClose = true;
-		history.clear();
-		played = played.with(new LastTurn(game(), player).report());
+		turn.end();
 		refreshMap();
-		mapUi.show(played.report());
-		saveWarning.show(autosave.save(played));
+		mapUi.show(turn.report());
+		saveWarning.show(turn.saveTo(autosave));
 	}
 
 	private void refreshMap() {
@@ -167,7 +137,7 @@ public final class GameSessionState extends BaseAppState {
 	private void refreshMap(GalaxySnapshot galaxy) {
 		mapView.show(galaxy);
 		mapUi.show(galaxy);
-		mapUi.offerUndo(history.last());
+		mapUi.offerUndo(turn.lastOrder());
 		ending.show(galaxy);
 	}
 
@@ -186,7 +156,7 @@ public final class GameSessionState extends BaseAppState {
 			return;
 		}
 		planetView.show(galaxy, id, choices(galaxy, id));
-		planetView.offerUndo(history.last());
+		planetView.offerUndo(turn.lastOrder());
 	}
 
 	/**
@@ -194,7 +164,7 @@ public final class GameSessionState extends BaseAppState {
 	 * is none.
 	 */
 	public void undo() {
-		history.takeBack().ifPresent(before -> played = before);
+		turn.undo();
 		refreshMap();
 	}
 
@@ -202,7 +172,7 @@ public final class GameSessionState extends BaseAppState {
 	 * Like {@link #undo()}, but shows this planet.
 	 */
 	public void undo(PlanetId shown) {
-		history.takeBack().ifPresent(before -> played = before);
+		turn.undo();
 		refreshPlanet(shown);
 	}
 
@@ -223,10 +193,10 @@ public final class GameSessionState extends BaseAppState {
 	/**
 	 * Goes from the map to a planet, where the given ships are chosen if they are there.
 	 */
-	public void showPlanet(PlanetId id, ShipGroupId ships) {
+	public void showPlanet(PlanetId id, ShipGroupId marked) {
 		GalaxySnapshot galaxy = galaxy();
 		showPlanet(galaxy, id);
-		planetView.mark(galaxy, ships);
+		planetView.mark(galaxy, marked);
 	}
 
 	/**
@@ -236,11 +206,11 @@ public final class GameSessionState extends BaseAppState {
 	 * @throws IllegalStateException if the player can't give orders to this planet
 	 */
 	public void produce(PlanetId id, Product product) {
-		Planet planet = game().planets().findById(id);
-		if (game().productions().atPlanet(planet).map(Production::product).filter(product::equals).isPresent()) {
+		Planet planet = turn.game().planets().findById(id);
+		if (turn.game().productions().atPlanet(planet).map(Production::product).filter(product::equals).isPresent()) {
 			return;
 		}
-		perform("production of planet " + planet.name(), () -> new StartProduction(race(), planet, new PlanetFactory(planet, game().shipGroups()).productionOf(product)));
+		turn.perform("production of planet " + planet.name(), () -> new StartProduction(turn.race(), planet, new PlanetFactory(planet, turn.game().shipGroups()).productionOf(product)));
 		refreshPlanet(id);
 	}
 
@@ -251,7 +221,7 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public Optional<String> rename(PlanetId id, String name) {
 		TypedName typed = new TypedName(name);
-		Optional<String> refusal = typed.problem().or(() -> give("renaming planet " + typed.value(), () -> new NamePlanet(race(), game().planets().findById(id), typed.value())));
+		Optional<String> refusal = typed.problem().or(() -> turn.give("renaming planet " + typed.value(), () -> new NamePlanet(turn.race(), turn.game().planets().findById(id), typed.value())));
 		if (refusal.isEmpty()) {
 			refreshPlanet(id);
 		}
@@ -262,8 +232,8 @@ public final class GameSessionState extends BaseAppState {
 	 * Empty if the player can't give orders to this planet.
 	 */
 	private Optional<ProductionChoices> choices(GalaxySnapshot galaxy, PlanetId id) {
-		return galaxy.takesOrders() && galaxy.planet(id).belongsTo(player)
-				? Optional.of(new ProductionChoices(game(), game().planets().findById(id)))
+		return galaxy.takesOrders() && galaxy.planet(id).belongsTo(turn.race().raceId())
+				? Optional.of(new ProductionChoices(turn.game(), turn.game().planets().findById(id)))
 				: Optional.empty();
 	}
 
@@ -298,8 +268,8 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	private void refreshDesignList(GalaxySnapshot galaxy) {
-		galaxy.techLevels().ifPresent(levels -> designList.show(galaxy, levels, race().shipTypes().all().stream()
-				.map(type -> new ShipDesign(type, race(), game()))
+		galaxy.techLevels().ifPresent(levels -> designList.show(galaxy, levels, turn.race().shipTypes().all().stream()
+				.map(type -> new ShipDesign(type, turn.race(), turn.game()))
 				.toList()));
 	}
 
@@ -309,7 +279,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> remove(ShipType design) {
-		Optional<String> refusal = give("removing " + design.name(), () -> new RemoveShipType(race(), design));
+		Optional<String> refusal = turn.give("removing " + design.name(), () -> new RemoveShipType(turn.race(), design));
 		if (refusal.isEmpty()) {
 			refreshDesignList(galaxy());
 		}
@@ -324,7 +294,7 @@ public final class GameSessionState extends BaseAppState {
 	 */
 	public Optional<String> rename(ShipType design, String name) {
 		TypedName typed = new TypedName(name);
-		Optional<String> refusal = typed.problem().or(() -> give("renaming " + design.name(), () -> new NameShipType(race(), design, typed.value())));
+		Optional<String> refusal = typed.problem().or(() -> turn.give("renaming " + design.name(), () -> new NameShipType(turn.race(), design, typed.value())));
 		if (refusal.isEmpty()) {
 			refreshDesignList(galaxy());
 			designList.mark(typed.value());
@@ -338,7 +308,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> define(ShipType design) {
-		return give("designing " + design.name(), () -> new DefineShipType(race(), design));
+		return turn.give("designing " + design.name(), () -> new DefineShipType(turn.race(), design));
 	}
 
 	/**
@@ -347,7 +317,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why it can't be, or empty if it can
 	 */
 	public Optional<String> define(ScienceDraft draft) {
-		Optional<String> refusal = draft.problem().or(() -> give("creating science " + draft.science().name(), () -> new DefineScience(race(), draft.science())));
+		Optional<String> refusal = draft.problem().or(() -> turn.give("creating science " + draft.science().name(), () -> new DefineScience(turn.race(), draft.science())));
 		if (refusal.isEmpty()) {
 			refreshMap();
 		}
@@ -360,7 +330,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> remove(Science science) {
-		Optional<String> refusal = give("removing science " + science.name(), () -> new RemoveScience(race(), science));
+		Optional<String> refusal = turn.give("removing science " + science.name(), () -> new RemoveScience(turn.race(), science));
 		if (refusal.isEmpty()) {
 			refreshMap();
 		}
@@ -370,10 +340,8 @@ public final class GameSessionState extends BaseAppState {
 	/**
 	 * Goes from a planet to the map, where the player chooses the destination of some ships.
 	 */
-	public void chooseTarget(ShipGroupId id, int ships) {
-		ShipGroup group = group(id);
-		Mission mission = new Mission(game(), group, ships, origin(group));
-		chooseTarget(mission, destination -> send(id, ships, destination));
+	public void chooseTarget(ShipGroupId id, int count) {
+		chooseTarget(ships.mission(id, count), destination -> showMapUnless(ships.send(id, count, destination)));
 	}
 
 	/**
@@ -382,15 +350,21 @@ public final class GameSessionState extends BaseAppState {
 	 * @param member any group of the fleet
 	 */
 	public void chooseFleetTarget(ShipGroupId member) {
-		ShipGroup group = group(member);
-		chooseTarget(new Mission(game(), fleetOf(member), group, origin(group)), destination -> sendFleet(member, destination));
+		chooseTarget(fleets.mission(member), destination -> showMapUnless(fleets.send(member, destination)));
+	}
+
+	private Optional<String> showMapUnless(Optional<String> refusal) {
+		if (refusal.isEmpty()) {
+			showMap();
+		}
+		return refusal;
 	}
 
 	/**
 	 * Goes from a planet to the map, where the player chooses where a cargo route of this planet goes.
 	 */
 	public void chooseRoute(PlanetId source, Freight freight) {
-		Mission mission = new RoutePlan(game(), race(), game().planets().findById(source), freight).mission();
+		Mission mission = new RoutePlan(turn.game(), turn.race(), turn.game().planets().findById(source), freight).mission();
 		chooseTarget(mission, destination -> setRoute(source, freight, destination));
 	}
 
@@ -410,8 +384,8 @@ public final class GameSessionState extends BaseAppState {
 		if (source.equals(destination)) {
 			return Optional.of("Choose another planet, because the route starts here");
 		}
-		Optional<String> refusal = give("route: " + freight.label(), () ->
-				new SetRoute(race(), game().planets().findById(source), freight.cargo(), game().planets().findById(destination)));
+		Optional<String> refusal = turn.give("route: " + freight.label(), () ->
+				new SetRoute(turn.race(), turn.game().planets().findById(source), freight.cargo(), turn.game().planets().findById(destination)));
 		if (refusal.isEmpty()) {
 			showPlanet(source);
 		}
@@ -424,7 +398,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @return why the game refused it, or empty if it didn't
 	 */
 	public Optional<String> endRoute(PlanetId source, Freight freight) {
-		Optional<String> refusal = give("ending route: " + freight.label(), () -> new CancelRoute(race(), game().planets().findById(source), freight.cargo()));
+		Optional<String> refusal = turn.give("ending route: " + freight.label(), () -> new CancelRoute(turn.race(), turn.game().planets().findById(source), freight.cargo()));
 		if (refusal.isEmpty()) {
 			refreshPlanet(source);
 		}
@@ -432,251 +406,24 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	/**
-	 * Sends ships of a group to a planet when the turn ends, and shows the map if the game allows it. The others of the
-	 * group stay where they are.
+	 * Shows the planet where the player has done something with ships, and chooses these if they are still there.
 	 *
 	 * @return why the game refused it, or empty if it didn't
 	 */
-	public Optional<String> send(ShipGroupId id, int ships, PlanetId destination) {
-		Optional<String> refusal = give("sending " + label(id, ships), () -> new SendPartOfGroup(race(), group(id), ships, new ShipGroupId(), origin(group(id)), game().planets().findById(destination)));
-		if (refusal.isEmpty()) {
-			showMap();
-		}
-		return refusal;
-	}
-
-	/**
-	 * Sends a whole fleet to a planet when the turn ends, and shows the map if the game allows it.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> sendFleet(ShipGroupId member, PlanetId destination) {
-		String fleet = fleetOf(member);
-		Optional<String> refusal = give("sending " + fleet, () -> new SendFleet(race(), fleet, game().planets().findById(destination)));
-		if (refusal.isEmpty()) {
-			showMap();
-		}
-		return refusal;
-	}
-
-	/**
-	 * Lets ships that were to leave a planet stay there, with the whole fleet if they are in one.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> stay(ShipGroupId id) {
-		Planet planet = origin(group(id));
-		return handle("letting ships stay", id, id, () -> game().shipGroups().fleetOf(group(id))
-				.<Order>map(fleet -> new SendFleet(race(), fleet, planet))
-				.orElseGet(() -> new SendShipGroup(race(), group(id), planet, planet)));
-	}
-
-	/**
-	 * Loads ships of a group with as much of the planet's goods as there is and as fits. The others of the group stay
-	 * as they are.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> load(ShipGroupId id, int ships, Goods goods) {
-		ShipGroupId loaded = new ShipGroupId();
-		return handle("loading " + label(id, ships), id, loaded, () -> {
-			ShipGroup group = group(id);
-			double space = new ShipGroup(group, ships).availableCapacity();
-			return new LoadPartOfGroup(race(), group, ships, loaded, goods.cargo(space));
-		});
-	}
-
-	/**
-	 * Unloads everything from ships of a group. Colonists settle a free planet.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> unload(ShipGroupId id, int ships) {
-		ShipGroupId unloaded = new ShipGroupId();
-		return handle("unloading " + label(id, ships), id, unloaded, () -> new UnloadPartOfGroup(race(), group(id), ships, unloaded));
-	}
-
-	/**
-	 * Upgrades ships of a group with the effort of the planet they are at. The others of the group stay as they are.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> upgrade(ShipGroupId id, int ships, UpgradeTarget target) {
-		ShipGroupId upgraded = new ShipGroupId();
-		return handle("upgrading " + label(id, ships), id, upgraded, () -> new UpgradePartOfGroup(race(), group(id), ships, upgraded, target));
-	}
-
-	/**
-	 * Takes ships of a group apart at the planet they are at, which gets what is left. The others of the group stay as
-	 * they are.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> scrap(ShipGroupId id, int ships) {
-		return partWith("scrapping " + label(id, ships), id, () -> new ScrapPartOfGroup(race(), group(id), ships));
-	}
-
-	/**
-	 * Gives ships of a group to another race. The others of the group stay as they are.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> giveShips(ShipGroupId id, int ships, RaceId recipient) {
-		return partWith("giving %s to %s".formatted(label(id, ships), recipient.value()), id,
-				() -> new GiftPartOfGroup(race(), group(id), ships, new ShipGroupId(), game().races().raceById(recipient)));
-	}
-
-	/**
-	 * Gives a whole fleet to another race.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> giveFleet(ShipGroupId member, RaceId recipient) {
-		String fleet = fleetOf(member);
-		return partWith("giving %s to %s".formatted(fleet, recipient.value()), member, () -> new GiftFleet(race(), fleet, game().races().raceById(recipient)));
-	}
-
-	/**
-	 * Does something after which the player no longer has the ships, and shows the planet they were at.
-	 */
-	private Optional<String> partWith(String what, ShipGroupId id, Supplier<Order> order) {
-		// afterwards there may be no group to ask
-		Optional<PlanetId> planet = game().shipGroups().planetInReach(group(id)).map(Planet::planetId);
-		Optional<String> refusal = give(what, order);
-		if (refusal.isEmpty()) {
-			planet.ifPresent(this::refreshPlanet);
-		}
-		return refusal;
-	}
-
-	/**
-	 * Puts ships of a group into a new fleet. The others of the group stay as they are.
-	 *
-	 * @return why it can't be, or empty if it can
-	 */
-	public Optional<String> startFleet(ShipGroupId id, int ships, String name) {
-		TypedName typed = new TypedName(name);
-		return typed.problem()
-				.or(() -> game().shipGroups().hasFleet(race(), typed.value()) ? Optional.of("There already is a fleet " + typed.value()) : Optional.empty())
-				.or(() -> joinFleet(id, ships, typed.value()));
-	}
-
-	/**
-	 * Puts ships of a group into a fleet at the same place. The others of the group stay as they are.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> joinFleet(ShipGroupId id, int ships, String fleet) {
-		ShipGroupId joined = new ShipGroupId();
-		return handle("%s joining %s".formatted(label(id, ships), fleet), id, joined, () -> new JoinFleetWithPartOfGroup(race(), group(id), ships, joined, fleet));
-	}
-
-	/**
-	 * Takes ships of a group out of their fleet. The others of the group stay in it.
-	 *
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> leaveFleet(ShipGroupId id, int ships) {
-		ShipGroupId separated = new ShipGroupId();
-		// ships that are split off are in no fleet
-		return handle("taking out " + label(id, ships), id, separated, () -> ships == group(id).groupSize()
-				? new LeaveFleet(race(), group(id))
-				: new SplitShipGroup(race(), group(id), ships, separated));
-	}
-
-	/**
-	 * Gives a fleet another name.
-	 *
-	 * @param member any group of the fleet
-	 * @return why it can't have this name, or empty if it can
-	 */
-	public Optional<String> renameFleet(ShipGroupId member, String name) {
-		TypedName typed = new TypedName(name);
-		return typed.problem().or(() -> handle("renaming " + fleetOf(member), member, member, () -> new RenameFleet(race(), fleetOf(member), typed.value())));
-	}
-
-	/**
-	 * Ends a fleet. Its groups stay where they are.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> breakUpFleet(ShipGroupId member) {
-		return handle("breaking up " + fleetOf(member), member, member, () -> new DisbandFleet(race(), fleetOf(member)));
-	}
-
-	/**
-	 * Moves all groups of a fleet to another one at the same place.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> mergeFleet(ShipGroupId member, String into) {
-		return handle("%s joining %s".formatted(fleetOf(member), into), member, member, () -> new MergeFleets(race(), fleetOf(member), into));
-	}
-
-	/**
-	 * Loads a fleet with as much of the planet's goods as there is and as fits. Groups with other cargo stay as they are.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> loadFleet(ShipGroupId member, Goods goods) {
-		return handle("loading " + fleetOf(member), member, member, () -> new LoadFleet(race(), fleetOf(member), goods.cargo(1.0)));
-	}
-
-	/**
-	 * Unloads everything from a fleet. Colonists settle a free planet.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> unloadFleet(ShipGroupId member) {
-		return handle("unloading " + fleetOf(member), member, member, () -> new UnloadFleet(race(), fleetOf(member)));
-	}
-
-	/**
-	 * Upgrades a whole fleet with the effort of the planet it is at.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> upgradeFleet(ShipGroupId member, UpgradeTarget target) {
-		return handle("upgrading " + fleetOf(member), member, member, () -> new UpgradeFleet(race(), fleetOf(member), target));
-	}
-
-	/**
-	 * Takes all ships of a fleet apart at the planet they are at, which gets what is left.
-	 *
-	 * @param member any group of the fleet
-	 * @return why the game refused it, or empty if it didn't
-	 */
-	public Optional<String> scrapFleet(ShipGroupId member) {
-		return partWith("scrapping " + fleetOf(member), member, () -> new ScrapFleet(race(), fleetOf(member)));
-	}
-
-	private String fleetOf(ShipGroupId member) {
-		return game().shipGroups().fleetOf(group(member)).orElseThrow(() -> new IllegalStateException("These ships are in no fleet"));
-	}
-
-	/**
-	 * Does something with ships that stay at their planet, which is shown with these ships chosen.
-	 *
-	 * @param part the ID the ships get if others of their group stay behind
-	 */
-	private Optional<String> handle(String what, ShipGroupId id, ShipGroupId part, Supplier<Order> order) {
-		Optional<String> refusal = give(what, order);
-		if (refusal.isEmpty()) {
-			// they are probably the ones to do something else with next
-			ShipGroup handled = game().shipGroups().findById(part).orElseGet(() -> group(id));
-			PlanetId planet = game().shipGroups().planetInReach(handled).orElseThrow().planetId();
-			GalaxySnapshot galaxy = galaxy();
-			refreshPlanet(galaxy, planet);
-			planetView.mark(galaxy, handled.shipGroupId());
-		}
-		return refusal;
+	public Optional<String> follow(ShipOutcome outcome) {
+		return switch (outcome) {
+			case ShipOutcome.Stayed(PlanetId planet, ShipGroupId handled) -> {
+				GalaxySnapshot galaxy = galaxy();
+				refreshPlanet(galaxy, planet);
+				planetView.mark(galaxy, handled);
+				yield Optional.empty();
+			}
+			case ShipOutcome.Gone(PlanetId planet) -> {
+				refreshPlanet(planet);
+				yield Optional.empty();
+			}
+			case ShipOutcome.Refused(String reason) -> Optional.of(reason);
+		};
 	}
 
 	/**
@@ -685,7 +432,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @throws IllegalStateException if the player can't give orders any more
 	 */
 	public void joinShips() {
-		perform("joining equal groups", () -> new JoinEqualShipGroups(race()));
+		turn.perform("joining equal groups", () -> new JoinEqualShipGroups(turn.race()));
 		refreshMap();
 	}
 
@@ -695,7 +442,7 @@ public final class GameSessionState extends BaseAppState {
 	 * @throws IllegalStateException if the player can't give orders any more
 	 */
 	public void declare(RaceId other, Policy policy) {
-		perform("%s: %s".formatted(other.value(), policy.label()), () -> new DiplomacyChange(race(), game().races().raceById(other), policy.diplomacy()));
+		turn.perform("%s: %s".formatted(other.value(), policy.label()), () -> new DiplomacyChange(turn.race(), turn.game().races().raceById(other), policy.diplomacy()));
 		refreshMap();
 	}
 
@@ -705,49 +452,8 @@ public final class GameSessionState extends BaseAppState {
 	 * @throws IllegalStateException if the player can't give orders any more, or if the race has left the game
 	 */
 	public void voteFor(RaceId other) {
-		perform("voting for " + other.value(), () -> new VoteFor(race(), game().races().raceById(other)));
+		turn.perform("voting for " + other.value(), () -> new VoteFor(turn.race(), turn.game().races().raceById(other)));
 		refreshMap();
-	}
-
-	private String label(ShipGroupId id, int ships) {
-		return game().shipGroups().findById(id).map(group -> "%d x %s".formatted(ships, group.type().name())).orElse("ships");
-	}
-
-	private ShipGroup group(ShipGroupId id) {
-		return game().shipGroups().findById(id).orElseThrow(() -> new IllegalStateException("These ships are no longer in the game"));
-	}
-
-	private Planet origin(ShipGroup group) {
-		return game().shipGroups().departurePlanet(group)
-				.orElseThrow(() -> new IllegalStateException("%s can't be sent now".formatted(group.label())));
-	}
-
-	/**
-	 * Gives an order that the player can take back.
-	 *
-	 * @param what it does, as it follows the word "Undo"
-	 * @throws IllegalStateException    if the game refuses it now
-	 * @throws IllegalArgumentException if the game would always refuse it
-	 */
-	private void perform(String what, Supplier<Order> order) {
-		history.record(what, played, () -> game().give(order.get()));
-	}
-
-	/**
-	 * @return why the game refused the order, or empty if it didn't
-	 */
-	private Optional<String> give(String what, Supplier<Order> order) {
-		try {
-			perform(what, order);
-			return Optional.empty();
-		} catch (IllegalArgumentException | IllegalStateException refusal) {
-			return Optional.of(refusal.getMessage());
-		}
-	}
-
-	private Race race() {
-		return game().races().playing().stream().filter(race -> race.raceId().equals(player)).findFirst()
-				.orElseThrow(() -> new IllegalStateException("%s has left the game".formatted(player.value())));
 	}
 
 	/**
@@ -778,7 +484,7 @@ public final class GameSessionState extends BaseAppState {
 	 * Saves the game and goes back to the main menu. If it can't be saved, the player is asked first.
 	 */
 	public void leave() {
-		Optional<SaveFailure> failure = autosave.save(played);
+		Optional<SaveFailure> failure = turn.saveTo(autosave);
 		saveWarning.show(failure);
 		if (failure.isEmpty()) {
 			leaveUnsaved();
@@ -823,7 +529,7 @@ public final class GameSessionState extends BaseAppState {
 	protected void cleanup(Application app) {
 		// the player may have closed the window without leaving the game first
 		if (saveOnClose) {
-			autosave.save(played);
+			turn.saveTo(autosave);
 		}
 	}
 }

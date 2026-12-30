@@ -10,6 +10,9 @@ import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
 import galaxy.Product;
 import galaxy.planet.PlanetId;
+import galaxy.plus.game.command.FleetCommands;
+import galaxy.plus.game.command.ShipCommands;
+import galaxy.plus.game.command.ShipOutcome;
 import galaxy.plus.scene.PlanetGlobe;
 import galaxy.plus.scene.RaceColours;
 import galaxy.plus.scene.ShipModel;
@@ -54,9 +57,17 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 
 	private final Mesh sphere = new FlatShadedMesh(new Icosphere(REFINEMENT, 1f));
 
+	private final ShipCommands shipCommands;
+	private final FleetCommands fleetCommands;
+
 	private Optional<PlanetColumnWidget> planetWidget = Optional.empty();
 	private Optional<ShipGroupsWidget> shipsWidget = Optional.empty();
 	private Optional<PlanetId> shown = Optional.empty();
+
+	public PlanetViewState(ShipCommands shipCommands, FleetCommands fleetCommands) {
+		this.shipCommands = shipCommands;
+		this.fleetCommands = fleetCommands;
+	}
 
 	/**
 	 * Call it before enabling this state, or while it is enabled to show something else.
@@ -113,77 +124,77 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 
 	@Override
 	public void stay(ShipGroupId group) {
-		tell(getState(GameSessionState.class).stay(group));
+		follow(shipCommands.stay(group));
 	}
 
 	@Override
 	public void load(ShipGroupId group, int ships, Goods goods) {
-		tell(getState(GameSessionState.class).load(group, ships, goods));
+		follow(shipCommands.load(group, ships, goods));
 	}
 
 	@Override
 	public void unload(ShipGroupId group, int ships) {
-		tell(getState(GameSessionState.class).unload(group, ships));
+		follow(shipCommands.unload(group, ships));
 	}
 
 	@Override
 	public void upgrade(ShipGroupId group, int ships, UpgradeTarget target) {
-		tell(getState(GameSessionState.class).upgrade(group, ships, target));
+		follow(shipCommands.upgrade(group, ships, target));
 	}
 
 	@Override
 	public void scrap(ShipGroupId group, int ships) {
-		tell(getState(GameSessionState.class).scrap(group, ships));
+		follow(shipCommands.scrap(group, ships));
 	}
 
 	@Override
 	public void startFleet(ShipGroupId group, int ships, String name) {
-		tell(getState(GameSessionState.class).startFleet(group, ships, name));
+		follow(fleetCommands.start(group, ships, name));
 	}
 
 	@Override
 	public void joinFleet(ShipGroupId group, int ships, String name) {
-		tell(getState(GameSessionState.class).joinFleet(group, ships, name));
+		follow(fleetCommands.join(group, ships, name));
 	}
 
 	@Override
 	public void leaveFleet(ShipGroupId group, int ships) {
-		tell(getState(GameSessionState.class).leaveFleet(group, ships));
+		follow(fleetCommands.leave(group, ships));
 	}
 
 	@Override
 	public void renameFleet(ShipGroupId member, String name) {
-		tell(getState(GameSessionState.class).renameFleet(member, name));
+		follow(fleetCommands.rename(member, name));
 	}
 
 	@Override
 	public void breakUpFleet(ShipGroupId member) {
-		tell(getState(GameSessionState.class).breakUpFleet(member));
+		follow(fleetCommands.breakUp(member));
 	}
 
 	@Override
 	public void mergeFleet(ShipGroupId member, String into) {
-		tell(getState(GameSessionState.class).mergeFleet(member, into));
+		follow(fleetCommands.merge(member, into));
 	}
 
 	@Override
 	public void loadFleet(ShipGroupId member, Goods goods) {
-		tell(getState(GameSessionState.class).loadFleet(member, goods));
+		follow(fleetCommands.load(member, goods));
 	}
 
 	@Override
 	public void unloadFleet(ShipGroupId member) {
-		tell(getState(GameSessionState.class).unloadFleet(member));
+		follow(fleetCommands.unload(member));
 	}
 
 	@Override
 	public void upgradeFleet(ShipGroupId member, UpgradeTarget target) {
-		tell(getState(GameSessionState.class).upgradeFleet(member, target));
+		follow(fleetCommands.upgrade(member, target));
 	}
 
 	@Override
 	public void scrapFleet(ShipGroupId member) {
-		tell(getState(GameSessionState.class).scrapFleet(member));
+		follow(fleetCommands.scrap(member));
 	}
 
 	@Override
@@ -193,16 +204,16 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 
 	@Override
 	public void give(ShipGroupId group, int ships, RaceId recipient) {
-		tell(getState(GameSessionState.class).giveShips(group, ships, recipient));
+		follow(shipCommands.give(group, ships, recipient));
 	}
 
 	@Override
 	public void giveFleet(ShipGroupId member, RaceId recipient) {
-		tell(getState(GameSessionState.class).giveFleet(member, recipient));
+		follow(fleetCommands.give(member, recipient));
 	}
 
-	private void tell(Optional<String> refusal) {
-		refusal.ifPresent(text -> shipsWidget.ifPresent(widget -> widget.tell(text)));
+	private void follow(ShipOutcome outcome) {
+		getState(GameSessionState.class).follow(outcome).ifPresent(text -> shipsWidget.ifPresent(widget -> widget.tell(text)));
 	}
 
 	@Override
