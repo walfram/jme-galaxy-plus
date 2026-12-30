@@ -43,7 +43,7 @@ All in [galaxy-battle/src/main/java/galaxy/battle/app](../galaxy-battle/src/main
 
 ### Tests
 
-- [x] **App tests failed now and then** (confirmed), for three reasons, all in `GalaxyPlusAppTest`. **Done:** a test that drags a planet to a corner uses a fixed map, because near the edge of a map the camera stops earlier. Double-clicks are made with a `StandingClock`, because on a busy computer they were too slow. Tests wait until the menu bar has its full width before they click on it.
+- [x] **App tests failed now and then** (confirmed), for three reasons, all in `GalaxyPlusAppTest`, which is now split into the classes that extend `AppTest`. **Done:** a test that drags a planet to a corner uses a fixed map, because near the edge of a map the camera stops earlier. Double-clicks are made with a `StandingClock`, because on a busy computer they were too slow. Tests wait until the menu bar has its full width before they click on it.
 
 ## Missing pieces
 

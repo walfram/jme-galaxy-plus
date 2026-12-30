@@ -112,7 +112,7 @@ Independent of each other, and possible at any time.
 - [x] **Share of votes needed to win:** the text in `DiplomacyFacts` gets it from the game, not as fixed words.
 - [x] **One state for messages over the map** in place of `EndingState` and `SaveWarningState`, which are nearly the same. It is `MessageState`, once for the end of the game and once for a game that can't be saved.
 - [x] **Rename `scene.Route`** to `MapPath`, because core has a `Route` for cargo.
-- [ ] **Split `GalaxyPlusAppTest`** (1,958 lines, 57 tests) by view, with the clicking and waiting in a shared class.
+- [x] **Split `GalaxyPlusAppTest`** (1,958 lines, 57 tests) by view, with the clicking and waiting in a shared class, `AppTest`.
 
 ## In every step
 

@@ -106,5 +106,5 @@ No two packages use each other. `scene` and `widgets` don't use `game` or `menu`
 
 ### Tests
 
-- **`GalaxyPlusAppTest` runs the real program without a window,** with real clicks and keys. Each new thing the player can do gets a test there.
+- **The app tests run the real program without a window,** with real clicks and keys. There is a class for each view, such as `MapAppTest`, and they share the clicking and waiting of `AppTest`. Each new thing the player can do gets a test in one of them.
 - How something looks is checked by running the app.
