@@ -1,7 +1,9 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.design;
 
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import galaxy.plus.snapshot.ShipFigures;
+import galaxy.plus.widgets.FactsWidget;
+import galaxy.plus.widgets.Window;
 
 /**
  * How good a ship would be if it were built now.

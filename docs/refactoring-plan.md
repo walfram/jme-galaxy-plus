@@ -53,8 +53,8 @@ Only moves. `widgets` keeps what any view can use.
 | `widgets.planet` | `PlanetColumnWidget`, `PlanetWidget`, `PlanetOrders`, `ProductionWidget`, `RoutesWidget`, `ShipGroupsWidget`, `ShipOrders`, `FleetWidget`, `FleetOrders`, `UpgradeWidget`, `ScrapWidget`, `GiftWidget` |
 | `widgets.design` | `DesignListWidget`, `DesignColumnWidget`, `DesignActions`, `ShipDesignWidget`, `ShipFiguresWidget` |
 
-- [ ] Move the classes.
-- [ ] Make public what is used across the new packages: `HoverListener` with its constructor, and in `RenameWidget` the constructor with an action and `offer`.
+- [x] Move the classes.
+- [x] Make public what is used across the new packages: `HoverListener` with its constructor, `Window.rename`, and in `RenameWidget` the constructor with an action and `offer`.
 
 ### 5. Split `snapshot`
 

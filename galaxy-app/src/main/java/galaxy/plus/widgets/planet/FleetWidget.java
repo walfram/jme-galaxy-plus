@@ -1,9 +1,10 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.planet;
 
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.Label;
 import galaxy.plus.snapshot.FleetFacts;
+import galaxy.plus.widgets.RenameWidget;
 import galaxy.ship.ShipGroupId;
 
 import java.util.Optional;

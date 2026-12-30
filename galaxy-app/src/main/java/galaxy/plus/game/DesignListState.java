@@ -11,11 +11,11 @@ import galaxy.plus.scene.RaceColours;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.ShipDesign;
 import galaxy.plus.snapshot.ShipFigures;
-import galaxy.plus.widgets.DesignActions;
-import galaxy.plus.widgets.DesignColumnWidget;
-import galaxy.plus.widgets.DesignListWidget;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
+import galaxy.plus.widgets.design.DesignActions;
+import galaxy.plus.widgets.design.DesignColumnWidget;
+import galaxy.plus.widgets.design.DesignListWidget;
 import galaxy.ship.TechLevels;
 
 import java.util.List;

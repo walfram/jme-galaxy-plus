@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.map;
 
 /**
  * What a player can ask for in the menu over the map.

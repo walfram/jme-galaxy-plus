@@ -7,11 +7,11 @@ import com.simsilica.lemur.event.DefaultMouseListener;
 /**
  * Does something when the mouse comes over a widget, and when it leaves it again.
  */
-final class HoverListener extends DefaultMouseListener {
+public final class HoverListener extends DefaultMouseListener {
 	private final Runnable onEnter;
 	private final Runnable onLeave;
 
-	HoverListener(Runnable onEnter, Runnable onLeave) {
+	public HoverListener(Runnable onEnter, Runnable onLeave) {
 		this.onEnter = onEnter;
 		this.onLeave = onLeave;
 	}

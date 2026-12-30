@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.map;
 
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Checkbox;
@@ -7,6 +7,9 @@ import com.simsilica.lemur.HAlignment;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import galaxy.planet.PlanetId;
 import galaxy.plus.snapshot.PlanetRow;
+import galaxy.plus.widgets.TableColumn;
+import galaxy.plus.widgets.TableList;
+import galaxy.plus.widgets.Window;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,9 +1,11 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.map;
 
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import galaxy.plus.snapshot.PlanetFacts;
+import galaxy.plus.widgets.FactsWidget;
+import galaxy.plus.widgets.Window;
 
 /**
  * What is known about a planet on the map. Only one that the player can see can be viewed from close up.

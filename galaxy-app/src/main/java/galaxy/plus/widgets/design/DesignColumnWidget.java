@@ -1,9 +1,12 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.design;
 
 import com.simsilica.lemur.Container;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import galaxy.plus.snapshot.ShipDesign;
 import galaxy.plus.snapshot.ShipFigures;
+import galaxy.plus.widgets.FactsWidget;
+import galaxy.plus.widgets.RenameWidget;
+import galaxy.plus.widgets.Window;
 
 import java.util.function.Consumer;
 

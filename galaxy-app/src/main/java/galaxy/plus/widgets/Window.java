@@ -20,7 +20,7 @@ public class Window extends Container {
 		this.title = addChild(new Label(title, new ElementId("title.label")));
 	}
 
-	protected final void rename(String newTitle) {
+	public final void rename(String newTitle) {
 		title.setText(newTitle);
 	}
 }

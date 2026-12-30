@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.map;
 
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
@@ -12,6 +12,10 @@ import galaxy.Tech;
 import galaxy.plus.snapshot.ScienceDraft;
 import galaxy.plus.snapshot.ScienceRow;
 import galaxy.plus.snapshot.TechName;
+import galaxy.plus.widgets.NumberField;
+import galaxy.plus.widgets.TableColumn;
+import galaxy.plus.widgets.TableList;
+import galaxy.plus.widgets.Window;
 
 import java.util.ArrayList;
 import java.util.EnumMap;

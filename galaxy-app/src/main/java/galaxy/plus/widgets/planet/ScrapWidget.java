@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.planet;
 
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;

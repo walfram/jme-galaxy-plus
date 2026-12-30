@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.design;
 
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Container;
@@ -6,6 +6,8 @@ import com.simsilica.lemur.Label;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import com.simsilica.lemur.style.ElementId;
 import galaxy.plus.snapshot.ShipDesign;
+import galaxy.plus.widgets.ChoiceList;
+import galaxy.plus.widgets.Window;
 
 import java.util.List;
 import java.util.Optional;

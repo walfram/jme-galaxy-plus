@@ -1,9 +1,10 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.map;
 
 import com.jme3.math.Vector3f;
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Label;
 import com.simsilica.lemur.event.ConsumingMouseListener;
+import galaxy.plus.widgets.Window;
 
 /**
  * Asks where ships are to go, while the player looks for a planet on the map.

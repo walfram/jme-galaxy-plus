@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.design;
 
 import galaxy.plus.snapshot.ShipDesign;
 

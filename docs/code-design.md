@@ -46,7 +46,8 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 | `game` | The game being played: its options, session, views, cameras, input and turns |
 | `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit`. Also the grid and arrows of `DebugShapesState` |
 | `settings` | What the player has chosen about the program: `PlayerSettings`, the file that keeps them, and `SettingsState`, which puts them into effect |
-| `widgets` | Lemur panels, and the controls that place them |
+| `widgets` | Lemur panels that any view can use, such as `Window` and `ChoiceList`, and the controls that place them |
+| `widgets.map`, `widgets.planet`, `widgets.design` | The panels of one view: the map, a planet, or the ship designs. They don't use each other |
 | `saving` | The game in a file: `PlayedGame`, `SaveFile`, `Autosave`. It only uses `snapshot` |
 | `snapshot` | What the player sees, as plain data without jMonkeyEngine or Lemur |
 

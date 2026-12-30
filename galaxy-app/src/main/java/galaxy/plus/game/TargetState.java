@@ -7,8 +7,8 @@ import com.jme3.scene.Node;
 import galaxy.planet.PlanetId;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.PlanetSnapshot;
-import galaxy.plus.widgets.TargetWidget;
 import galaxy.plus.widgets.TopLeftControl;
+import galaxy.plus.widgets.map.TargetWidget;
 
 import java.util.Optional;
 import java.util.function.Function;

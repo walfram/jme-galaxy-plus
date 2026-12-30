@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.map;
 
 import com.simsilica.lemur.Axis;
 import com.simsilica.lemur.Button;
@@ -13,6 +13,9 @@ import galaxy.plus.snapshot.Amount;
 import galaxy.plus.snapshot.DiplomacyFacts;
 import galaxy.plus.snapshot.Policy;
 import galaxy.plus.snapshot.RaceSnapshot;
+import galaxy.plus.widgets.TableColumn;
+import galaxy.plus.widgets.TableList;
+import galaxy.plus.widgets.Window;
 import galaxy.race.RaceId;
 
 import java.util.EnumMap;

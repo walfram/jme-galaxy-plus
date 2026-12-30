@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.design;
 
 import com.jme3.math.Vector3f;
 import com.simsilica.lemur.Button;
@@ -9,6 +9,8 @@ import com.simsilica.lemur.TextField;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import galaxy.plus.snapshot.DesignDraft;
 import galaxy.plus.snapshot.ShipPart;
+import galaxy.plus.widgets.NumberField;
+import galaxy.plus.widgets.Window;
 
 import java.util.EnumMap;
 import java.util.Map;

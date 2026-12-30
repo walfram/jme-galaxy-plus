@@ -11,10 +11,10 @@ import galaxy.plus.scene.RaceColours;
 import galaxy.plus.snapshot.DesignDraft;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.ShipFigures;
-import galaxy.plus.widgets.ShipDesignWidget;
-import galaxy.plus.widgets.ShipFiguresWidget;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
+import galaxy.plus.widgets.design.ShipDesignWidget;
+import galaxy.plus.widgets.design.ShipFiguresWidget;
 import galaxy.ship.ShipType;
 import galaxy.ship.TechLevels;
 

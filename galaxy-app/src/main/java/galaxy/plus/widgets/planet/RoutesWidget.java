@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.planet;
 
 import com.jme3.math.Vector3f;
 import com.simsilica.lemur.Button;
@@ -8,6 +8,7 @@ import com.simsilica.lemur.Panel;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import com.simsilica.lemur.style.ElementId;
 import galaxy.plus.snapshot.PlanetRoutes;
+import galaxy.plus.widgets.Window;
 
 /**
  * The cargo routes of a planet, with buttons to set and to end each of them.

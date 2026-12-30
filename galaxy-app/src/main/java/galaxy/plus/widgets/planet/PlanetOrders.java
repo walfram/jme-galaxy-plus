@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.planet;
 
 import galaxy.Product;
 import galaxy.plus.snapshot.Freight;

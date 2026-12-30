@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.planet;
 
 import com.simsilica.lemur.Button;
 import com.simsilica.lemur.Checkbox;
@@ -16,6 +16,9 @@ import galaxy.plus.snapshot.ShipGroupFacts;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.snapshot.ShipSelection;
 import galaxy.plus.snapshot.Upgrades;
+import galaxy.plus.widgets.ChoiceList;
+import galaxy.plus.widgets.NumberField;
+import galaxy.plus.widgets.Window;
 import galaxy.ship.ShipGroupId;
 
 import java.util.EnumMap;

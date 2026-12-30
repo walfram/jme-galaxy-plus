@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.planet;
 
 import galaxy.plus.snapshot.Goods;
 import galaxy.race.RaceId;

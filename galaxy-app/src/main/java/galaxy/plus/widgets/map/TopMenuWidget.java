@@ -1,4 +1,4 @@
-package galaxy.plus.widgets;
+package galaxy.plus.widgets.map;
 
 import com.jme3.asset.AssetManager;
 import com.simsilica.lemur.Axis;
@@ -10,6 +10,9 @@ import com.simsilica.lemur.component.SpringGridLayout;
 import com.simsilica.lemur.event.ConsumingMouseListener;
 import com.simsilica.lemur.style.ElementId;
 import galaxy.plus.snapshot.GalaxySnapshot;
+import galaxy.plus.widgets.HoverListener;
+import galaxy.plus.widgets.IconButton;
+import galaxy.plus.widgets.IconImage;
 
 import java.util.Optional;
 

@@ -33,7 +33,7 @@ public final class RenameWidget extends Container {
 	/**
 	 * @param action what the button says
 	 */
-	RenameWidget(String action, Consumer<String> onRename) {
+	public RenameWidget(String action, Consumer<String> onRename) {
 		this.rename = new Button(action);
 		this.onRename = onRename;
 		field.setSingleLine(true);
@@ -57,7 +57,7 @@ public final class RenameWidget extends Container {
 	/**
 	 * Proposes a name for something new, which the player can take as it is.
 	 */
-	void offer(String name) {
+	public void offer(String name) {
 		show(Optional.empty(), name, true);
 	}
 
