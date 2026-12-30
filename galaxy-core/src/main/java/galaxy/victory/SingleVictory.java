@@ -5,6 +5,7 @@ import galaxy.Race;
 import galaxy.context.Races;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One race wins if it has enough votes of its own. It must vote for itself. Port of OpenGS's
@@ -27,6 +28,11 @@ public final class SingleVictory implements VictoryCondition {
 				.filter(race -> share.isExceededBy(votes.of(race), total))
 				.limit(1)
 				.toList();
+	}
+
+	@Override
+	public Optional<RequiredShare> shareNeeded() {
+		return Optional.of(share);
 	}
 
 	@Override

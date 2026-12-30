@@ -6,6 +6,7 @@ import galaxy.Race;
 import galaxy.context.Races;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One race wins if it has enough votes together with those given to it. It must vote for itself, and only
@@ -38,6 +39,11 @@ public final class ElectedVictory implements VictoryCondition {
 				.filter(race -> race.votesFor().equals(candidate.raceId()))
 				.filter(race -> candidate.statusWith(race) == Diplomacy.PEACE)
 				.toList();
+	}
+
+	@Override
+	public Optional<RequiredShare> shareNeeded() {
+		return Optional.of(share);
 	}
 
 	@Override

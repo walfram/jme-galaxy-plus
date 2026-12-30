@@ -5,6 +5,7 @@ import galaxy.Race;
 import galaxy.context.Races;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Nobody wins, however strong. For trying things out, or playing alone.
@@ -15,6 +16,11 @@ public final class NoVictory implements VictoryCondition {
 	@Override
 	public List<Race> winners(Races races, Votes votes) {
 		return List.of();
+	}
+
+	@Override
+	public Optional<RequiredShare> shareNeeded() {
+		return Optional.empty();
 	}
 
 	@Override

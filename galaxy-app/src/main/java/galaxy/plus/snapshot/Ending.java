@@ -2,7 +2,6 @@ package galaxy.plus.snapshot;
 
 import galaxy.race.RaceId;
 
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
@@ -20,8 +19,8 @@ public record Ending(String title, String text, String stay) {
 				galaxy.winners().contains(galaxy.player()) ? "You have won" : "You have lost",
 				galaxy.winners().isEmpty()
 						? "No race is left in turn %d, so nobody has won.".formatted(galaxy.turn())
-						: String.format(Locale.ROOT, "%s won in turn %d, with %.1f%% of all votes. A race has one vote for every 1000 people on its planets.",
-						galaxy.winners().stream().map(RaceId::value).collect(Collectors.joining(" and ")), galaxy.turn(), 100.0 * galaxy.shareOfWinners()),
+						: "%s won in turn %d, with %s of all votes. A race has one vote for every 1000 people on its planets.".formatted(
+						galaxy.winners().stream().map(RaceId::value).collect(Collectors.joining(" and ")), galaxy.turn(), new Percent(galaxy.shareOfWinners()).text()),
 				"Look at the map"
 		);
 	}

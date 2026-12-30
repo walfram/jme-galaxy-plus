@@ -9,6 +9,7 @@ import galaxy.planet.PlanetId;
 import galaxy.race.RaceId;
 import galaxy.ship.ShipGroupId;
 import galaxy.ship.TechLevels;
+import galaxy.victory.RequiredShare;
 
 import java.util.Comparator;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Optional;
  * @param turn    0 before the first turn has been played
  * @param isOver  whether the game has ended, so that no more turns can be played
  * @param winners empty as long as the game goes on, or if nobody has won it
+ * @param shareNeeded the share of all votes needed to win, or empty if nobody can win
  * @param player  the race the player controls
  * @param techLevels of the player, or empty if their race has left the game
  * @param races   all races that started the game, also those that have left it, so that each keeps its colour
@@ -33,7 +35,7 @@ import java.util.Optional;
  * @param routes  the cargo routes of the player; those of others are not known
  * @param standings the races that are still in the game
  */
-public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
+public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Optional<RequiredShare> shareNeeded, RaceId player, Optional<TechLevels> techLevels, List<RaceId> races, double mapSize, List<PlanetSnapshot> planets,
 							 List<ShipGroupSnapshot> ships, List<ApproachRow> approaches, List<Coordinates> unidentified, boolean hasEqualShips, List<ScienceRow> sciences, List<RouteSnapshot> routes, List<RaceSnapshot> standings) {
 
 	public GalaxySnapshot {
@@ -60,6 +62,7 @@ public record GalaxySnapshot(int turn, boolean isOver, List<RaceId> winners, Rac
 				game.turn().number(),
 				game.victory().isOver(),
 				game.victory().winners(),
+				game.victory().shareNeeded(),
 				player,
 				own.map(Race::techLevels),
 				races,

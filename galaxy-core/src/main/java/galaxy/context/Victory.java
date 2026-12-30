@@ -7,11 +7,13 @@ import common.JsonChildren;
 import galaxy.Race;
 import galaxy.race.RaceId;
 import galaxy.victory.NoVictory;
+import galaxy.victory.RequiredShare;
 import galaxy.victory.VictoryCondition;
 import galaxy.victory.VictoryConditions;
 import galaxy.victory.Votes;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * How the game can be won, whether it is over, and who has won it.
@@ -66,6 +68,13 @@ public final class Victory {
 	 */
 	public List<RaceId> winners() {
 		return winners;
+	}
+
+	/**
+	 * The share of all votes needed to win. Empty if nobody can win.
+	 */
+	public Optional<RequiredShare> shareNeeded() {
+		return condition.shareNeeded();
 	}
 
 	public void serializeTo(ObjectNode target) {

@@ -3,10 +3,15 @@ package galaxy.plus.snapshot;
 import galaxy.Diplomacy;
 import galaxy.Race;
 import galaxy.context.GameContext;
+import galaxy.context.Victory;
 import galaxy.order.DiplomacyChange;
 import galaxy.order.VoteFor;
 import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GeneratedGame;
+import galaxy.victory.AllianceVictory;
+import galaxy.victory.NoVictory;
+import galaxy.victory.RequiredShare;
+import galaxy.victory.VictoryCondition;
 import galaxy.victory.Votes;
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +53,17 @@ class DiplomacyFactsTest {
 	}
 
 	@Test
+	void should_tell_the_share_of_votes_needed_in_this_game() {
+		assertEquals("Your votes are your own. You win with more than 66.7% of all votes.", facts().vote());
+		assertEquals("Your votes are your own. You win with more than 50.0% of all votes.", vote(new AllianceVictory(new RequiredShare(0.5))));
+		assertEquals("Your votes are your own.", vote(new NoVictory()));
+
+		game.give(new VoteFor(red, green));
+		assertEquals("Your votes go to Green. You can only win if its votes come back to you, from Green itself or through others. "
+				+ "Together you then need more than 50.0% of all votes.", vote(new AllianceVictory(new RequiredShare(0.5))));
+	}
+
+	@Test
 	void should_offer_what_would_change_something() {
 		game.give(new DiplomacyChange(red, green, Diplomacy.GUARD));
 
@@ -74,6 +90,11 @@ class DiplomacyFactsTest {
 		assertEquals(List.of(), offered(Optional.of(race(green))));
 		assertFalse(facts().canVoteFor(Optional.of(race(green))));
 		assertEquals("", facts().vote());
+	}
+
+	private String vote(VictoryCondition condition) {
+		GameContext other = new GameContext(game.map(), game.races(), game.planets(), game.shipGroups(), game.productions(), game.turn(), new Victory(condition));
+		return new DiplomacyFacts(new GalaxySnapshot(other, generated.player())).vote();
 	}
 
 	private List<Policy> offered(Optional<RaceSnapshot> chosen) {

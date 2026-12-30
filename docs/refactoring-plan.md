@@ -109,7 +109,7 @@ Independent of each other, and possible at any time.
 - [x] **Scrapping and upgrades:** core works out the result (`Salvage`, `JointUpgrade`), and both the order and the preview use it.
 - [x] **A save from a newer version** gets its own message instead of "can't be read". It is still put aside, as `game-newer.json`.
 - [x] **Number of races:** the most is given once, by the race names in `GeneratedGame`, and not again in `NewGameWidget`. `scene` can't use `game`, so a test checks that `RaceColours` has a colour for each of them.
-- [ ] **Share of votes needed to win:** the text in `DiplomacyFacts` gets it from the game, not as fixed words.
+- [x] **Share of votes needed to win:** the text in `DiplomacyFacts` gets it from the game, not as fixed words.
 - [ ] **One state for messages over the map** in place of `EndingState` and `SaveWarningState`, which are nearly the same.
 - [ ] **Rename `scene.Route`** to `MapPath`, because core has a `Route` for cargo.
 - [ ] **Split `GalaxyPlusAppTest`** (1,958 lines, 57 tests) by view, with the clicking and waiting in a shared class.

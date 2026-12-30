@@ -9,6 +9,7 @@ import galaxy.planet.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -129,6 +130,17 @@ class VictoryConditionsTest {
 		assertInstanceOf(ElectedVictory.class, conditions.named("elected", share));
 		assertInstanceOf(NoVictory.class, conditions.named("none", share));
 		assertThrows(IllegalArgumentException.class, () -> conditions.named("strongest", share));
+	}
+
+	@Test
+	void should_tell_the_share_needed() {
+		VictoryConditions conditions = new VictoryConditions();
+		RequiredShare share = new RequiredShare(0.6);
+
+		for (String name : List.of("alliance", "single", "elected")) {
+			assertEquals(Optional.of(share), conditions.named(name, share).shareNeeded());
+		}
+		assertEquals(Optional.empty(), conditions.named("none", share).shareNeeded());
 	}
 
 	@Test

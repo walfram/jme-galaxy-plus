@@ -6,6 +6,7 @@ import galaxy.context.Races;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * An alliance wins together if it has enough votes. It is a ring of races that vote for each other, such as
@@ -42,6 +43,11 @@ public final class AllianceVictory implements VictoryCondition {
 			next = races.raceById(next.votesFor());
 		}
 		return next.equals(race) ? members : List.of();
+	}
+
+	@Override
+	public Optional<RequiredShare> shareNeeded() {
+		return Optional.of(share);
 	}
 
 	@Override
