@@ -159,22 +159,31 @@ public final class GameSessionState extends BaseAppState {
 	}
 
 	private void refreshMap() {
-		GalaxySnapshot galaxy = galaxy();
+		refreshMap(galaxy());
+	}
+
+	private void refreshMap(GalaxySnapshot galaxy) {
 		mapView.show(galaxy);
 		mapUi.show(galaxy);
 		mapUi.offerUndo(history.last());
 		ending.show(galaxy);
 	}
 
+	private void refreshPlanet(PlanetId id) {
+		refreshPlanet(galaxy(), id);
+	}
+
 	/**
 	 * Goes back to the map if the player can no longer see the planet, because their last ships there are gone.
+	 *
+	 * @param galaxy as it is now; it takes a while to make on a large map, so an action makes only one
 	 */
-	private void refreshPlanet(PlanetId id) {
-		if (!galaxy().planet(id).isIdentified()) {
-			showMap();
+	private void refreshPlanet(GalaxySnapshot galaxy, PlanetId id) {
+		if (!galaxy.planet(id).isIdentified()) {
+			showMap(galaxy);
 			return;
 		}
-		planetView.show(galaxy(), id, choices(id));
+		planetView.show(galaxy, id, choices(galaxy, id));
 		planetView.offerUndo(history.last());
 	}
 
@@ -199,8 +208,12 @@ public final class GameSessionState extends BaseAppState {
 	 * Goes from the map to a planet, as it is now. Does nothing if the player can't see it.
 	 */
 	public void showPlanet(PlanetId id) {
-		if (galaxy().planet(id).isIdentified()) {
-			refreshPlanet(id);
+		showPlanet(galaxy(), id);
+	}
+
+	private void showPlanet(GalaxySnapshot galaxy, PlanetId id) {
+		if (galaxy.planet(id).isIdentified()) {
+			refreshPlanet(galaxy, id);
 			enable(planetStates);
 		}
 	}
@@ -209,8 +222,9 @@ public final class GameSessionState extends BaseAppState {
 	 * Goes from the map to a planet, where the given ships are chosen if they are there.
 	 */
 	public void showPlanet(PlanetId id, ShipGroupId ships) {
-		showPlanet(id);
-		planetView.mark(galaxy(), ships);
+		GalaxySnapshot galaxy = galaxy();
+		showPlanet(galaxy, id);
+		planetView.mark(galaxy, ships);
 	}
 
 	/**
@@ -245,8 +259,7 @@ public final class GameSessionState extends BaseAppState {
 	/**
 	 * Empty if the player can't give orders to this planet.
 	 */
-	private Optional<ProductionChoices> choices(PlanetId id) {
-		GalaxySnapshot galaxy = galaxy();
+	private Optional<ProductionChoices> choices(GalaxySnapshot galaxy, PlanetId id) {
 		return galaxy.takesOrders() && galaxy.planet(id).belongsTo(player)
 				? Optional.of(new ProductionChoices(game(), game().planets().findById(id)))
 				: Optional.empty();
@@ -275,14 +288,14 @@ public final class GameSessionState extends BaseAppState {
 	 * Goes from the map to the list of ship designs, if the player's race is still in the game.
 	 */
 	public void showDesignList() {
-		refreshDesignList();
-		if (galaxy().techLevels().isPresent()) {
+		GalaxySnapshot galaxy = galaxy();
+		refreshDesignList(galaxy);
+		if (galaxy.techLevels().isPresent()) {
 			enable(designListStates);
 		}
 	}
 
-	private void refreshDesignList() {
-		GalaxySnapshot galaxy = galaxy();
+	private void refreshDesignList(GalaxySnapshot galaxy) {
 		galaxy.techLevels().ifPresent(levels -> designList.show(galaxy, levels, race().shipTypes().all().stream()
 				.map(type -> new ShipDesign(type, race(), game()))
 				.toList()));
@@ -296,7 +309,7 @@ public final class GameSessionState extends BaseAppState {
 	public Optional<String> remove(ShipType design) {
 		Optional<String> refusal = give("removing " + design.name(), () -> new RemoveShipType(race(), design));
 		if (refusal.isEmpty()) {
-			refreshDesignList();
+			refreshDesignList(galaxy());
 		}
 		return refusal;
 	}
@@ -311,7 +324,7 @@ public final class GameSessionState extends BaseAppState {
 		TypedName typed = new TypedName(name);
 		Optional<String> refusal = typed.problem().or(() -> give("renaming " + design.name(), () -> new NameShipType(race(), design, typed.value())));
 		if (refusal.isEmpty()) {
-			refreshDesignList();
+			refreshDesignList(galaxy());
 			designList.mark(typed.value());
 		}
 		return refusal;
@@ -657,8 +670,9 @@ public final class GameSessionState extends BaseAppState {
 			// they are probably the ones to do something else with next
 			ShipGroup handled = game().shipGroups().findById(part).orElseGet(() -> group(id));
 			PlanetId planet = game().shipGroups().planetInReach(handled).orElseThrow().planetId();
-			refreshPlanet(planet);
-			planetView.mark(galaxy(), handled.shipGroupId());
+			GalaxySnapshot galaxy = galaxy();
+			refreshPlanet(galaxy, planet);
+			planetView.mark(galaxy, handled.shipGroupId());
 		}
 		return refusal;
 	}
@@ -738,7 +752,11 @@ public final class GameSessionState extends BaseAppState {
 	 * Goes back to the map, which looks as the player left it, apart from the orders given meanwhile.
 	 */
 	public void showMap() {
-		refreshMap();
+		showMap(galaxy());
+	}
+
+	private void showMap(GalaxySnapshot galaxy) {
+		refreshMap(galaxy);
 		enable(mapStates);
 	}
 

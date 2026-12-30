@@ -456,6 +456,7 @@ class GalaxyPlusAppTest {
 	@Test
 	void should_go_to_a_planet_with_a_double_click_and_step_back_with_escape() throws Exception {
 		startGame();
+		stopClock();
 		click(640, 400);
 		click(640, 400);
 		waitUntil(() -> menuTexts().contains("Back to map"));
@@ -475,6 +476,7 @@ class GalaxyPlusAppTest {
 	@Test
 	void should_turn_and_zoom_the_planet() throws Exception {
 		startGame();
+		stopClock();
 		click(640, 400);
 		click(640, 400);
 		waitUntil(() -> menuTexts().contains("Back to map"));
@@ -513,7 +515,7 @@ class GalaxyPlusAppTest {
 			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
 			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
 		});
-		waitUntil(() -> !planets().isEmpty());
+		waitForMap();
 		onRenderThread(() -> {
 			app.getStateManager().getState(GameSessionState.class).showPlanet(home.planetId());
 			return true;
@@ -530,13 +532,21 @@ class GalaxyPlusAppTest {
 	 */
 	@Test
 	void should_notice_a_double_click_where_the_panel_opens() throws Exception {
-		startGame();
+		waitForMenu();
+		// always the same map, because near the edge of a map the camera would stop before the planet is in the corner
+		GeneratedGame generated = new GeneratedGame(new GameOptions(5, 10), 1);
+		onRenderThread(() -> {
+			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
+			return app.getStateManager().attach(new GameSessionState(new PlayedGame(generated.start(), generated.player()), new Autosave(slot)));
+		});
+		waitForMap();
 		// brings the home planet from the middle to the upper right corner
 		move(640, 400, 0);
 		button(MouseInput.BUTTON_LEFT, true, 640, 400);
 		move(1150, 700, 0);
 		button(MouseInput.BUTTON_LEFT, false, 1150, 700);
 
+		stopClock();
 		click(1150, 700);
 		assertTrue(menuTexts().contains("View planet"));
 		click(1150, 700);
@@ -1754,7 +1764,7 @@ class GalaxyPlusAppTest {
 			app.getStateManager().getState(MainMenuViewState.class).setEnabled(false);
 			return app.getStateManager().attach(new GameSessionState(new PlayedGame(game, generated.player()), new Autosave(slot)));
 		});
-		waitUntil(() -> !planets().isEmpty());
+		waitForMap();
 	}
 
 	private void showPlanet(Planet planet) throws Exception {
@@ -1828,7 +1838,14 @@ class GalaxyPlusAppTest {
 		clickOn("New game");
 		waitUntil(() -> menuTexts().contains("Start"));
 		clickOn("Start");
-		waitUntil(() -> !planets().isEmpty());
+		waitForMap();
+	}
+
+	/**
+	 * The menu bar gets its full width one frame after it appears. A click on "End turn" before that would miss.
+	 */
+	private void waitForMap() throws Exception {
+		waitUntil(() -> !planets().isEmpty() && middleOf("End turn").x > 1100f);
 	}
 
 	private List<Spatial> planets() throws Exception {
@@ -1889,6 +1906,16 @@ class GalaxyPlusAppTest {
 	private void clickOn(String text) throws Exception {
 		Vector3f middle = middleOf(text);
 		click((int) middle.x, (int) middle.y);
+	}
+
+	/**
+	 * For double-clicks, which would be too slow on a busy computer.
+	 */
+	private void stopClock() throws Exception {
+		onRenderThread(() -> {
+			app.setTimer(new StandingClock());
+			return true;
+		});
 	}
 
 	private void click(int x, int y) throws Exception {
