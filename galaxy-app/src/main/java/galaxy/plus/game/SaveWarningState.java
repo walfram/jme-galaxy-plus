@@ -21,13 +21,16 @@ public final class SaveWarningState extends BaseAppState implements MapClicks {
 
 	private final Node widgets = new Node("save-warning-widgets");
 	private final MapClicks map;
+	private final Runnable onLeave;
 	private Optional<MessageWidget> widget = Optional.empty();
 
 	/**
-	 * @param map gets the clicks and keys that aren't for the message
+	 * @param map     gets the clicks and keys that aren't for the message
+	 * @param onLeave goes back to the main menu without saving
 	 */
-	public SaveWarningState(MapClicks map) {
+	public SaveWarningState(MapClicks map, Runnable onLeave) {
 		this.map = map;
+		this.onLeave = onLeave;
 		widgets.setLocalTranslation(0f, 0f, FRONT);
 	}
 
@@ -61,7 +64,7 @@ public final class SaveWarningState extends BaseAppState implements MapClicks {
 
 	@Override
 	protected void initialize(Application app) {
-		MessageWidget panel = new MessageWidget("Leave anyway", this::close, () -> getState(GameSessionState.class).leaveUnsaved());
+		MessageWidget panel = new MessageWidget("Leave anyway", this::close, onLeave);
 		panel.addControl(new CentredControl(app.getCamera()));
 		widget = Optional.of(panel);
 	}

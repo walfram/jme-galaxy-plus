@@ -44,7 +44,7 @@ The code in `galaxy.plus` is the model for new UI code. Look at a similar class 
 | `galaxy.plus` | The app, and `GalaxyPlusInitState`, which prepares what every view needs |
 | `menu` | The main menu, where the player starts a game or changes the settings |
 | `game` | The game being played: its options, session, views, cameras, input and turns |
-| `game.command` | What the player can do in their turn, without jMonkeyEngine: `PlayerTurn` holds the game and takes orders back, and the commands, such as `FleetCommands`, turn what the player wants into orders. They don't refresh any view |
+| `game.command` | What the player can do in their turn, without jMonkeyEngine: `PlayerTurn` holds the game and takes orders back, and the commands, such as `FleetCommands`, turn what the player wants into orders. They don't refresh any view. `Views` is how a view asks for another one |
 | `scene` | What is drawn in 3D, and the geometry behind it: `PlanetGeometry`, `ShipHull`, `CameraOrbit`. Also the grid and arrows of `DebugShapesState` |
 | `settings` | What the player has chosen about the program: `PlayerSettings`, the file that keeps them, and `SettingsState`, which puts them into effect |
 | `widgets` | Lemur panels that any view can use, such as `Window` and `ChoiceList`, and the controls that place them |
@@ -63,7 +63,8 @@ No two packages use each other. `scene` and `widgets` don't use `game` or `menu`
 - **One state, one job.** The map is made of `StrategicViewState` (what is drawn), `StrategicCameraState`, `StrategicUiState` (widgets) and `InputManagementState` (mouse and keys). A new view is split the same way where it needs these parts.
 - **Build once, then attach and detach.** Nodes are fields. `initialize` fills them, `onEnable` attaches the root node, `onDisable` detaches it and `cleanup` empties it. A view that is hidden keeps everything as the player left it.
 - **`show(...)` changes the content.** `PlanetViewState.show(galaxy, planetId)` keeps its nodes and widgets, and only replaces the planet and ships in them. `StrategicViewState.show(galaxy)` does the same after a turn.
-- **`GameSessionState` switches between views.** It holds the states of each view as a list, and enables one list at a time. Views ask it to switch and don't enable each other.
+- **`GameSessionState` switches between views.** It holds the states of each view as a list, and enables one list at a time. Views ask it to switch through the interface `Views`, and don't enable each other. They never look up `GameSessionState` itself.
+- **After an order, a view asks for itself again,** such as `views.showPlanet(id)`. A view that is already open keeps its camera and panels, and only gets new content.
 - **States that belong together are attached in `stateAttached`** and detached in `stateDetached`. Attached in `initialize`, they would start a frame later.
 - **`onDisable` doesn't call other states.** When the program closes, they may already be gone.
 - **Widgets that need the engine** are created in `initialize` and kept in an `Optional` field until then, never in a `null` one.
@@ -83,7 +84,7 @@ No two packages use each other. `scene` and `widgets` don't use `game` or `menu`
 
 ### Data and calculations
 
-- **The UI reads snapshots, not the live game.** `GalaxySnapshot` and `PlanetSnapshot` are immutable records. Only `GameSessionState` holds the `GameContext`. Everything else keeps IDs, such as `PlanetId`.
+- **The UI reads snapshots, not the live game.** `GalaxySnapshot` and `PlanetSnapshot` are immutable records. Only `PlayerTurn` holds the `GameContext`, and the commands use it to give orders. Everything else keeps IDs, such as `PlanetId`.
 - **Calculations are small records or classes of their own,** without app states: `CameraOrbit` returns a new orbit from `moved`, `turned` and `zoomed`, and `ClickOrDrag` and `DoubleClick` decide what a mouse movement means. They have unit tests.
 - **Random numbers** for the UI come from `jme3utilities.math.noise.Generator`.
 

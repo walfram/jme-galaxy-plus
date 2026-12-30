@@ -6,6 +6,8 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.math.ColorRGBA;
 import com.jme3.renderer.Camera;
 import com.jme3.scene.Node;
+import galaxy.plus.game.command.DesignCommands;
+import galaxy.plus.game.command.Views;
 import galaxy.plus.scene.DisplayedShip;
 import galaxy.plus.scene.RaceColours;
 import galaxy.plus.snapshot.GalaxySnapshot;
@@ -28,12 +30,20 @@ public final class ShipDesignState extends BaseAppState {
 	private final Node shipNode = new Node("ship-design");
 	private final Node widgets = new Node("ship-design-widgets");
 
+	private final DesignCommands designs;
+	private final Views views;
+
 	private Optional<DisplayedShip> ship = Optional.empty();
 	private Optional<ShipDesignWidget> designWidget = Optional.empty();
 	private Optional<ShipFiguresWidget> figuresWidget = Optional.empty();
 	private Optional<DesignDraft> shown = Optional.empty();
 	private TechLevels levels = new TechLevels();
 	private ColorRGBA colour = ColorRGBA.White;
+
+	public ShipDesignState(DesignCommands designs, Views views) {
+		this.designs = designs;
+		this.views = views;
+	}
 
 	/**
 	 * Call it before enabling this state.
@@ -70,7 +80,7 @@ public final class ShipDesignState extends BaseAppState {
 	private void save() {
 		designWidget.ifPresent(widget -> {
 			ShipType design = widget.draft().design();
-			String answer = getState(GameSessionState.class).define(design).orElse("%s is saved".formatted(design.name()));
+			String answer = designs.define(design).orElse("%s is saved".formatted(design.name()));
 			widget.tell(answer, true);
 		});
 	}
@@ -82,7 +92,7 @@ public final class ShipDesignState extends BaseAppState {
 		ship = Optional.of(displayed);
 
 		Camera camera = app.getCamera();
-		ShipDesignWidget design = new ShipDesignWidget(new DesignDraft(), this::save, () -> getState(GameSessionState.class).showMap());
+		ShipDesignWidget design = new ShipDesignWidget(new DesignDraft(), this::save, views::showMap);
 		design.addControl(new TopRightControl(camera));
 		ShipFiguresWidget figures = new ShipFiguresWidget();
 		figures.addControl(new TopLeftControl(camera));

@@ -6,11 +6,15 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.math.ColorRGBA;
 import com.jme3.renderer.Camera;
 import com.jme3.scene.Node;
+import galaxy.plus.game.command.DesignCommands;
+import galaxy.plus.game.command.Views;
 import galaxy.plus.scene.DisplayedShip;
 import galaxy.plus.scene.RaceColours;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.ShipDesign;
 import galaxy.plus.snapshot.ShipFigures;
+import galaxy.plus.snapshot.draft.DesignDraft;
+import galaxy.plus.snapshot.draft.TypedName;
 import galaxy.plus.widgets.TopLeftControl;
 import galaxy.plus.widgets.TopRightControl;
 import galaxy.plus.widgets.design.DesignActions;
@@ -18,7 +22,6 @@ import galaxy.plus.widgets.design.DesignColumnWidget;
 import galaxy.plus.widgets.design.DesignListWidget;
 import galaxy.ship.TechLevels;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -28,28 +31,36 @@ public final class DesignListState extends BaseAppState implements DesignActions
 	private final Node shipNode = new Node("design-list");
 	private final Node widgets = new Node("design-list-widgets");
 
+	private final DesignCommands designs;
+	private final Views views;
+
 	private Optional<DisplayedShip> ship = Optional.empty();
 	private Optional<DesignListWidget> listWidget = Optional.empty();
 	private Optional<DesignColumnWidget> designWidget = Optional.empty();
 	private TechLevels levels = new TechLevels();
 	private ColorRGBA colour = ColorRGBA.White;
 
+	public DesignListState(DesignCommands designs, Views views) {
+		this.designs = designs;
+		this.views = views;
+	}
+
 	/**
 	 * Call it before enabling this state, or while it is enabled when the designs have changed.
 	 *
 	 * @param techLevels the ships would be built with
 	 */
-	public void show(GalaxySnapshot galaxy, TechLevels techLevels, List<ShipDesign> designs) {
+	public void show(GalaxySnapshot galaxy, TechLevels techLevels) {
 		levels = techLevels;
 		colour = new RaceColours(galaxy.races()).of(Optional.of(galaxy.player()));
-		listWidget.ifPresent(widget -> widget.show(designs));
+		listWidget.ifPresent(widget -> widget.show(designs.all()));
 		showChosen();
 	}
 
 	/**
 	 * Chooses the design with this name.
 	 */
-	public void mark(String name) {
+	private void mark(String name) {
 		listWidget.ifPresent(widget -> widget.mark(Optional.of(name)));
 		showChosen();
 	}
@@ -74,19 +85,21 @@ public final class DesignListState extends BaseAppState implements DesignActions
 
 	@Override
 	public void copy(ShipDesign design) {
-		getState(GameSessionState.class).copyShipDesign(design.type());
+		views.showShipDesign(new DesignDraft(design.type()));
 	}
 
 	@Override
 	public void remove(ShipDesign design) {
-		getState(GameSessionState.class).remove(design.type())
-				.ifPresent(refusal -> listWidget.ifPresent(widget -> widget.tell(refusal)));
+		designs.remove(design.type())
+				.ifPresentOrElse(refusal -> listWidget.ifPresent(widget -> widget.tell(refusal)), views::showDesignList);
 	}
 
 	private void rename(String name) {
-		listWidget.flatMap(DesignListWidget::chosen)
-				.flatMap(design -> getState(GameSessionState.class).rename(design.type(), name))
-				.ifPresent(refusal -> designWidget.ifPresent(widget -> widget.tell(refusal)));
+		listWidget.flatMap(DesignListWidget::chosen).ifPresent(design -> designs.rename(design.type(), name)
+				.ifPresentOrElse(refusal -> designWidget.ifPresent(widget -> widget.tell(refusal)), () -> {
+					views.showDesignList();
+					mark(new TypedName(name).value());
+				}));
 	}
 
 	@Override
@@ -96,7 +109,7 @@ public final class DesignListState extends BaseAppState implements DesignActions
 		ship = Optional.of(displayed);
 
 		Camera camera = app.getCamera();
-		DesignListWidget list = new DesignListWidget(this, () -> getState(GameSessionState.class).showMap());
+		DesignListWidget list = new DesignListWidget(this, views::showMap);
 		list.addControl(new TopLeftControl(camera));
 		widgets.attachChild(list);
 		listWidget = Optional.of(list);

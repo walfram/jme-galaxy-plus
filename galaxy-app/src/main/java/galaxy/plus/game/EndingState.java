@@ -22,16 +22,19 @@ public final class EndingState extends BaseAppState implements MapClicks {
 
 	private final Node widgets = new Node("ending-widgets");
 	private final MapClicks map;
+	private final Runnable onLeave;
 	private GalaxySnapshot galaxy;
 	private Optional<MessageWidget> widget = Optional.empty();
 	private Optional<Ending> told = Optional.empty();
 
 	/**
-	 * @param map gets the clicks and keys that aren't for the message
+	 * @param map     gets the clicks and keys that aren't for the message
+	 * @param onLeave goes back to the main menu
 	 */
-	public EndingState(GalaxySnapshot galaxy, MapClicks map) {
+	public EndingState(GalaxySnapshot galaxy, MapClicks map, Runnable onLeave) {
 		this.galaxy = galaxy;
 		this.map = map;
+		this.onLeave = onLeave;
 		widgets.setLocalTranslation(0f, 0f, FRONT);
 	}
 
@@ -70,7 +73,7 @@ public final class EndingState extends BaseAppState implements MapClicks {
 
 	@Override
 	protected void initialize(Application app) {
-		MessageWidget panel = new MessageWidget("Main menu", this::close, () -> getState(GameSessionState.class).leave());
+		MessageWidget panel = new MessageWidget("Main menu", this::close, onLeave);
 		panel.addControl(new CentredControl(app.getCamera()));
 		widget = Optional.of(panel);
 		show(galaxy);

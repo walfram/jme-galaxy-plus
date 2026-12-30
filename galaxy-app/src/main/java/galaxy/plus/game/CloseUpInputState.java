@@ -12,6 +12,7 @@ import com.simsilica.lemur.input.FunctionId;
 import com.simsilica.lemur.input.InputMapper;
 import com.simsilica.lemur.input.InputState;
 import com.simsilica.lemur.input.StateFunctionListener;
+import galaxy.plus.game.command.Views;
 
 import java.util.Optional;
 
@@ -26,17 +27,22 @@ public final class CloseUpInputState extends BaseAppState {
 	private static final FunctionId FUNC_ZOOM = new FunctionId(GROUP_CLOSE_UP, "zoom");
 	private static final FunctionId FUNC_BACK = new FunctionId(GROUP_CLOSE_UP, "back");
 
+	private final Views views;
 	private final StateFunctionListener onRotate = (function, value, tpf) -> hold(value != InputState.Off);
 	private final AnalogFunctionListener onZoom = (function, value, tpf) -> zoom(value);
 	private final StateFunctionListener onBack = (function, value, tpf) -> {
 		if (value != InputState.Off) {
-			getState(GameSessionState.class).showMap();
+			back();
 		}
 	};
 
 	// out of the way as long as a button is down
 	private Optional<PanelsAside> panels = Optional.empty();
 	private Vector2f lastCursor = new Vector2f();
+
+	public CloseUpInputState(Views views) {
+		this.views = views;
+	}
 
 	@Override
 	protected void initialize(Application app) {
@@ -58,6 +64,10 @@ public final class CloseUpInputState extends BaseAppState {
 			getState(CloseUpCameraState.class).rotate(cursor.subtract(lastCursor));
 		}
 		lastCursor = cursor;
+	}
+
+	private void back() {
+		views.showMap();
 	}
 
 	private void zoom(double steps) {

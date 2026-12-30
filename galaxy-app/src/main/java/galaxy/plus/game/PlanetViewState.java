@@ -11,8 +11,11 @@ import com.jme3.scene.Node;
 import galaxy.Product;
 import galaxy.planet.PlanetId;
 import galaxy.plus.game.command.FleetCommands;
+import galaxy.plus.game.command.PlanetCommands;
+import galaxy.plus.game.command.PlayerTurn;
 import galaxy.plus.game.command.ShipCommands;
 import galaxy.plus.game.command.ShipOutcome;
+import galaxy.plus.game.command.Views;
 import galaxy.plus.scene.PlanetGlobe;
 import galaxy.plus.scene.RaceColours;
 import galaxy.plus.scene.ShipModel;
@@ -23,7 +26,6 @@ import galaxy.plus.snapshot.Goods;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetRoutes;
 import galaxy.plus.snapshot.PlanetSnapshot;
-import galaxy.plus.snapshot.ProductionChoices;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.snapshot.ships.ShipGroupFacts;
 import galaxy.plus.widgets.TopLeftControl;
@@ -57,24 +59,30 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 
 	private final Mesh sphere = new FlatShadedMesh(new Icosphere(REFINEMENT, 1f));
 
+	private final PlayerTurn turn;
+	private final PlanetCommands planetCommands;
 	private final ShipCommands shipCommands;
 	private final FleetCommands fleetCommands;
+	private final Views views;
 
 	private Optional<PlanetColumnWidget> planetWidget = Optional.empty();
 	private Optional<ShipGroupsWidget> shipsWidget = Optional.empty();
 	private Optional<PlanetId> shown = Optional.empty();
 
-	public PlanetViewState(ShipCommands shipCommands, FleetCommands fleetCommands) {
-		this.shipCommands = shipCommands;
-		this.fleetCommands = fleetCommands;
+	public PlanetViewState(PlayerTurn turn, Views views) {
+		this.turn = turn;
+		this.planetCommands = new PlanetCommands(turn);
+		this.shipCommands = new ShipCommands(turn);
+		this.fleetCommands = new FleetCommands(turn);
+		this.views = views;
 	}
 
 	/**
 	 * Call it before enabling this state, or while it is enabled to show something else.
 	 *
-	 * @param choices what the player can let the planet make, or empty if it doesn't take their orders
+	 * @param galaxy as it is now
 	 */
-	public void show(GalaxySnapshot galaxy, PlanetId id, Optional<ProductionChoices> choices) {
+	public void show(GalaxySnapshot galaxy, PlanetId id) {
 		shown = Optional.of(id);
 		PlanetSnapshot planet = galaxy.planet(id);
 		List<ShipGroupSnapshot> ships = galaxy.shipsAt(id);
@@ -94,15 +102,11 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 			shipsNode.attachChild(ship);
 		}
 
-		planetWidget.ifPresent(widget -> widget.show(new PlanetFacts(planet), choices, new PlanetRoutes(galaxy, id)));
+		planetWidget.ifPresent(widget -> {
+			widget.show(new PlanetFacts(planet), planetCommands.choices(galaxy, id), new PlanetRoutes(galaxy, id));
+			widget.offerUndo(turn.lastOrder());
+		});
 		shipsWidget.ifPresent(widget -> widget.show(new ShipGroupFacts(galaxy, id)));
-	}
-
-	/**
-	 * @param last what the last order of this turn did, or empty if there is none to take back
-	 */
-	public void offerUndo(Optional<String> last) {
-		planetWidget.ifPresent(widget -> widget.offerUndo(last));
 	}
 
 	@Override
@@ -119,7 +123,7 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 
 	@Override
 	public void send(ShipGroupId group, int ships) {
-		getState(GameSessionState.class).chooseTarget(group, ships);
+		views.chooseTarget(shipCommands.mission(group, ships), planet -> unlessRefused(shipCommands.send(group, ships, planet), views::showMap));
 	}
 
 	@Override
@@ -199,7 +203,7 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 
 	@Override
 	public void sendFleet(ShipGroupId member) {
-		getState(GameSessionState.class).chooseFleetTarget(member);
+		views.chooseTarget(fleetCommands.mission(member), planet -> unlessRefused(fleetCommands.send(member, planet), views::showMap));
 	}
 
 	@Override
@@ -213,39 +217,61 @@ public final class PlanetViewState extends BaseAppState implements ShipOrders, F
 	}
 
 	private void follow(ShipOutcome outcome) {
-		getState(GameSessionState.class).follow(outcome).ifPresent(text -> shipsWidget.ifPresent(widget -> widget.tell(text)));
+		switch (outcome) {
+			case ShipOutcome.Stayed(PlanetId planet, ShipGroupId ships) -> views.showPlanet(planet, ships);
+			case ShipOutcome.Gone(PlanetId planet) -> views.showPlanet(planet);
+			case ShipOutcome.Refused(String reason) -> shipsWidget.ifPresent(widget -> widget.tell(reason));
+		}
 	}
 
 	@Override
 	public void chooseRoute(Freight freight) {
-		shown.ifPresent(id -> getState(GameSessionState.class).chooseRoute(id, freight));
+		shown.ifPresent(id -> views.chooseTarget(planetCommands.route(id, freight),
+				destination -> unlessRefused(planetCommands.setRoute(id, freight, destination), () -> views.showPlanet(id))));
+	}
+
+	/**
+	 * Goes on after an order on the map. If it was refused, the player can choose another planet there.
+	 */
+	private Optional<String> unlessRefused(Optional<String> refusal, Runnable next) {
+		if (refusal.isEmpty()) {
+			next.run();
+		}
+		return refusal;
 	}
 
 	@Override
 	public void endRoute(Freight freight) {
-		shown.flatMap(id -> getState(GameSessionState.class).endRoute(id, freight))
-				.ifPresent(refusal -> planetWidget.ifPresent(widget -> widget.tell(refusal)));
+		shown.ifPresent(id -> planetCommands.endRoute(id, freight).ifPresentOrElse(this::tellAboutPlanet, () -> views.showPlanet(id)));
+	}
+
+	private void tellAboutPlanet(String refusal) {
+		planetWidget.ifPresent(widget -> widget.tell(refusal));
 	}
 
 	@Override
 	public void leave() {
-		getState(GameSessionState.class).showMap();
+		views.showMap();
 	}
 
 	@Override
 	public void rename(String name) {
-		shown.flatMap(id -> getState(GameSessionState.class).rename(id, name))
-				.ifPresent(refusal -> planetWidget.ifPresent(widget -> widget.tell(refusal)));
+		shown.ifPresent(id -> planetCommands.rename(id, name).ifPresentOrElse(this::tellAboutPlanet, () -> views.showPlanet(id)));
 	}
 
 	@Override
 	public void undo() {
-		shown.ifPresent(getState(GameSessionState.class)::undo);
+		turn.undo();
+		shown.ifPresent(views::showPlanet);
 	}
 
 	@Override
 	public void produce(Product product) {
-		shown.ifPresent(id -> getState(GameSessionState.class).produce(id, product));
+		shown.ifPresent(id -> {
+			if (planetCommands.produce(id, product)) {
+				views.showPlanet(id);
+			}
+		});
 	}
 
 	@Override

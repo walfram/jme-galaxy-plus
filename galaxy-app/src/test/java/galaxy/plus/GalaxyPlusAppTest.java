@@ -26,6 +26,7 @@ import galaxy.cargo.Colonists;
 import galaxy.cargo.Materials;
 import galaxy.context.GameContext;
 import galaxy.context.Victory;
+import galaxy.order.DefineShipType;
 import galaxy.plus.game.GameOptions;
 import galaxy.plus.game.GameSessionState;
 import galaxy.plus.game.GeneratedGame;
@@ -225,8 +226,14 @@ class GalaxyPlusAppTest {
 	 */
 	@Test
 	void should_save_orders_when_the_window_is_closed() throws Exception {
-		startGame();
-		onRenderThread(() -> app.getStateManager().getState(GameSessionState.class).define(HAULER));
+		waitForMenu();
+		GeneratedGame generated = new GeneratedGame(new GameOptions(2, 5), 1);
+		GameContext game = generated.start();
+		play(game, generated);
+		onRenderThread(() -> {
+			game.give(new DefineShipType(game.races().playing().getFirst(), HAULER));
+			return true;
+		});
 		stop();
 		assertTrue(slot.read().orElseThrow().game().races().playing().getFirst().shipTypes().all().contains(HAULER));
 	}
@@ -1506,9 +1513,14 @@ class GalaxyPlusAppTest {
 		showPlanet(home);
 		waitUntil(() -> isEnabled("Scrap..."));
 		assertTrue(menuTexts().stream().noneMatch(text -> text.startsWith("Undo")));
+		Vector3f start = cameraLocation();
+		move(640, 400, 1);
+		waitUntil(() -> !start.equals(cameraLocation()));
+		Vector3f closer = cameraLocation();
 		typeName(0, "Earth");
 		clickOnButton("Rename");
 		waitUntil(() -> menuTexts().containsAll(List.of("Planet Earth", "Undo renaming planet Earth")));
+		assertEquals(closer, cameraLocation(), "An order doesn't move the camera");
 		clickOnButton("Scrap...");
 		waitUntil(() -> menuTexts().contains("Scrap them"));
 		clickOnButton("Scrap them");

@@ -76,13 +76,13 @@ Only moves. The new packages may use `snapshot`, but not the other way round.
 
 The commands turn what the player wants into orders for `PlayerTurn`. They return why an order was refused, but don't refresh any view. All of this is in `game.command` from the start, so step 7 doesn't move it.
 
-- [x] **`ShipCommands` and `FleetCommands`** return a `ShipOutcome`: the ships stayed and are chosen next, they are gone, or the order was refused. `GameSessionState.follow` shows it.
+- [x] **`ShipCommands` and `FleetCommands`** return a `ShipOutcome`: the ships stayed and are chosen next, they are gone, or the order was refused. `PlanetViewState` shows it.
 - [x] **`PlanetCommands`, `DesignCommands` and `RaceCommands`.** The last one is for diplomacy, votes and sciences.
-- [ ] **`Views`**, a small interface to go to the map, a planet, ship design or the list of designs, or to choose a target. `GameSessionState` implements it.
-- [ ] The states of the views use the commands and `Views`, not `GameSessionState`. The methods in `PlanetViewState` that only pass calls on go away where possible.
+- [x] **`Views`**, a small interface to go to the map, a planet, ship design or the list of designs, or to choose a target. `GameSessionState` implements it.
+- [x] The states of the views use the commands and `Views`, not `GameSessionState`. `PlanetViewState` still has a method for each button, because its widgets call it, but these now give the order themselves.
 - [x] Unit tests for the commands, which now need no running program.
 
-**Done when** `GameSessionState` only switches views, ends turns, saves and leaves, in about 250 lines or fewer.
+**Result:** `GameSessionState` only switches views, ends turns, saves and leaves, in 240 lines instead of 797.
 
 ### 7. Split `game`
 

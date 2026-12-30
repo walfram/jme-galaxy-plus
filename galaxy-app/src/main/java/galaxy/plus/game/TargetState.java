@@ -5,6 +5,7 @@ import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.BaseAppState;
 import com.jme3.scene.Node;
 import galaxy.planet.PlanetId;
+import galaxy.plus.game.command.Views;
 import galaxy.plus.snapshot.Mission;
 import galaxy.plus.snapshot.PlanetSnapshot;
 import galaxy.plus.widgets.TopLeftControl;
@@ -19,10 +20,15 @@ import java.util.function.Function;
  */
 public final class TargetState extends BaseAppState implements MapClicks {
 	private final Node widgets = new Node("target-widgets");
+	private final Views views;
 	private Optional<TargetWidget> widget = Optional.empty();
 	private Optional<Mission> mission = Optional.empty();
 	private Function<PlanetId, Optional<String>> order = planet -> Optional.empty();
 	private Optional<PlanetId> pointed = Optional.empty();
+
+	public TargetState(Views views) {
+		this.views = views;
+	}
 
 	/**
 	 * Call it before enabling this state.
@@ -57,7 +63,7 @@ public final class TargetState extends BaseAppState implements MapClicks {
 
 	@Override
 	public void back() {
-		mission.map(Mission::origin).ifPresent(getState(GameSessionState.class)::showPlanet);
+		mission.map(Mission::origin).ifPresent(views::showPlanet);
 	}
 
 	@Override

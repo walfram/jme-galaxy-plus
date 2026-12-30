@@ -7,10 +7,15 @@ import com.jme3.scene.Node;
 import com.simsilica.lemur.Panel;
 import galaxy.Science;
 import galaxy.planet.PlanetId;
+import galaxy.plus.game.command.PlayerTurn;
+import galaxy.plus.game.command.RaceCommands;
+import galaxy.plus.game.command.ShipCommands;
+import galaxy.plus.game.command.Views;
 import galaxy.plus.snapshot.DiplomacyFacts;
 import galaxy.plus.snapshot.GalaxySnapshot;
 import galaxy.plus.snapshot.PlanetFacts;
 import galaxy.plus.snapshot.PlanetSnapshot;
+import galaxy.plus.snapshot.Policy;
 import galaxy.plus.snapshot.ShipGroupSnapshot;
 import galaxy.plus.snapshot.draft.ScienceDraft;
 import galaxy.plus.snapshot.report.TurnReport;
@@ -25,6 +30,7 @@ import galaxy.plus.widgets.map.ReportWidget;
 import galaxy.plus.widgets.map.ScienceWidget;
 import galaxy.plus.widgets.map.ShipGroupListWidget;
 import galaxy.plus.widgets.map.TopMenuWidget;
+import galaxy.race.RaceId;
 import galaxy.ship.ShipGroupId;
 
 import java.util.Optional;
@@ -37,6 +43,12 @@ import java.util.Optional;
  */
 public final class StrategicUiState extends BaseAppState implements MapClicks, MenuActions {
 	private final Node widgets = new Node("strategic-widgets");
+	private final PlayerTurn turn;
+	private final ShipCommands shipCommands;
+	private final RaceCommands race;
+	private final Views views;
+	private final Runnable onEndTurn;
+	private final Runnable onLeave;
 	private GalaxySnapshot galaxy;
 	private TurnReport report;
 	private Optional<TopMenuWidget> topMenu = Optional.empty();
@@ -50,9 +62,20 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	// chosen in the list, at the planet that is shown or on their way
 	private Optional<ShipGroupId> ships = Optional.empty();
 
-	public StrategicUiState(GalaxySnapshot galaxy, TurnReport report) {
+	/**
+	 * @param galaxy    as it is in this turn now
+	 * @param onEndTurn plays the turn and shows what has changed
+	 * @param onLeave   goes back to the main menu
+	 */
+	public StrategicUiState(GalaxySnapshot galaxy, PlayerTurn turn, Views views, Runnable onEndTurn, Runnable onLeave) {
 		this.galaxy = galaxy;
-		this.report = report;
+		this.turn = turn;
+		this.shipCommands = new ShipCommands(turn);
+		this.race = new RaceCommands(turn);
+		this.views = views;
+		this.onEndTurn = onEndTurn;
+		this.onLeave = onLeave;
+		this.report = turn.report();
 	}
 
 	/**
@@ -67,12 +90,15 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	/**
-	 * Shows the galaxy as it is after a turn. The planet the player looks at stays open, and the ring follows
+	 * Shows the galaxy as it is after a turn or an order. The planet the player looks at stays open, and the ring follows
 	 * ships on their way until they arrive.
 	 */
 	public void show(GalaxySnapshot next) {
 		galaxy = next;
-		topMenu.ifPresent(menu -> menu.show(galaxy));
+		topMenu.ifPresent(menu -> {
+			menu.show(galaxy);
+			menu.offerUndo(turn.lastOrder());
+		});
 		planetList.ifPresent(list -> list.show(galaxy.planetRows()));
 		shipGroupList.ifPresent(list -> list.show(galaxy.shipGroupRows(), galaxy.canJoinShips(), galaxy.approaches()));
 		diplomacy.ifPresent(panel -> panel.show(new DiplomacyFacts(galaxy)));
@@ -86,7 +112,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		reportWidget.ifPresent(ReportWidget::unmark);
 		planet.ifPresentOrElse(this::showPlanet, this::closePlanet);
 		if (twice) {
-			planet.filter(PlanetSnapshot::isIdentified).map(PlanetSnapshot::id).ifPresent(getState(GameSessionState.class)::showPlanet);
+			planet.filter(PlanetSnapshot::isIdentified).map(PlanetSnapshot::id).ifPresent(views::showPlanet);
 		}
 	}
 
@@ -100,7 +126,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		} else if (isOpen(planetList) || isOpen(shipGroupList) || isOpen(reportWidget) || isOpen(diplomacy) || isOpen(sciences)) {
 			closeLists();
 		} else {
-			getState(GameSessionState.class).leave();
+			onLeave.run();
 		}
 	}
 
@@ -131,29 +157,23 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 
 	@Override
 	public void createShipDesign() {
-		getState(GameSessionState.class).showShipDesign();
+		views.showShipDesign();
 	}
 
 	@Override
 	public void showShipDesigns() {
-		getState(GameSessionState.class).showDesignList();
+		views.showDesignList();
 	}
 
 	@Override
 	public void undo() {
-		getState(GameSessionState.class).undo();
-	}
-
-	/**
-	 * @param last what the last order of this turn did, or empty if there is none to take back
-	 */
-	public void offerUndo(Optional<String> last) {
-		topMenu.ifPresent(menu -> menu.offerUndo(last));
+		turn.undo();
+		views.showMap();
 	}
 
 	@Override
 	public void endTurn() {
-		getState(GameSessionState.class).endTurn();
+		onEndTurn.run();
 	}
 
 	/**
@@ -184,13 +204,33 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	private void create(ScienceDraft draft) {
-		Optional<String> refusal = getState(GameSessionState.class).define(draft);
-		sciences.ifPresent(panel -> refusal.ifPresentOrElse(panel::tell, () -> panel.finish(draft.science().name())));
+		race.define(draft).ifPresentOrElse(this::tellAboutSciences, () -> {
+			views.showMap();
+			sciences.ifPresent(panel -> panel.finish(draft.science().name()));
+		});
 	}
 
 	private void remove(Science science) {
-		Optional<String> refusal = getState(GameSessionState.class).remove(science);
-		sciences.ifPresent(panel -> refusal.ifPresent(panel::tell));
+		race.remove(science).ifPresentOrElse(this::tellAboutSciences, views::showMap);
+	}
+
+	private void tellAboutSciences(String refusal) {
+		sciences.ifPresent(panel -> panel.tell(refusal));
+	}
+
+	private void joinShips() {
+		shipCommands.joinEqual();
+		views.showMap();
+	}
+
+	private void declare(RaceId other, Policy policy) {
+		race.declare(other, policy);
+		views.showMap();
+	}
+
+	private void voteFor(RaceId other) {
+		race.voteFor(other);
+		views.showMap();
 	}
 
 	private void findPlanet(PlanetId id) {
@@ -247,8 +287,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 	}
 
 	private void viewPlanet() {
-		GameSessionState session = getState(GameSessionState.class);
-		shown.ifPresent(planet -> ships.ifPresentOrElse(group -> session.showPlanet(planet, group), () -> session.showPlanet(planet)));
+		shown.ifPresent(planet -> ships.ifPresentOrElse(group -> views.showPlanet(planet, group), () -> views.showPlanet(planet)));
 	}
 
 	@Override
@@ -267,7 +306,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		list.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		planetList = Optional.of(list);
 
-		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, this::findPlanet, () -> getState(GameSessionState.class).joinShips(), this::closeLists);
+		ShipGroupListWidget groups = new ShipGroupListWidget(this::findShips, this::findPlanet, this::joinShips, this::closeLists);
 		groups.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		shipGroupList = Optional.of(groups);
 
@@ -275,8 +314,7 @@ public final class StrategicUiState extends BaseAppState implements MapClicks, M
 		news.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		reportWidget = Optional.of(news);
 
-		DiplomacyWidget others = new DiplomacyWidget(new DiplomacyFacts(galaxy), (race, policy) -> getState(GameSessionState.class).declare(race, policy),
-				race -> getState(GameSessionState.class).voteFor(race), this::closeLists);
+		DiplomacyWidget others = new DiplomacyWidget(new DiplomacyFacts(galaxy), this::declare, this::voteFor, this::closeLists);
 		others.addControl(new TopLeftControl(app.getCamera(), menuHeight));
 		diplomacy = Optional.of(others);
 
