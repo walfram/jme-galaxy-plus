@@ -30,13 +30,13 @@ public final class UnknownShipsModel extends Node {
 	}
 
 	/**
-	 * @param route from where the ships are to the planet of the player
+	 * @param path from where the ships are to the planet of the player
 	 */
-	public UnknownShipsModel(ApproachRow ships, Route route, Camera camera, AssetManager assets) {
-		this(ships.place(), route.legs(), camera, assets);
+	public UnknownShipsModel(ApproachRow ships, MapPath path, Camera camera, AssetManager assets) {
+		this(ships.place(), path.legs(), camera, assets);
 	}
 
-	private UnknownShipsModel(Coordinates place, List<Route.Leg> way, Camera camera, AssetManager assets) {
+	private UnknownShipsModel(Coordinates place, List<MapPath.Leg> way, Camera camera, AssetManager assets) {
 		super("unknown");
 		this.camera = camera;
 		Material material = new UnshadedMaterial(assets, COLOUR);

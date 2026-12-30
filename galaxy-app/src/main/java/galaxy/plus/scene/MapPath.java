@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 /**
  * The shorter way between two places of the map, which may lead over its edge.
  */
-public record Route(GalaxyMap map, Coordinates from, Coordinates to) {
+public record MapPath(GalaxyMap map, Coordinates from, Coordinates to) {
 
 	/**
 	 * Over the edge, the way leaves on one side and comes back on the other, so there are two legs then.

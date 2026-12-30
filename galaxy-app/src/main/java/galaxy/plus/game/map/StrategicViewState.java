@@ -9,10 +9,10 @@ import com.jme3.scene.Node;
 import galaxy.GalaxyMap;
 import galaxy.planet.PlanetId;
 import galaxy.plus.scene.FlightModel;
+import galaxy.plus.scene.MapPath;
 import galaxy.plus.scene.PlanetGeometry;
 import galaxy.plus.scene.PlanetPicking;
 import galaxy.plus.scene.RaceColours;
-import galaxy.plus.scene.Route;
 import galaxy.plus.scene.RouteModel;
 import galaxy.plus.scene.SelectionRing;
 import galaxy.plus.scene.UnknownShipsModel;
@@ -64,13 +64,13 @@ public final class StrategicViewState extends BaseAppState {
 				new PlanetGeometry(planet, planet.isIdentified() ? sphere : outline, colours.of(planet.owner()), getApplication().getAssetManager())));
 		GalaxyMap map = new GalaxyMap(galaxy.mapSize());
 		galaxy.ships().forEach(group -> group.journey().ifPresent(journey -> flightsNode.attachChild(
-				new FlightModel(group, new Route(map, group.place(), journey.goal()), colours.of(Optional.of(group.owner())),
+				new FlightModel(group, new MapPath(map, group.place(), journey.goal()), colours.of(Optional.of(group.owner())),
 						getApplication().getCamera(), getApplication().getAssetManager()))));
-		galaxy.approaches().forEach(ships -> unknownNode.attachChild(new UnknownShipsModel(ships, new Route(map, ships.place(), ships.goal()),
+		galaxy.approaches().forEach(ships -> unknownNode.attachChild(new UnknownShipsModel(ships, new MapPath(map, ships.place(), ships.goal()),
 				getApplication().getCamera(), getApplication().getAssetManager())));
 		galaxy.unidentified().forEach(place -> unknownNode.attachChild(new UnknownShipsModel(place, getApplication().getCamera(), getApplication().getAssetManager())));
 		galaxy.routes().forEach(route -> routesNode.attachChild(new RouteModel(
-				new Route(map, galaxy.planet(route.source()).coordinates(), galaxy.planet(route.destination()).coordinates()), route.isInReach(),
+				new MapPath(map, galaxy.planet(route.source()).coordinates(), galaxy.planet(route.destination()).coordinates()), route.isInReach(),
 				getApplication().getCamera(), getApplication().getAssetManager())));
 	}
 

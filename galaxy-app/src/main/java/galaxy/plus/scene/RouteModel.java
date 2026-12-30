@@ -28,19 +28,19 @@ public final class RouteModel extends Node {
 	/**
 	 * @param isActive whether ships can go there now
 	 */
-	public RouteModel(Route route, boolean isActive, Camera camera, AssetManager assets) {
+	public RouteModel(MapPath path, boolean isActive, Camera camera, AssetManager assets) {
 		super("cargo route");
 		this.camera = camera;
 		Material material = new UnshadedMaterial(assets, isActive ? ACTIVE : WAITING);
-		route.legs().forEach(leg -> {
+		path.legs().forEach(leg -> {
 			Geometry line = new Geometry("cargo line", new Line(leg.start(), leg.end()));
 			line.setMaterial(material);
 			attachChild(line);
 		});
-		Route.Leg first = route.legs().getFirst();
+		MapPath.Leg first = path.legs().getFirst();
 		arrow.setMaterial(material);
 		arrow.setLocalTranslation(first.start().interpolateLocal(first.end(), ARROW_PLACE));
-		arrow.getLocalRotation().lookAt(route.direction(), Vector3f.UNIT_Y);
+		arrow.getLocalRotation().lookAt(path.direction(), Vector3f.UNIT_Y);
 		attachChild(arrow);
 	}
 

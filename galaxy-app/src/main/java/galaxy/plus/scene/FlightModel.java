@@ -23,17 +23,17 @@ public final class FlightModel extends Node {
 	private final ShipModel ship;
 	private final Camera camera;
 
-	public FlightModel(ShipGroupSnapshot group, Route route, ColorRGBA colour, Camera camera, AssetManager assets) {
+	public FlightModel(ShipGroupSnapshot group, MapPath path, ColorRGBA colour, Camera camera, AssetManager assets) {
 		super("flight");
 		this.group = group.id();
 		this.camera = camera;
 		this.ship = new ShipModel("travelling ship", group.design(), colour, assets);
 		ship.setLocalTranslation(new MapPosition(group.place()).vector());
-		ship.getLocalRotation().lookAt(route.direction(), Vector3f.UNIT_Y);
+		ship.getLocalRotation().lookAt(path.direction(), Vector3f.UNIT_Y);
 		if (group.planet().isEmpty()) {
 			attachChild(ship);
 		}
-		route.legs().forEach(leg -> {
+		path.legs().forEach(leg -> {
 			Geometry line = new Geometry("route", new Line(leg.start(), leg.end()));
 			line.setMaterial(new UnshadedMaterial(assets, colour));
 			attachChild(line);
