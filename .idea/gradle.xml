@@ -28,6 +28,7 @@
             <option value="$PROJECT_DIR$/hex-grid" />
             <option value="$PROJECT_DIR$/jme-shared" />
             <option value="$PROJECT_DIR$/map-generator" />
+            <option value="$PROJECT_DIR$/ship-designer" />
           </set>
         </option>
         <option name="myGradleHome" value="C:\apps\gradle-8.14.2" />

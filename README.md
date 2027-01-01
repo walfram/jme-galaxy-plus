@@ -15,7 +15,8 @@ The project is currently a **game-rules library with tests, not a playable game*
 | `galaxy-app` | The game app in jMonkeyEngine, so far its main menu, the map of a new game and a view of each planet; uses `galaxy-core`, `galaxy-players`, `map-generator` and `jme-shared` |
 | `hex-grid` | Hexagonal grid maths, used to space planets apart |
 | `full-game-test` | Tests only: automatic players play whole games, which are checked after every turn |
-| `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid), and the dark and light UI themes; used by `galaxy-app` |
+| `jme-shared` | jMonkeyEngine helpers (meshes, materials, cursor picking, debug grid), and the dark and light UI themes; used by `galaxy-app` and `ship-designer` |
+| `ship-designer` | An app for working on the shape of the ships, separate from the game (`./gradlew :ship-designer:run`). So far it shows a prototype hull: drag with a mouse button to rotate, and use the wheel to zoom. A grid of world units and arrows along the axes show its size and direction. Uses `galaxy-core` and `jme-shared` |
 
 ### How `galaxy-core` fits together
 

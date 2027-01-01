@@ -1,0 +1,18 @@
+plugins {
+    id 'galaxy.java-conventions'
+    id 'application'
+}
+
+dependencies {
+    implementation project(':galaxy-core')
+    implementation project(':jme-shared')
+
+    implementation libs.bundles.jme.base
+    implementation libs.heart
+}
+
+application {
+    mainClass = 'galaxy.designer.ShipDesignerApp'
+    // the engine loads native libraries, which newer JDKs warn about
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}

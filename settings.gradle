@@ -13,4 +13,6 @@ include 'galaxy-players'
 
 include 'galaxy-app'
 
+include 'ship-designer'
+
 include 'full-game-test'
